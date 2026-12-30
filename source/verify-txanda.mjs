@@ -42,9 +42,9 @@ function el(){return {classList:{add(){},remove(){}},style:{},firstElementChild:
 global.document={getElementById:el};
 async function trial(role,clinic,extra={},memory={}){
  let time=0,hero,html,title;
- const panel=el(),seen=new Set(),sheet={open:false,dataset:{},close(){this.open=false}};
+ const panel=el(),utilities=el(),seen=new Set(),sheet={open:false,dataset:{},close(){this.open=false}};
  const t=stroll({
-  memory,sheet,panel,held:new Set(),ico:icon,save:noop,portrait:noop,utility:noop,player:el(),utilities:el(),pins:el(),square:noop,changed:noop,learn:w=>seen.add(w),seen,
+  memory,sheet,panel,held:new Set(),ico:icon,save:noop,portrait:noop,utility:noop,player:el(),utilities,pins:el(),square:noop,changed:noop,learn:w=>seen.add(w),seen,
   act:(cmd,body,cls,attrs)=>'<button data-cmd="'+cmd+'" class="'+cls+'" '+(attrs||'')+'>'+body+'</button>',
   reduced:()=>false,ambulance:{naturalWidth:80,decode:async()=>{}},notify:msg=>assert.fail(msg),
   show:(h,body,kind)=>{title=h;html=body;sheet.open=true;sheet.dataset.view=kind},
@@ -55,7 +55,7 @@ async function trial(role,clinic,extra={},memory={}){
  const tick=async(n=1)=>{for(let i=0;i<n;i++){t.draw(.06,time+=.06);await Promise.resolve()}};
  const wait=async(test,key,n=800)=>{for(let i=0;i<n&&!test();i++)await tick();assert(test(),key+' '+[role,t.floor,hero?.x,hero?.z,t.current?.q,title])};
  t.start();await tick(4);
- return {t,memory,cmd:t.command,get html(){return html},get title(){return title},get hero(){return hero},panel,seen,sheet,tick,wait}
+ return {t,memory,cmd:t.command,get html(){return html},get title(){return title},get hero(){return hero},panel,utilities,seen,sheet,tick,wait}
 }
 let labs=0,careCount=0;
 for(const clinic of [false,true])for(let role=0;role<6;role++){
@@ -67,7 +67,7 @@ for(const clinic of [false,true])for(let role=0;role<6;role++){
   const t=taskFor(role,clinic,number,i);
   assert.equal(a.title,t.title);
   assert.equal(a.t.floor,sectors[rooms[t.room][0]].id);
-  if(!a.hero||a.hero.floor===a.t.floor)assert.equal(sectorAt(a.t.floor,a.hero.x).key,rooms[t.room][0]);
+  assert.equal(a.hero.floor,a.t.floor);assert.equal(sectorAt(a.t.floor,a.hero.x).key,rooms[t.room][0]);
   for(const [j,{item,choices}] of t.questions.entries()){
    assert(a.html.includes((j+1)+' / 3'));
    const right=choices.indexOf(item);
@@ -106,8 +106,14 @@ for(const b of beds){
   assert(a.seen.has(c.word)&&a.panel.innerHTML.includes(c.end));
   assert.deepEqual(state.record.beds,[b.room]);
   if(c.word==='manta')assert.equal(state.day.covered,true);
-  a.cmd('wbedend');a.cmd('wlog');assert(a.html.includes(c.lines[1].response));
+  assert(a.utilities.innerHTML.includes('Egunkaria · 1'));
+  a.cmd('wbedend');a.cmd('wlog');assert(a.html.includes(c.lines[1].response));assert(a.html.includes('1 elkarrizketa'));
   a.sheet.close();a.cmd('wday');assert(a.html.includes('1 / 3'));
+  a.cmd('wbed',b.room);
+  await a.wait(()=>a.panel.innerHTML.includes('wrespond:'),'Repeat');
+  for(const l of c.lines)a.cmd('wrespond',String(l.choices.indexOf(l.response)));
+  assert.equal(shift(a.memory,role,false).count,1);
+  assert(a.utilities.innerHTML.includes('Egunkaria · 1'));
   a.t.end();careCount++
  }
 }

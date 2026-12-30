@@ -940,8 +940,8 @@ button.shiftTask:hover{border-color:#098878}
  .xray figcaption{top:5px;left:5px;font-size:12px}
 }
 @media(max-width:470px){
- .languageRole .shiftButton span{display:none}
- .languageRole .shiftButton svg:first-child{display:block}
+ .languageRole .shiftButton span{display:inline}
+ .languageRole .shiftButton svg:first-child{display:none}
  .languageRole .shiftButton b{padding-inline:5px}
  .languageRole .shiftBar{gap:4px}
  .languageRole .noticeBtn svg{display:none}
@@ -1005,5 +1005,11 @@ button.shiftTask:hover{border-color:#098878}
  .careReplies b{display:none}
  .careAsk{font-size:15px;margin:4px 0 7px}
  .careHead .leaveBed{width:26px;height:26px}
+}
+
+@media(max-width:365px){
+ .languageRole .shiftButton span{display:none}
+ .languageRole .shiftButton svg:first-child{display:block}
+ .languageRole .noticeBtn{padding-inline:4px;font-size:13px}
 }
 

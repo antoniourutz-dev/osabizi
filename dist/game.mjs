@@ -37,7 +37,7 @@ try{const read=JSON.parse(localStorage.getItem(KEY));if(read?.done&&Array.isArra
 const seen=new Set(prefs.seen.filter(w=>Object.hasOwn(words,w)));
 const visit=()=>live||routes[role][episode],story=()=>visit().story,step=()=>live?node().sides[role]:story()[index],me=()=>actors[role],currentTarget=()=>target(step().to);
 const target=k=>typeof k==='number'?actors[k]:places[k];
-const portraitUrl=id=>'art/p'+id+'.webp'+(id===22?'?v=10':'');
+const portraitUrl=id=>'art/p'+id+'.webp'+(id===22?'?v=10.1':'');
 const portrait=(id,cl='avatar')=>'<img class="'+cl+'" alt="" src="'+portraitUrl(id)+'" style="--tone:#'+cast[id][6]+'">';
 const act=(cmd,body,cl='action',att='')=>'<button class="'+cl+'" data-cmd="'+cmd+'" '+att+'>'+body+'</button>';
 const square=(cmd,icon,name,extr='')=>act(cmd,ico(icon,24),'round '+extr,'aria-label="'+name+'" title="'+name+'"');
@@ -1020,15 +1020,36 @@ function sample(stamp,gap){
  meter.textContent=Math.round(fps)+' FPS · p95 '+p95.toFixed(1)+' ms · '+(stage.worker?'paraleloan':'zuzenean');
  statistics=[];sampleAt=stamp
 }
-document.addEventListener('visibilitychange',()=>{last=0;statistics=[]});
+// On some mobile WebViews display callbacks stall for a second even
+// in a visible tab. Only support active walks during such a stall. Keep
+// the optional FPS display tied to the actual display callbacks.
+let displayAt=0,backupTimer;
+function visibleWalk(){
+ return !document.hidden&&!pausedWorld&&mode==='roam'&&tour?.manualMode()&&(!sheet.open||tour.reviewing)
+}
+function supportWalk(){
+ if(document.hidden)return;
+ const t=performance.now(),stalled=t-displayAt>=96;
+ if(stalled&&visibleWalk()&&t-last>=24)frame(t);
+ backupTimer=setTimeout(supportWalk,stalled&&visibleWalk()?33:96)
+}
+document.addEventListener('visibilitychange',()=>{
+ last=displayAt=0;statistics=[];clearTimeout(backupTimer);
+ if(!document.hidden&&ready)backupTimer=setTimeout(supportWalk,96)
+});
+function animate(){
+ requestAnimationFrame(animate);
+ const stamp=performance.now();
+ if(meter&&last&&displayAt&&!document.hidden)sample(stamp,stamp-displayAt);
+ displayAt=stamp;
+ if(!last||stamp-last>3)frame(stamp)
+}
 function frame(stamp){
- requestAnimationFrame(frame);
  if(document.hidden||pausedWorld||sheet.open&&!(mode==='roam'&&tour?.reviewing)&&!(mode==='end'&&actors.some(a=>a.steps.length))){last=0;return}
  // Advance on every display refresh. Avoid counting time in another tab,
  // a loading scene or a long browser stall as one enormous stride.
  const gap=last?stamp-last:0;
  last=stamp;
- if(meter)sample(stamp,gap);
  const dt=gap>0?min(.042,gap/1000):1/60;
  time+=dt;
  if(mode==='roam'){tour.draw(dt,time);return}
@@ -1056,7 +1077,8 @@ try{
  }else{
   choose(0);camera(1);stage.render(onFloor(actors),role,0,true,effects);refreshPins();$('loading').hidden=true
  }
- ready=true;requestAnimationFrame(frame)
+ ready=true;requestAnimationFrame(animate);
+ if(!document.hidden)backupTimer=setTimeout(supportWalk,96)
 }catch(e){
  $('loading').innerHTML='<strong>Ezin izan da ospitalea ireki.</strong><button class="action" id="reload">Saiatu berriro</button>';
  $('reload').onclick=()=>location.reload();console.error(e)

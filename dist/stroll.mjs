@@ -46,7 +46,7 @@ export function stroll(api,role,initial){
  const refreshDay=()=>{
   const date=dateKey();
   if(date===today)return;
-  today=date;pending.clear();bar(true)
+  today=date;pending.clear();daily();header();bar(true)
  };
  function recordSign(t){
   const {record}=daily();
@@ -90,7 +90,7 @@ export function stroll(api,role,initial){
     }
     if(care.word==='manta')day.covered=true;
     (day.notes??={})[role+'-'+care.bed.room]=true;
-    unique.add(care.word);api.learn(care.word);api.save()
+    unique.add(care.word);api.learn(care.word);api.save();header()
    }
   }
   bedsidePanel(api,care)
@@ -108,7 +108,7 @@ export function stroll(api,role,initial){
    $('overheard').hidden=true;ambient=null;bedsidePanel(api,care)
   };
   const walkToBed=()=>{
-   const options=[-2.17,-2.61,-1.69,-1.12,-.66].map(z=>[bed.x-1.64,z]);
+   const options=[-1.47,-1.89,-2.32,-.98,-.66].map(z=>[bed.x-1.79,z]);
    const open=options.find(([x,z])=>walkable(x,z)&&onFloor(people).every(p=>p===me||hypot(x-p.x,z-p.z)>1.02))||options[0];
    if(meAt(open)<.29)beside();
    else navigate(floor,open,bed.name+' · '+bed.place,beside)
@@ -118,10 +118,10 @@ export function stroll(api,role,initial){
  }
  function bedsideView(dt,tick,quiet){
   const bed=care.bed;
-  const [u,v]=project((me.x+bed.x)/2,1.10,(me.z+bed.z)/2);
+  const [u,v]=project((me.x+bed.x)/2,1.18,(me.z+bed.z)/2);
   const w=stage.w,h=stage.h,top=$('header').getBoundingClientRect().bottom+7;
   const bottom=panel.getBoundingClientRect().top-9;
-  const s=min(w/5.9,max(100,bottom-top)/3.7,147);
+  const s=min(w/5.5,max(100,bottom-top)/3.8,147);
   stage.camera(u,v+(h-bottom-top)/2/s,s,quiet?1:1-Math.exp(-dt*9));
   activity(people,dt,me,null,quiet);
   stage.render(onFloor(people),role,tick,quiet,paint)
@@ -323,10 +323,11 @@ export function stroll(api,role,initial){
   if(visitor)visitor.accepted=false;
   trip=null;afterArrival=null;shuttle=0;held.clear();drive=[0,0];autoTalk=false
  }
+ const journalCount=()=>log.length+Object.keys(memory.shift?.notes||{}).length;
  function header(){
   $('game').classList[role===22?'add':'remove']('languageRole');
   player.innerHTML=square('whome','House','Ibilaldia amaitu')+act('wroles',portrait(role)+'<span><strong>'+cast[role][0]+'</strong><small>'+cast[role][1]+'</small></span>'+ico('Repeat',17),'player-id profile','aria-label="Aldatu pertsonaia · '+cast[role][0]+' · '+cast[role][1]+'"');
-  utilities.innerHTML=utility('wmap','Map','Planoa')+(role>0?utility('wstudy','GraduationCap','Euskara ikasi'):'')+act('wlog',ico('NotebookPen',20)+'<b>'+log.length+'</b>','utility stamp','aria-label="Egunkaria · '+log.length+'"')+utility('book','BookOpen','Hiztegia')+square('whelp','CircleHelp','Nola jokatu');
+  utilities.innerHTML=utility('wmap','Map','Planoa')+(role>0?utility('wstudy','GraduationCap','Euskara ikasi'):'')+act('wlog',ico('NotebookPen',20)+'<b>'+journalCount()+'</b>','utility stamp','aria-label="Egunkaria · '+journalCount()+'"')+utility('book','BookOpen','Hiztegia')+square('whelp','CircleHelp','Nola jokatu');
  }
  function bar(force=false){
   if(!plan||reading||loading||care)return;
@@ -394,7 +395,7 @@ export function stroll(api,role,initial){
   if(canCare(role))for(const b of beds){
    if(b.area.id!==floor)continue;
    const done=daily().record.beds?.includes(b.room);
-   add(act('wbed:'+b.room,(done?ico('CircleCheck',17):bedIcon)+b.name,'portal bedPin'+(done?' helped':''),'aria-label="'+b.name+' · '+b.place+' · Artatu"'),()=>[b.x,2.57,b.z-.67],'patient')
+   add(act('wbed:'+b.room,(done?ico('CircleCheck',17):bedIcon)+b.name,'portal bedPin'+(done?' helped':''),'aria-label="'+b.name+' · '+b.place+' · Artatu"'),()=>[b.x,3.19,b.z-.78],'patient')
   }
   for(const t of sectorTexts(z.key)){
    if(role===22||editor.done(t)){
@@ -750,14 +751,14 @@ export function stroll(api,role,initial){
    return '<details class="trace"><summary>'+portrait(n)+'<span>'+b.name+' · '+b.place+'<small>'+cast[n][0]+' · '+c.title+'</small></span>'+ico('CircleCheck',19)+'</summary>'+c.lines.map(l=>'<p><b>'+b.name+'</b> · '+l.text+'</p><p><b>'+cast[n][0]+'</b> · '+l.response+'</p>').join('')+'</details>'
   }).join('');
   const rows=log.slice().reverse().map(({e,role:i})=>'<details class="trace"><summary>'+portrait(i)+'<span>'+roomTitle(e)+'<small>'+cast[e.people[0]][0]+' · '+cast[e.people[1]][0]+'</small></span>'+ico('CircleCheck',19)+'</summary><p><b>'+cast[e.people[0]][0]+'</b> · '+e.q+'</p><p><b>'+cast[e.people[1]][0]+'</b> · '+e.a+'</p></details>').join('');
-  show(end?'Ibilaldia amaitu?':'Ibilaldiko egunkaria','<div class="win">'+ico('Footprints',29)+'<div><h3>'+log.length+' elkarrizketa · '+unique.size+' hitz</h3><span>'+visited.size+' gune bisitatu dituzu</span></div></div>'+
+  show(end?'Ibilaldia amaitu?':'Ibilaldiko egunkaria','<div class="win">'+ico('Footprints',29)+'<div><h3>'+journalCount()+' elkarrizketa · '+unique.size+' hitz</h3><span>'+visited.size+' gune bisitatu dituzu</span></div></div>'+
    act('close',ico('Footprints',18)+'Ibiltzen jarraitu','action wide')+
    (role===22?act('wlist',ico('ClipboardCheck',18)+'Enekoren koadernoa · '+editor.count()+' / 38','soft wide')+act('wphrases',ico('MessagesSquare',18)+'Lankideen galderak · '+(memory.phrases?.length||0),'soft wide'):approved)+
    (end?act('wend',ico('House',19)+'Hasierara itzuli','soft wide'):'')+
    (unique.size?'<div class="collection roadWords">'+[...unique].map(w=>act('wterm:'+w,w,'word')).join('')+'</div>':'')+
    (handled?'<div class="overline">'+bedIcon+'Gaur artatutako pazienteak</div>'+handled:'')+
    (rows||(!handled?'<p class="hintrow">Hitz egin pertsonaiekin. Hemen azalduko dira elkarrizketak.</p>':''))+
-   '<p class="note">Ikasitako hitzak gailu honetako hiztegian gordetzen dira. Ibilaldia amaitzean egunkaria hustuko da. Egoerak fikziozkoak dira.</p>','journal')
+   '<p class="note">Ikasitako hitzak gailu honetako hiztegian gordetzen dira. Ibilaldiko solasaldiak amaieran ezabatzen dira. Oheko deiak egun osoan gordetzen dira. Egoerak fikziozkoak dira.</p>','journal')
  }
  function phrases(filter='all'){
   const catalog=new Map();
@@ -1095,6 +1096,6 @@ export function stroll(api,role,initial){
   get ready(){return !loading&&!!plan},
   release(){held.clear();resetStick()},
   pan(x,y){if(!loading&&!care){drift=[clamp(x,-12,12),clamp(y,-3.93,3.93)]}},
-  manualMode(){return held.size||drive[0]||drive[1]||me?.steps.length||visitor?.p.steps.length}
+  manualMode(){return !loading&&!reading&&(held.size||drive[0]||drive[1]||me?.steps.length||visitor?.p.steps.length||shuttle>now)}
  }
 }
