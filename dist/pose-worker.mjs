@@ -1,4 +1,4 @@
-import {setBadge,buildPose} from './voxels.mjs?v=10.1';
+import {setBadge,buildPose} from './voxels.mjs?v=11';
 self.onmessage=({data:{key,id,args,texture}})=>{
  if(texture){setBadge(texture);return}
  const pose=buildPose(...args);

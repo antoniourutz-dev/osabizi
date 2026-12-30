@@ -1,4 +1,5 @@
 import {beds,canCare,bedIcon,bedsideCase,callList,bedsidePanel} from './oheak.mjs';
+import {guideStep,beginGuide,guideHeader,guideCard,guidedResult} from './gidatu.mjs';
 import {dateKey,shift,taskFor,todaysSigns} from './txanda.mjs';
 import {practiceSession} from './praktika.mjs';
 import {editorial} from './berrikusi.mjs';
@@ -39,7 +40,61 @@ export function stroll(api,role,initial){
  const clinic=()=>apFloor(floor||initial);
  const daily=()=>shift(memory,role,clinic(),today);
  const task=(round=0)=>taskFor(role,clinic(),daily().number,round);
- const lab=practiceSession(api,w=>{unique.add(w);api.learn(w)},()=>{
+ let lesson=api.startGuided?beginGuide(memory,role,clinic(),today):null;
+ let resumeSheet=null,credited=false;
+ const nextLesson=()=>guideStep(memory,role,clinic(),today);
+ const teaching={...api,advanceGuide:()=>{resumeSheet=null;runLesson()},guideNext:()=>lesson?guidedResult(api,nextLesson(),'wgcontinue'):''};
+ function credit(){
+  if(!credited&&offer&&reading){
+   const {record}=daily();
+   if(role===22){record.helped=true;savePhrase(offer[0],memory)}
+   else record.talks=min(2,record.talks+1);
+   credited=true;api.save()
+  }
+  return lesson?nextLesson():null
+ }
+ function runLesson(){
+  if(!lesson||loading||reading||!running)return;
+  if(sheet.open)sheet.close();
+  if(resumeSheet){resumeSheet();return}
+  lesson=nextLesson();header();bar(true);
+  if(lesson.kind==='end')return;
+  if(lesson.kind==='sign'){editor.command('wdraft',lesson.item.key);return}
+  if(lesson.kind==='practice'){practice();return}
+  if(lesson.kind==='consult'){
+   if(!visitor)invite();
+   if(!visitor){
+    const script=situations(zone.key,22).find(([e])=>!people[e.people[0]].absent);
+    if(script)activate(script)
+   }
+  }else if(!offer&&!carry){
+   const {script,part}=lesson;
+   if(part){
+    carry=script.slice(1);carry.continuation=true
+   }else{
+    // At reception the patient goes to the counter. Staff see the caller
+    // approach from the actual waiting area.
+    if(role!==0)invite(true,true,'',script);
+    if(!visitor)activate(script)
+   }
+  }
+  if(active())meetNow();
+  bar(true)
+ }
+ function free(){
+  if(!lesson)return;
+  lesson=null;resumeSheet=null;
+  $('game').classList.remove('guided');
+  if(!reading){
+   halt();due=now+3;header();markers();bar(true)
+  }
+ }
+ function lessonBar(){
+  const moving=!!trip||!!visitor;
+  const text=visitor?cast[visitor.p.id][0]+' zuregana dator…':trip?'Bidean · '+trip.label:'';
+  guideCard(api,lesson,text,moving,!!resumeSheet)
+ }
+ const lab=practiceSession(teaching,w=>{unique.add(w);api.learn(w)},()=>{
   const {record}=daily();record.practice=true;record.round=(record.round||0)+1;
   api.save();bar(true)
  });
@@ -167,11 +222,15 @@ export function stroll(api,role,initial){
   if(sheet.open)sheet.close();
   halt();leaveContact();leaveEscort();carry=null;farewell=null;
   markers();
-  const arrive=()=>{updateRoom();due=now+30;bar(true);lab.start(t)};
+  const arrive=()=>{
+   updateRoom();due=now+30;
+   if(lesson)resumeSheet=()=>lab.resume();
+   bar(true);lab.start(t)
+  };
   if(s.id===floor&&meAt(goal)<1.36)arrive();
   else navigate(s.id,goal,rooms[t.room][1],arrive,true)
  }
- const editor=editorial(api,recordSign,(t,done)=>{
+ const editor=editorial(teaching,recordSign,(t,done)=>{
   halt();
   const z=t.zone;
   if(visitor)leaveContact()
@@ -185,7 +244,8 @@ export function stroll(api,role,initial){
     if(closeBy(visitor.p,me))facePair(me,visitor.p);
     else visitor.ready=false
    }
-   markers();done()
+   if(lesson)resumeSheet=()=>editor.restore();
+   markers();bar(true);done()
   };
   if(floor===z.id&&meAt(goal)<.55){read();return}
   markers();
@@ -223,14 +283,14 @@ export function stroll(api,role,initial){
   }
   markers();syncStrip()
  }
- function invite(first=false,opening=false,nearRoom=''){
+ function invite(first=false,opening=false,nearRoom='',selected=null){
   const key=contactKey(),tech=role===22;
   if(now>(pending.get(key)?.when??Infinity)+18)pending.delete(key);
   const later=pending.get(key);
   const retry=later&&now>=later.when&&(tech?canVisit(people[later.script[0].people[0]],zone):localCaller(later.script[0],people,me,zone));
   const board=reviewing()?editor.item:null;
-  const script=retry?later.script:tech?chooseVisitor(zone,people,me,memory,board,previous):
-   chooseEncounter(zone,people,me,memory,lastCaller.get(role)??-1,{first,opening,nearRoom,defer:later?.script});
+  const script=selected||(retry?later.script:tech?chooseVisitor(zone,people,me,memory,board,previous):
+   chooseEncounter(zone,people,me,memory,lastCaller.get(role)??-1,{first,opening,nearRoom,defer:later?.script}));
   if(!script||(!retry&&later&&later.script===script)){
    if(tech||later){due=now+2.6;return true}
    return false
@@ -276,7 +336,7 @@ export function stroll(api,role,initial){
   }
   if(trip||me.steps.length||me.walk>=0||(!board&&now-stopped<.35))return;
   if(!visitor){
-   if(board||now<due)return;
+   if(lesson||board||now<due)return;
    if(role===22){
     const {day,record}=daily();
     if(day.enekoCalled||record.helped||record.signs.length<2)return
@@ -326,11 +386,13 @@ export function stroll(api,role,initial){
  const journalCount=()=>log.length+Object.keys(memory.shift?.notes||{}).length;
  function header(){
   $('game').classList[role===22?'add':'remove']('languageRole');
+  if(lesson){guideHeader(api,lesson);return}
   player.innerHTML=square('whome','House','Ibilaldia amaitu')+act('wroles',portrait(role)+'<span><strong>'+cast[role][0]+'</strong><small>'+cast[role][1]+'</small></span>'+ico('Repeat',17),'player-id profile','aria-label="Aldatu pertsonaia · '+cast[role][0]+' · '+cast[role][1]+'"');
   utilities.innerHTML=utility('wmap','Map','Planoa')+(role>0?utility('wstudy','GraduationCap','Euskara ikasi'):'')+act('wlog',ico('NotebookPen',20)+'<b>'+journalCount()+'</b>','utility stamp','aria-label="Egunkaria · '+journalCount()+'"')+utility('book','BookOpen','Hiztegia')+square('whelp','CircleHelp','Nola jokatu');
  }
  function bar(force=false){
   if(!plan||reading||loading||care)return;
+  if(lesson){lessonBar();return}
   const entry=active()?.[0],s=entry&&atZone(entry);
   const key=[floor,zone.key,role,entry?.q,trip?.label,!!carry,log.length,visitor?.ready,visitor?.accepted].join();
   if(!force&&key===cardKey)return;
@@ -372,6 +434,7 @@ export function stroll(api,role,initial){
  }
  function markers(){
   pins.replaceChildren();pinList=[];
+  if(lesson){bar();return}
   const add=(btn,pos,key)=>{pins.insertAdjacentHTML('beforeend',btn);pinList.push({el:pins.lastChild,pos,key})};
   if(offer){
    const i=offer[0].sides[role].to;
@@ -413,7 +476,7 @@ export function stroll(api,role,initial){
   bar()
  }
  function greetAtWork(a,b,line,reply){
-  if(ambient||now<nextChat||visitor||trip||sectorAt(floor,a.x)!==zone||a.id===escort||b.id===escort)return;
+  if(lesson||ambient||now<nextChat||visitor||trip||sectorAt(floor,a.x)!==zone||a.id===escort||b.id===escort)return;
   a.greetAt=sceneTime;
   ambient={a,b,line,reply,start:now,zone};
   nextChat=now+14
@@ -436,6 +499,7 @@ export function stroll(api,role,initial){
   bubble.style.translate=x.toFixed(2)+'px '+y.toFixed(2)+'px'
  }
  function positionPins(){
+  if(lesson)return;
   const w=stage.w,h=panel.getBoundingClientRect().top-10,top=$('header').getBoundingClientRect().bottom+9;
   const blocked=[];
   if(stage.h<530||stage.w<950){
@@ -564,7 +628,7 @@ export function stroll(api,role,initial){
   if(!offer||reading||loading||care)return;
   const e=offer[0],other=people[e.sides[role].to];
   halt();stop(other);facePair(me,other);
-  reading=true;pinList=[];pins.replaceChildren();drift=[0,0];drive=[0,0];api.talk(e,people,role)
+  credited=false;reading=true;pinList=[];pins.replaceChildren();drift=[0,0];drive=[0,0];api.talk(e,people,role)
  }
  function approachPerson(){
   if(!offer)return;
@@ -606,14 +670,10 @@ export function stroll(api,role,initial){
   if(!reading||!offer)return;
   const [e,...continuation]=offer;
   if(visitor){
-   if(ok&&role===22){savePhrase(e,memory);api.save()}
    farewell={p:visitor.p,text:ok?'Eskerrik asko!':'Gero arte!',until:now+2.55}
   }
   if(ok){
-   const {record}=daily();
-   if(role===22)record.helped=true;
-   else record.talks=min(2,record.talks+1);
-   api.save();
+   credit();
    log.push({e,role});
    if(continuation.length){
     carry=continuation;carry.continuation=true;
@@ -635,6 +695,7 @@ export function stroll(api,role,initial){
   }
   leaveContact();if(!carry)leaveEscort();
   reading=false;
+  if(lesson){runLesson();return}
   due=now+(role===22?11+Math.random()*7:ok?(daily().record.talks>=2?45:5.4+Math.random()*3):6.5);lockUntil=now+1;
   header();markers();bar(true);
   if(carry&&atZone(carry[0])===zone)activate(carry);
@@ -814,6 +875,9 @@ export function stroll(api,role,initial){
   if((role===22||op==='wstudy'||op==='wposted')&&editor.command(op,key))return;
   const close=()=>{if(sheet.open)sheet.close()};
   switch(op){
+   case 'wgcontinue':resumeSheet=null;runLesson();break;
+   case 'wguide':runLesson();break;
+   case 'wgfree':close();free();break;
    case 'wcare':if(canCare(role))callList(api,wardState(),role,clinic());break;
    case 'wbed':visitBed(key);break;
    case 'wrespond':respond(+key);break;
@@ -846,6 +910,7 @@ export function stroll(api,role,initial){
   }
  }
  function updateTimer(){
+  if(lesson){if(visitor)visitors();return}
   if(role===22||visitor){visitors();return}
   if(farewell&&now>=farewell.until){farewell=null;markers()}
   // Walking through a different consulting-room door can supersede an
@@ -890,6 +955,14 @@ export function stroll(api,role,initial){
  function keyboard(e){
   if(loading||reading||sheet.open)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(lesson){
+   if(e.repeat)return;
+   if(k==='Escape')api.options?.();
+   if(k==='Enter'&&document.activeElement?.tagName!=='BUTTON'&&!trip&&!visitor){
+    e.preventDefault();if(lesson.kind==='end')free();else runLesson()
+   }
+   return
+  }
   if(care){
    if(e.repeat)return;
    if(k==='Escape'||(k==='Enter'&&care.index===2)){e.preventDefault();finishCare()}
@@ -908,7 +981,7 @@ export function stroll(api,role,initial){
   }
  }
  function click(x,y){
-  if(loading||reading||sheet.open)return;
+  if(loading||reading||sheet.open||lesson)return;
   if(care)return;
   if(shuttle){shuttle=now||.001;return}
   if(canCare(role))for(const b of beds){
@@ -1071,13 +1144,17 @@ export function stroll(api,role,initial){
  const resetStick=stick();
  const end=()=>{
   running=false;journey++;resetStick();halt();$('overheard').hidden=true;
-  pins.hidden=false;$('game').classList.remove('outdoors','inChat','languageRole','bedside');
+  pins.hidden=false;$('game').classList.remove('outdoors','inChat','languageRole','bedside','guided');
   $('loading').hidden=true
  };
  return {
   start(){
    $('game').classList.add('outdoors');
-   if(api.startBed&&canCare(role)){
+   if(lesson){
+    $('game').classList.add('guided');api.save();
+    const desk=role===4&&lesson.part===0?[sectors[clinic()?'auzoa':'ospitalea'].x-5.58,-2.62]:null;
+    enter(initial,null,runLesson,desk)
+   }else if(api.startBed&&canCare(role)){
     const b=beds[0];
     enter(b.area.id,null,()=>visitBed(b.room),[b.x-2.33,.46])
    }else if(api.startPractice&&role!==22){
@@ -1085,7 +1162,9 @@ export function stroll(api,role,initial){
     enter(atZone(t).id,null,()=>{due=now+30;lab.start(t)},targetPoint({room:t.room,people:[role]}))
    }else enter(initial,null,api.startAgenda?shiftMenu:null)
   },
-  draw,paint,command,keyboard,click,resume,end,visitorStrip,
+  draw,paint,command,keyboard,click,resume,end,visitorStrip,credit,free,
+  get guided(){return lesson},
+  guideHeader(){if(lesson)guideHeader(api,lesson)},
   get reviewing(){return reviewing()},
   get waiting(){return !!visitor?.ready},
   get drift(){return drift},
@@ -1095,7 +1174,7 @@ export function stroll(api,role,initial){
   get location(){return offer?roomTitle(offer[0]):''},
   get ready(){return !loading&&!!plan},
   release(){held.clear();resetStick()},
-  pan(x,y){if(!loading&&!care){drift=[clamp(x,-12,12),clamp(y,-3.93,3.93)]}},
+  pan(x,y){if(!loading&&!care&&!lesson){drift=[clamp(x,-12,12),clamp(y,-3.93,3.93)]}},
   manualMode(){return !loading&&!reading&&(held.size||drive[0]||drive[1]||me?.steps.length||visitor?.p.steps.length||shuttle>now)}
  }
 }

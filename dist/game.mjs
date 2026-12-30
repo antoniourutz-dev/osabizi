@@ -1,3 +1,4 @@
+import {guideStep,menuButton,guidedResult} from './gidatu.mjs';
 import {jobsList} from './routine.mjs';
 import {styles} from './esaldiak.mjs';
 import {apFloor} from './wings.mjs';
@@ -37,7 +38,7 @@ try{const read=JSON.parse(localStorage.getItem(KEY));if(read?.done&&Array.isArra
 const seen=new Set(prefs.seen.filter(w=>Object.hasOwn(words,w)));
 const visit=()=>live||routes[role][episode],story=()=>visit().story,step=()=>live?node().sides[role]:story()[index],me=()=>actors[role],currentTarget=()=>target(step().to);
 const target=k=>typeof k==='number'?actors[k]:places[k];
-const portraitUrl=id=>'art/p'+id+'.webp'+(id===22?'?v=10.1':'');
+const portraitUrl=id=>'art/p'+id+'.webp'+(id===22?'?v=11':'');
 const portrait=(id,cl='avatar')=>'<img class="'+cl+'" alt="" src="'+portraitUrl(id)+'" style="--tone:#'+cast[id][6]+'">';
 const act=(cmd,body,cl='action',att='')=>'<button class="'+cl+'" data-cmd="'+cmd+'" '+att+'>'+body+'</button>';
 const square=(cmd,icon,name,extr='')=>act(cmd,ico(icon,24),'round '+extr,'aria-label="'+name+'" title="'+name+'"');
@@ -213,8 +214,9 @@ function contextBar(){
  }
  return act('log',ico('MapPin',15)+'<span>'+live.centre.name+'<i> · </i><b>'+roomInfo()[1]+'</b></span><strong>'+(index+1)+'/'+story().length+'</strong>','locationRow','title="Bisitaren egunkaria"')
 }
-function introBar(){return live?contextBar()+pairBar():''}
+function introBar(){return tour?.guided?'':live?contextBar()+pairBar():''}
 function flip(){
+ if(tour?.guided)return;
  if(!live||pausedWorld||mode==='end')return;
  if(mode==='talk')sideCache[role]={selection,answerOrder,tried,attempts,showTip,invalid};
  const partner=step().to;
@@ -235,6 +237,12 @@ function receipt(){
  const e=node(),w=e.word,last=index===live.story.length-1,more=e.fork;
  const other=e.people[0]===role?e.a:e.sides[role].answer;
  const mine=e.people[0]===role?e.q:e.a;
+ if(tour?.guided){
+  const next=tour.credit();
+  const response=role===22?'<div class="explain">'+ico('Lightbulb',18)+e.sides[role].hint+'</div>':answerLine(step().to,other);
+  panel.innerHTML='<section class="board talk live guideTalk"><div class="correct">'+ico('CircleCheck',22)+'<span>'+mine+'</span></div>'+response+guidedResult({act,ico},next,'next')+'</section>';
+  return
+ }
  const action=more?'<div class="fork"><h3>'+more[0]+'</h3>'+more[1].map(([label],i)=>act('decide:'+i,label,'opt')).join('')+'</div>':
  '<div class="foot">'+act('word:'+w,ico('BookOpen',18)+w+'<span class="tick">'+ico('Check',14)+'</span>','word')+act('next',tour?ico('Footprints',18)+'Jarraitu':e.paper?'Ariketa egin':last?'Amaitu':live.story[index+1].room!==e.room?ico('Footprints',18)+'Jarraitu':'Jarraitu')+'</div>';
  if(tour&&role===22&&e.advice!==undefined){
@@ -286,13 +294,14 @@ function liveMeet(){
  meet(node(),actors,()=>{walking=false;beginTalk()})
 }
 function liveHeader(){
+ if(tour?.guided){tour.guideHeader();return}
  if(tour){
   player.innerHTML=act('walkaway',ico('Footprints',20)+'Ibiltzen jarraitu','utility goBack');
   utilities.innerHTML=(tour.job===22?utility('wstudy','GraduationCap','Euskara ikasi'):'')+utility('book','BookOpen','Hiztegia')+square('help','CircleHelp','Nola jokatu');
   return
  }
  player.innerHTML=square('home','House','Hasierara')+act('log',ico('NotebookPen',20)+'<span>Bisita</span>','utility log','aria-label="Bisitaren egunkaria"');
- utilities.innerHTML=(menu()?featured()+utility('areas','Stethoscope','Espezialitateak')+utility('admin','HandHeart','Pazientearen arreta'):'')+(playing()?square('zoom',zFactor===1?'Plus':'Minus',zFactor===1?'Hurbildu':'Urrundu'):'')+utility('book','BookOpen','Hiztegia')+square('help','CircleHelp','Nola jokatu')
+ utilities.innerHTML=(playing()?square('zoom',zFactor===1?'Plus':'Minus',zFactor===1?'Hurbildu':'Urrundu'):'')+utility('book','BookOpen','Hiztegia')+square('help','CircleHelp','Nola jokatu')
 }
 function liveQuest(){
  panel.innerHTML='<section class="board live">'+introBar()+'<div class="quest"><div>'+green('Flag',live.name)+'<h2>'+step().goal+'</h2></div>'+act('go',ico('Footprints',20)+'Joan')+'</div></section>';
@@ -303,16 +312,14 @@ function resetBoard(){
  held.clear();arrivalAt=0;actors=newCast();payload='';liftState='';following=null;score=0;assists=0;
  walking=false;pan.x=pan.y=0;zFactor=1;panel.innerHTML='';$('tip').hidden=true;
 }
-function featured(){
- const svg=local?'<path d="M12 2C10 6 5 10 5 15a7 7 0 0 0 14 0c0-5-5-9-7-13Z"/><path d="M8.5 15a3.5 3.5 0 0 0 3 3.5"/>':'<path d="M3 17H2V5h13v12H9m6-9h4l3 5v4h-1M8.5 8v5M6 10.5h5"/><circle cx="6" cy="17" r="2.4"/><circle cx="18" cy="17" r="2.4"/>';
- const label=local?'Odol-ateratzeak':'Anbulantzia';
- return act('featured','<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">'+svg+'</svg><span>'+label+'</span>','utility','aria-label="'+label+'" title="'+label+'"')
-}
 function header(){
  $('brand').hidden=!menu();
  if(live)return liveHeader();
- player.innerHTML=menu()?'':square('home','House','Pertsonaiak')+'<div class="player-id">'+portrait(role)+'<div><strong>'+cast[role][0]+'</strong><small>'+cast[role][1]+'</small></div></div>';
- utilities.innerHTML=(menu()?featured()+utility('areas','Stethoscope','Espezialitateak')+utility('admin','HandHeart','Pazientearen arreta'):'')+(playing()?square('zoom',zFactor===1?'Plus':'Minus',zFactor===1?'Hurbildu':'Urrundu'):'')+utility('book','BookOpen','Hiztegia')+square('help','CircleHelp','Nola jokatu');
+ if(menu()){
+  player.innerHTML='';utilities.innerHTML=menuButton(act);return
+ }
+ player.innerHTML=square('home','House','Pertsonaiak')+'<div class="player-id">'+portrait(role)+'<div><strong>'+cast[role][0]+'</strong><small>'+cast[role][1]+'</small></div></div>';
+ utilities.innerHTML=(playing()?square('zoom',zFactor===1?'Plus':'Minus',zFactor===1?'Hurbildu':'Urrundu'):'')+utility('book','BookOpen','Hiztegia')+square('help','CircleHelp','Nola jokatu');
 }
 function choose(n,ep){
  if(tour){tour.end();tour=null}
@@ -332,18 +339,20 @@ function choose(n,ep){
   let completed=i===22?Object.keys(prefs.walkBag?.audited||{}).length:Number(catalogue.some(v=>v.start.includes(i)&&prefs.done['v:'+v.id]))+Number(!!prefs.done[i+':0'])+Number(!!prefs.done[i+':1']);
   return act('pick:'+i,'<span class="photo" style="--tone:#'+tone+'"><img alt="" src="'+portraitUrl(i)+'"></span>'+(i===22?'<span class="techLabel"><b>'+name+'</b><small>Euskara-<wbr>teknikaria</small></span>':label)+(i===role?'<span class="selectmark">'+ico('Check',18)+'</span>':'')+(completed?'<span class="badge">'+ico('Star',14)+'</span>':''),'role'+(i===22?' technician':''),'aria-label="'+label+', '+name+'" aria-pressed="'+(i===role)+'"')
  }).join('');
- const swap=act('catalog',ico('MapPin',18)+'Bisita aukeratu','storySwap','title="Zentroa eta bisita aukeratu"');
+ const first=guideStep(prefs.walkBag||{},role,local);
+ const swap='<div class="startHint" aria-live="polite"><small>'+cast[role][0]+' · '+(first.kind==='end'?'3 / 3':(first.count+1)+' / 3')+'</small><strong>'+first.label+'</strong></div>';
+ const startLabel=first.kind==='end'?'Libre ibili':first.count?'Jarraitu':'Hasi';
  const campus=(key,icon,title,selected)=>act('campus:'+key,ico(icon,18)+title,'campus','aria-pressed="'+selected+'"');
- dock.innerHTML='<section class="picker"><h2 class="district" aria-label="Aukeratu lekua">'+campus('h','Hospital','Ospitalea',!local)+campus('ap','House','Osasun-zentroa',local)+'</h2><div class="roles" role="group" aria-label="Aukeratu pertsonaia">'+cards+'</div><div class="startBox">'+swap+act('start',ico('Footprints',24)+'Libre ibili','go roamPrimary')+'</div></section>';
+ dock.innerHTML='<section class="picker"><h2 class="district" aria-label="Aukeratu lekua">'+campus('h','Hospital','Ospitalea',!local)+campus('ap','House','Osasun-zentroa',local)+'</h2><div class="roles" role="group" aria-label="Aukeratu pertsonaia">'+cards+'</div><div class="startBox">'+swap+act('start',ico('Play',23)+startLabel,'go roamPrimary')+'</div></section>';
  buildPins();
 }
 function startWalk(start=live?baseRole:role,task=''){
  if(sheet.open)sheet.close();
  ++renderEpoch;resetBoard();live=null;role=baseRole=start;mode='roam';pausedWorld=false;
- prefs.walkBag??={};prefs.last=start;save();index=0;
+ prefs.walkBag??={};prefs.last=start;prefs.lastClinic=local;save();index=0;
  dock.hidden=true;$('brand').hidden=true;pins.hidden=false;pinInfo=[];pins.replaceChildren();
  tour=stroll({stage,act,ico,portrait,square,utility,player,panel,utilities,pins,sheet,show,notify,held,reduced,ambulance,
-   memory:prefs.walkBag,learn,save,seen,word:wordView,startPractice:task==='praktika',startAgenda:task==='txanda',startBed:task==='ohea',
+   memory:prefs.walkBag,learn,save,seen,options,word:wordView,startGuided:task==='gidatua',startPractice:task==='praktika',startAgenda:task==='txanda',startBed:task==='ohea',
    changed(n){role=baseRole=n;prefs.last=n;learn(jobs[n]);save()},
    exit(n,floor){local=apFloor(floor);choose(n)},
    motion(){still=!still},
@@ -354,6 +363,22 @@ function startWalk(start=live?baseRole:role,task=''){
     $('game').classList.add('inChat');beginTalk()
    }},start,local?'auzoan':'behea');
  tour.start()
+}
+function mainStart(){
+ const first=guideStep(prefs.walkBag||{},role,local);
+ startWalk(role,first.kind==='end'?'libre':'gidatua')
+}
+function options(){
+ const tile=(cmd,icon,text)=>act(cmd,ico(icon,21)+'<span>'+text+'</span>'+ico('ChevronRight',17),'menuItem');
+ const browsing=menu(),guided=!!tour?.guided;
+ if(!browsing&&!guided)return;
+ const items=browsing?
+  tile('wander','Footprints','Libre ibili')+tile('catalog','MapPin','Bisita aukeratu')+
+  tile('areas','Stethoscope','Espezialitateak')+tile('featured',local?'HandHeart':'Hospital',local?'Odol-ateratzeak':'Anbulantzia')+
+  tile('admin','HandHeart','Pazientearen arreta'):
+  tile('toFree','Footprints','Libre ibili')+tile('roles','Users','Pertsonaiak');
+ show('Menua',(guided?'<p class="routeNote">Jarraitu urratsez urrats edo aukeratu «Libre ibili». Egindakoa gordeko da.</p>'+act('close',ico('Play',19)+'Jarraitu','action wide'):'')+
+  '<div class="optionList">'+items+tile('book','BookOpen','Hiztegia')+tile('help','CircleHelp','Nola jokatu?')+'</div>','options')
 }
 function resumeWalk(ok){
  if(!tour)return;
@@ -585,7 +610,7 @@ function beginTalk(){
  mode='talk';held.clear();pins.replaceChildren();pinInfo=[];header();
  const prompt=step().replies;
  const ids=(Array.isArray(prompt)?prompt:prompt.split('|')).map((_,i)=>i);
- answerOrder=shuffle(ids);
+ answerOrder=shuffle(tour?.guided&&tour.guided.count===0&&Array.isArray(prompt)?[0,1]:ids);
  if(!Array.isArray(prompt)&&answerOrder.every((v,k)=>v===k))answerOrder.reverse();
  renderTalk()
 }
@@ -596,6 +621,13 @@ function speech(text){
 function renderTalk(){
  const {line,replies,hint}=step(),multi=Array.isArray(replies);
  const prompt=live&&role===22&&styles[node().style]?.[2];
+ if(tour?.guided&&multi){
+  const choices=answerOrder.map((idx,j)=>act('say:'+idx,'<span>'+(j+1)+'</span>'+replies[idx],'opt'+(tried.includes(idx)?' tried':''),tried.includes(idx)?'disabled':'')).join('');
+  const feedback=invalid?'<div class="explain" role="status">'+ico('Lightbulb',19)+'<div><strong>Saiatu berriro. </strong>'+hint+'</div></div>':'';
+  const notice=node().reminder?'<div class="caseReminder">'+node().reminder+'</div>':'';
+  panel.innerHTML='<section class="board talk live guideTalk">'+notice+speech(line)+'<div class="question">'+(prompt||'Aukeratu erantzuna')+'</div>'+feedback+'<div class="answers">'+choices+'</div></section>';
+  return
+ }
  const ask='<div class="question"><span>'+(multi?(prompt||'Zer esango duzu?'):'Ordenatu hitzak')+'</span>'+act('hint',ico('Lightbulb',18)+'Pista','help-btn','aria-expanded="'+showTip+'"')+'</div>';
  const modelHint=attempts>=2&&!multi?'<br><b>Eredua</b> · '+replies.split('|').join(' '):'';
  const explain=showTip?'<div class="explain">'+ico('Lightbulb',19)+'<div>'+(invalid?'<strong>Saiatu berriro. </strong>':'')+hint+modelHint+'</div></div>':'';
@@ -665,7 +697,7 @@ let modalKind='';
 function show(title,html,kind='info'){
  if(tour)tour.release();held.clear();modalKind=kind;sheet.dataset.view=kind;
  sheet.innerHTML='<div class="modalHead"><h2 id="modalHeading">'+title+'</h2>'+square('close','X','Itxi','small')+'</div><div class="inside">'+html+'</div>';
- if(kind==='proof'&&tour?.job===22)sheet.insertAdjacentHTML('beforeend','<div class="visitorBar" aria-live="polite">'+tour.visitorStrip()+'</div>');
+ if(kind==='proof'&&tour?.job===22&&!tour.guided)sheet.insertAdjacentHTML('beforeend','<div class="visitorBar" aria-live="polite">'+tour.visitorStrip()+'</div>');
  if(!sheet.open)sheet.showModal();else sheet.querySelector('button').focus({preventScroll:true})
 }
 function dismiss(){
@@ -685,6 +717,13 @@ function available(){
  show('Esaldiak eta hiztegia',photo(role)+'<p class="note">Gune bakarreko ariketa laburrak. Ibilbideak eta rol-aldaketak egiteko, aukeratu bisita bat.</p>'+routes[role].map((r,i)=>act('ep:'+i,ico(prefs.done[role+':'+i]?'CircleCheck':'MessagesSquare',23)+'<span><strong>'+r.name+'</strong><small>'+r.story.length+' egoera · '+(prefs.done[role+':'+i]?'Osatuta':'Jokatu gabe')+'</small></span>'+ico('Play',17),'episode')).join('')+act('wander',ico('Compass',20)+'Libre ibili','soft wide')+act('find',ico('MapPin',20)+'Non dago?','action wide'))
 }
 function help(){
+ if(tour?.guided||menu()){
+  show('Nola jokatu?', '<div class="onboardHelp">'+
+   '<p><b>1</b><span>Aukeratu pertsonaia eta sakatu <strong>Hasi</strong>. Lehenengo lekura joango gara elkarrekin.</span></p>'+
+   '<p><b>2</b><span>Irakurri mezua eta aukeratu erantzuna. Huts eginez gero, pista bat jasoko duzu.</span></p>'+
+   '<p><b>3</b><span>Jarraitu hurrengo zeregina egiteko. Edozein unetan, ireki <strong>Menua</strong> eta aukeratu <strong>Libre ibili</strong>.</span></p></div>'+
+   act('close','Ulertu dut','action wide'),'introHelp');return
+ }
  const tip=(icon,title,body)=>'<div class="guide">'+ico(icon)+'<div><h3>'+title+'</h3><p>'+body+'</p></div></div>';
  show('Nola jokatu?',tip('Users','Aukeratu nor izan','Aukeratu ospitalea edo osasun-zentroa eta hasierako rola. Libre ibili aukerarekin, bidean sortuko dira egoerak. Ireki Gaurko txanda menua eguneko hiru zereginak ikusteko. Ukitu lurra ibiltzeko. Norbait hurbiltzen zaizunean, aukeratu Hitz egin edo Geroago. Espezialitateak atalean gela bakoitzeko bisitak eta hitzak dituzu. Bisita aukeratu botoiarekin zentroa eta gaia hauta ditzakezu.')+tip('ClipboardCheck','Eneko · Euskara-teknikaria','Aukeratu Eneko eta sakatu Libre ibili. Aztertu gune bakoitzeko kartela eta posterra. Hautatu testu zuzena eta arrazoitu erabakia. Kontagailuak Enekoren koadernoa irekiko du.')+tip('Repeat','Aldatu rola','Bisitan, ukitu beste pertsonaiaren argazkia edo sakatu R. Esaldia, aurrerapena eta erabakiak gordeko dira. Solaskideak aldatzean, une horretako pertsonaia bat hartuko duzu.')+tip('NotebookPen','Bisitaren egunkaria','Ukitu Bisita botoia elkarrizketak, izapideak eta iturri ofizialak ikusteko. Ospitalearen planoa asmatua da. Sarrerako eskuaren ikurrak pazientearen arretara eramango zaitu.')+
  tip('Footprints','Mugitu mapan','Ukitu lurra ibiltzeko, edo erabili teklatuko geziak. Arrastatu mapa ingurua ikusteko. Sakatu «Joan» edo seinale horia hurrengo solaskidearengana joateko.')+
@@ -760,7 +799,12 @@ function doCmd(cmd,el){
  case 'campus':local=key==='ap';choose(baseRole);break;
  case 'featured':areaVisits(local?'blood':'bay');break;
  case 'pick':choose(n);break;
- case 'start':startWalk();break;
+ case 'start':mainStart();break;
+ case 'options':options();break;
+ case 'toFree':
+  sheet.close();
+  if(tour?.guided){tour.free();if(live)resumeWalk(mode==='success')}
+  break;
  case 'eneko':local=key==='ap';startWalk(22);break;
  case 'fresh':if(sheet.open&&modalKind==='catalogue'){
    const allowed=catalogue.filter(v=>compatible(v,centre(chosenSite))&&v.id!==live?.id);
@@ -938,7 +982,10 @@ window.addEventListener('keydown',e=>{
  if(pausedWorld||sheet.open||!ready||e.altKey||e.ctrlKey||e.metaKey)return;
  const key=e.key;
  if(mode==='roam'){tour.keyboard(e);return}
- if(tour&&key==='Escape'){resumeWalk(mode==='success');return}
+ if(tour&&key==='Escape'){
+  if(tour.guided)options();else resumeWalk(mode==='success');
+  return
+ }
  if(live&&key.toLowerCase()==='r'&&!e.repeat){flip();return}
  if(mode==='paper'&&!e.repeat&&/^[123]$/.test(key)){paperAnswer(paper.order[+key-1]);return}
  if(live&&walking)return;
@@ -950,7 +997,7 @@ window.addEventListener('keydown',e=>{
   const el=panel.querySelectorAll('.opt,.chunks .chip')[+key-1];el?.click();return
  }
  if(key==='Enter'&&document.activeElement?.tagName!=='BUTTON'){
-   if(menu())startWalk();else if(mode==='map')travel();else if(mode==='success')next();else if(mode==='talk')panel.querySelector('[data-cmd=check]')?.click()
+   if(menu())mainStart();else if(mode==='map')travel();else if(mode==='success')next();else if(mode==='talk')panel.querySelector('[data-cmd=check]')?.click()
  }
 });
 window.addEventListener('keyup',e=>held.delete(e.key.length===1?e.key.toLowerCase():e.key));
@@ -1073,9 +1120,11 @@ try{
  const direct=[0,1,2,3,4,5,22].find(id=>cast[id][0].toLowerCase()===name);
  if(direct!==undefined){
   local=params.get('lekua')==='auzoa';
-  startWalk(direct,params.get('lana'))
+  startWalk(direct,params.get('lana')||'gidatua')
  }else{
-  choose(0);camera(1);stage.render(onFloor(actors),role,0,true,effects);refreshPins();$('loading').hidden=true
+  const prior=jobsList.includes(prefs.last)?prefs.last:0;
+  local=!!prefs.lastClinic;
+  choose(prior);camera(1);stage.render(onFloor(actors),role,0,true,effects);refreshPins();$('loading').hidden=true
  }
  ready=true;requestAnimationFrame(animate);
  if(!document.hidden)backupTimer=setTimeout(supportWalk,96)

@@ -32,15 +32,21 @@ Aukeratu **Ospitalea → Anbulantzia → Anbulantzian iritsi gara** edo **Osasun
 
 `source/campus.py` fitxategian daude auzoko osasun-zentroa, kontsultak, odola ateratzeko gunea, larrialdietako sarrera, anbulantzia, etxea, sukaldea eta arropa-gela. Etxeko zainketak eta etxeko ospitalizazioa bereizten dira. Izapideen iturriak bisitaren egunkarian daude. Zentro bat aukeratzeak ez du esan nahi ariketa horretako zerbitzu guztiak eraikin horretan ematen direnik.
 
+## Lehen urratsak
+
+Aukeratu eraikina eta pertsonaia, eta sakatu **Hasi**. Pertsonaia bere kabuz joango da lehen zereginera. Hasierako elkarrizketan bi erantzun daude aukeran. Bigarrenean, hiru. Amaitzeko, lanbideari dagokion ariketa bat dago. Enekok bi testu berrikusiko ditu eta lankide baten galderari erantzungo dio. Egindakoa arakatzailean gordetzen da. Sakatu **Jarraitu** eguneko txandari berriz heltzeko.
+
+**Menua** botoian daude hiztegia eta laguntza. Erabili `?jokatu=ane` zuzenean hasteko edo gehitu `&lana=libre` zeure kabuz ibiltzeko. `dist/gidatu.mjs` moduluak gidatzen du txanda. `npm test` komandoak, besteak beste, zazpi pertsonaien ibilbideak eta bi eraikinetako aurrerapenaren berreskurapena egiaztatzen ditu.
+
 ## Libre ibili
 
-Aukeratu hasierako eraikina eta pertsonaia, eta sakatu **Libre ibili**. Lau solairuko ospitale bat, anbulantzien sarrera eta bi hegaleko osasun-zentro bat daude. Bi eraikinen arteko joan-etorria laburtuta dago. Planoak jokorako asmatuak dira. Ez erabili benetako zentroetan orientatzeko.
+Aukeratu hasierako eraikina eta pertsonaia, eta sakatu **Menua → Libre ibili**. Lau solairuko ospitale bat, anbulantzien sarrera eta bi hegaleko osasun-zentro bat daude. Bi eraikinen arteko joan-etorria laburtuta dago. Planoak jokorako asmatuak dira. Ez erabili benetako zentroetan orientatzeko.
 
 - Ukitu lurra edo erabili geziak edo WASD teklak. Mugikorrean, erabili beheko aginte biribila. Mapan arrastatuz gero, kamera mugituko duzu.
 - Gune batean gelditzean, pazienteak eta lankideak hurbilduko zaizkizu. Sakatu **Hitz egin** edo **Geroago**. Zuregana datorren pertsonak itxaron egingo du. Alde egiten baduzu, bere lekura itzuliko da. Bigarren solaskide bat badago, sakatu **Joan** edo joan zeure kabuz.
 - Solairu bereko guneak beheko zerrendan daude. Erabili igogailua edo sakatu **Planoa** (M) beste solairu edo eraikin batera joateko. Bidea eteteko, hasi eskuz ibiltzen edo sakatu **Gelditu**.
 - Aldatu pertsonaia goiko erretratuan edo R teklarekin. Egunkaria gordeko da eta kamerak hautatutako pertsonaiari jarraituko dio. Elkarrizketaren barruan, R teklak solaskidearen ikuspegia erakutsiko du. Irten ondoren, hasierako pertsonaiarekin jarraituko duzu.
-- Elkarrizketa amaituak ibilaldiko egunkarian daude. Ibilaldia amaitzean egunkaria hustuko da. Gailuan bildutako hitzak eta azken aukeren historia gordetzen dira, egoerak txandaka ager daitezen. **Bisita aukeratu** atalean 65 bisita gidatuak ere eskura daude.
+- Elkarrizketa amaituak ibilaldiko egunkarian daude. Ibilaldia amaitzean egunkaria hustuko da. Gailuan bildutako hitzak eta azken aukeren historia gordetzen dira, egoerak txandaka ager daitezen. **Menua → Bisita aukeratu** atalean 65 bisita gidatuak ere eskura daude.
 
 `dist/wings.mjs` fitxategiak 19 guneen eta ateen arteko loturak deskribatzen ditu. `dist/rounds.mjs` fitxategiak elkarrizketak pertsonaiaren eta kokalekuaren arabera antolatzen ditu. Haietako 42k bigarren topaketa bat dute. `dist/stroll.mjs` fitxategiak joan-etorriak, elkarrizketak, laguntzaileak eta egunkaria koordinatzen ditu. `source/wings.py` fitxategiak pasabideak eta gelak elkartzen ditu. Irudiak berriz sortzeko, erabili `bash source/render-wings.sh behea auzoan lehena bigarrena hirugarrena auzob`. Egiaztatu aldaketak `node source/verify-stroll.mjs` aginduarekin.
 
@@ -56,7 +62,7 @@ Kamerak jokalariari jarraitzen dio urrats bakoitzean, eta harekin batera gelditz
 
 ## Eneko eta Euskara Zerbitzua
 
-Aukeratu lehenengo txartela, **Eneko · Euskara-teknikaria**, eta sakatu **Libre ibili**. Zuzenean hasteko, erabili `?jokatu=eneko` ospitalean edo `?jokatu=eneko&lekua=auzoa` osasun-zentroan. Beste pertsonaia batekin bazabiltza, ukitu Enekoren izena harreran edo planoan, eta sakatu **Eneko izan**. Ukitu **Kartela** edo **Posterra**. Enekok 38 testu azter ditzake. Horietatik 18k nahita sartutako akatsak dituzte. Lehenik, aukeratu testua. Ondoren, azaldu zergatia. Sakatu kontagailua Enekoren koadernoa irekitzeko. Berrikuspenak arakatzaile honetan gordetzen dira. Beste pertsonaiek onartutako testuak eta azalpenak irakur ditzakete uneko gunean eta egunkarian.
+Aukeratu lehenengo txartela, **Eneko · Euskara-teknikaria**, eta sakatu **Menua → Libre ibili**. Zuzenean hasteko, erabili `?jokatu=eneko&lana=libre` ospitalean edo `?jokatu=eneko&lekua=auzoa&lana=libre` osasun-zentroan. Beste pertsonaia batekin bazabiltza, ukitu Enekoren izena harreran edo planoan, eta sakatu **Eneko izan**. Ukitu **Kartela** edo **Posterra**. Enekok 38 testu azter ditzake. Horietatik 18k nahita sartutako akatsak dituzte. Lehenik, aukeratu testua. Ondoren, azaldu zergatia. Sakatu kontagailua Enekoren koadernoa irekitzeko. Berrikuspenak arakatzaile honetan gordetzen dira. Beste pertsonaiek onartutako testuak eta azalpenak irakur ditzakete uneko gunean eta egunkarian.
 
 - Bi testu berrikusi ondoren, lankide bat hurbil dakioke Enekori oinez, egunean behin gehienez. Kartel bat berrikusi bitartean ez zaio inor etorriko, **Kontsulta eskatu** botoia sakatu ezean. Sakatu **Hitz egin** erantzuteko edo **Geroago** lanean jarraitzeko. **Jarraitu** botoiak berrikuspeneko urrats berera eramango zaitu. Gelditutakoan, lankideak bide berria bilatuko du. Beste zerbitzu batera joaten bazara, bere lanpostura itzuliko da.
 - **Lankideen galderak** atalean gailu honetan landutako esaldiak eta azalpenak daude, gaika antolatuta. Koadernotik edo egunkaritik ireki daiteke. 46 adibide berri daude 19 gunetan, 25 lankiderekin. Ahozko 16 egoera, 11 txosten, 9 errotulu eta 10 mezu dira. **Euskara ikasi** atalean 2026-2027 ikasturteko deialdiak eta iturri ofizialak daude. Epeak amaitu dira. Ez da eskaerarik aurkezten jokoan.

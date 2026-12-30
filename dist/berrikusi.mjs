@@ -40,6 +40,10 @@ export function editorial(api,changed,go){
   if(phase===2){
    const heading=t.printed===t.answer?'Ondo zegoen!':'Testua zuzenduta!';
    const before=t.printed!==t.answer?'<p class="beforeCopy">Lehen <s>'+t.printed+'</s></p>':'';
+   const nextAction=api.guideNext?.();
+   if(nextAction){
+    show(heading,board(t,true)+before+'<p class="explain">'+ico('Lightbulb',20)+t.reasons[0]+'</p>'+nextAction,'proof');return
+   }
    const next=sectorTexts(t.zone.key).find(n=>!done(n));
    show(heading,board(t,true)+before+'<p class="explain">'+ico('Lightbulb',20)+t.reasons[0]+'</p><p class="routeNote">'+count()+' / '+total+' berrikusita'+(count()===total?' · Ibilbide osoa eginda!':'')+'</p>'+
    act('wday',ico('ClipboardCheck',18)+'Gaurko txanda','action wide')+act('close','Ibiltzen jarraitu','repeatText')+

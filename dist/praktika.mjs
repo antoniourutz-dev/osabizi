@@ -33,7 +33,7 @@ export function practiceSession(api,add,completed){
   }).join('');
   const feedback=right?
    '<div class="labGood" role="status"><strong>'+ico('CircleCheck',18)+word+'</strong><p>'+def+'</p><p>«'+example+'»</p></div>'+
-   act('wnext',(index<2?'Hurrengoa':'Emaitza ikusi')+ico('ChevronRight',18),'action wide'):
+   act('wnext',(index<2?'Hurrengoa':api.guideNext?.()?'Amaitu':'Emaitza ikusi')+ico('ChevronRight',18),'action wide'):
    (miss.size?'<p role="status" class="labHint"><b>Saiatu berriro.</b> '+def+'</p>':'');
   show(title,head+context+'<h3 class="labPrompt">'+prompt+'</h3><div class="labOptions'+(tool?' tray':'')+'">'+options+'</div>'+feedback+sources(task),'lab')
  }
@@ -51,6 +51,7 @@ export function practiceSession(api,add,completed){
  function next(){
   if(!task||!right)return;
   if(index<2){index++;ask();return}
+  if(api.guideNext?.()){api.sheet.close();api.advanceGuide();return}
   const {title,questions,film}=task;
   const list=questions.map(({item:[key]})=>act('wterm:'+key,key,'word')).join('');
   show('Ariketa osatuta!', '<div class="win">'+ico('CircleCheck',29)+'<div><h3>'+title+'</h3><span>'+clean+' / 3 lehen saiakeran</span></div></div>'+
@@ -59,5 +60,5 @@ export function practiceSession(api,add,completed){
    act('close','Ibiltzen jarraitu','repeatText')+sources(task),'labEnd');
   task=null
  }
- return {start,answer,next}
+ return {start,answer,next,resume:render}
 }

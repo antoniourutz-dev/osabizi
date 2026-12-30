@@ -1013,3 +1013,109 @@ button.shiftTask:hover{border-color:#098878}
  .languageRole .noticeBtn{padding-inline:4px;font-size:13px}
 }
 
+
+/* One next action from the character picker through the first shift. */
+#utilities .calmMenu{display:flex;align-items:center;font-size:17px;gap:8px;padding:0 16px}
+#utilities .calmMenu svg{color:#057463}
+.startHint{display:flex;flex-direction:column;justify-content:center;text-align:center;line-height:1.16;gap:3px;letter-spacing:-.02em;color:#103e52;max-width:185px}
+.startHint small{font-size:14px;color:#087864}
+.startHint strong{font-size:17px;text-wrap:balance}
+.picker .startBox{min-width:clamp(144px,12vw,185px)}
+.picker .roamPrimary.go{min-width:0;min-height:55px;gap:8px;padding:10px 16px;font-size:clamp(20px,1.67vw,28px)}
+.picker .roamPrimary.go svg{fill:white}
+#sheet[data-view=options]{width:min(440px,93vw)}
+.optionList{display:grid;gap:7px;margin-top:6px}
+.menuItem{background:#edf5f5;min-height:48px;display:flex;border:1px solid #dce8e7;gap:14px;align-items:center;text-align:left;border-radius:14px;padding:10px 13px;color:#18475b;font-size:17px}
+.menuItem svg{color:#007564}
+.menuItem span{flex:1}
+.menuItem:hover{background:#d9f6ec}
+.onboardHelp p{display:flex;gap:12px;align-items:start;margin:5px 0 15px}
+.onboardHelp b{font-weight:700;display:grid;place-items:center;min-width:30px;height:30px;background:#d6f5ee;color:#066454;border-radius:11px}
+#game.guided #pad,#game.guided #overheard{display:none!important}
+#game.guided #world{cursor:default}
+.guideBadge,.guideSteps,.guideCard,.guideNext,.guideStamp{display:flex;align-items:center}
+.guideBadge,.guideSteps{background:#fffefa;gap:10px;border:2px solid white;padding:4px 14px 4px 5px;border-radius:17px;box-shadow:0 3px #bed6d6,0 5px 14px #143b592f}
+.guideBadge .avatar{width:42px;height:42px;border-radius:12px}
+.guideBadge strong,.guideBadge small{display:block;line-height:1.13}
+.guideBadge small{color:#487082;font-size:14px}
+.guideSteps{flex-direction:column;gap:4px;justify-content:center;padding:7px 15px;min-height:51px;line-height:1.05;font-size:16px}
+.guideSteps div{display:flex;gap:4px}
+.guideSteps i{width:22px;border-radius:10px;height:6px;background:#d9e7ea}
+.guideSteps .past{background:#06977e}
+.guideSteps .present{background:#ffa12a}
+#game.outdoors.guided:not(.inChat) #panel{left:50%;width:min(550px,92%)}
+.guideCard{gap:15px;background:#fffefa;box-shadow:var(--shade);padding:16px 18px;border-radius:25px;border:2px solid white;pointer-events:auto}
+.guideStamp{color:#008271;justify-content:center;width:47px;height:47px;flex-shrink:0;background:#d7f4ed;border-radius:16px}
+.guideCopy{flex:1;min-width:0}
+.guideCopy strong{display:block;font-size:20px;letter-spacing:-.03em}
+.guideCopy p{color:#437284;margin-top:3px;font-size:16px;line-height:1.24}
+.guideCard.traveling{margin:0 auto;width:max-content;max-width:100%;padding-right:30px}
+.guideCard.traveling .guideStamp{background:#fff2d6;color:#ae5314}
+.guideNext{margin-top:15px;justify-content:space-between;gap:12px;padding:13px 0 5px;border-top:1px solid #dceae8}
+.guideNext span{flex:1}
+.guideNext small,.guideNext strong{display:block;font-size:17px}
+.guideNext small{font-size:14px;color:#067464;margin-bottom:3px}
+.guideNext,.guideNext strong{overflow-wrap:anywhere}
+.go.guideAction{font-size:18px;white-space:normal;min-height:47px;line-height:1.18;padding:10px 15px;gap:7px;letter-spacing:-.02em;border-radius:15px}
+.go.guideAction svg{fill:none}
+.guideNext>button:only-child{width:100%}
+#game .guideTalk .question{color:#116b63;font-size:16px;margin:12px 0 9px}
+#game .guideTalk .answers .opt{font-size:17px;min-height:46px}
+.guideTalk .explain{margin:6px 0 10px}
+.guideTalk .correct{overflow-wrap:anywhere}
+.guideTalk .answers{gap:9px}
+@media(min-width:761px) and (max-width:1100px){
+ .picker .startBox{min-width:0;max-width:16.5vw;gap:6px}
+ .picker .startHint strong{font-size:14px}
+ .picker .startHint small{font-size:13px}
+ .picker .roamPrimary.go{padding:9px;font-size:18px;min-height:46px}
+}
+@media(max-width:760px) and (min-height:531px){
+ .picker .startBox{align-items:center;flex-direction:row;gap:9px;justify-content:space-between;margin-top:13px}
+ .picker .startHint{flex:1 1 54%;max-width:none;padding-left:4px;text-align:left}
+ .picker .startHint strong{font-size:15px}
+ .picker .roamPrimary.go{flex:1 1 42%;min-height:46px;font-size:20px;padding:9px}
+}
+@media(max-width:660px){
+ #utilities .calmMenu{font-size:15px;gap:6px;padding:0 11px}
+ .guideSteps,.guideBadge{min-height:42px;font-size:15px;gap:4px;padding:4px 9px;border-radius:13px}
+ .guideSteps i{width:14px;height:5px}
+ .guideBadge{padding-left:4px;gap:7px}
+ .guideBadge .avatar{width:32px;height:33px;border-radius:9px}
+ .guideBadge small{font-size:12px}
+ .guideCopy strong{font-size:17px}
+ .guideCopy p{font-size:15px}
+ .guideCard{padding:11px 12px 13px;gap:10px;flex-wrap:wrap;border-radius:19px}
+ .guideCard.traveling{padding-right:15px}
+ .guideCard .guideAction{width:100%}
+ .guideNext{margin-top:10px;gap:7px;padding-top:9px}
+ .guideNext .guideAction{font-size:16px;max-width:55%;padding:8px 10px;min-height:43px}
+ .guideNext .guideAction:only-child{max-width:none}
+ .guideNext strong{font-size:15px}
+ #game .guideTalk .answers .opt{font-size:16px;min-height:44px}
+}
+@media(max-width:367px){
+ .guideBadge small{display:none}
+ .guideSteps i{width:10px}
+ #utilities .calmMenu{font-size:14px;padding:0 9px}
+ .picker .startHint strong{font-size:14px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .picker .startBox{min-width:0;max-width:16vw;gap:5px}
+ .picker .startHint strong{font-size:12px}
+ .picker .startHint small{display:none}
+ .picker .roamPrimary.go{padding:6px 9px;font-size:16px;min-height:36px}
+ #game .guideTalk .answers{grid-template-columns:repeat(auto-fit,minmax(26%,1fr))}
+ #game .guideTalk .answers .opt,#game .guideTalk .question{font-size:14px}
+ #game .guideTalk .question{margin:5px 0}
+ .guideNext{padding-top:6px;margin-top:7px}
+ .go.guideAction{font-size:15px;min-height:32px;padding:6px 11px}
+ .guideBadge,.guideSteps{min-height:34px;gap:3px;font-size:14px;padding:3px 8px}
+ .guideBadge .avatar{width:29px;height:29px}
+ .guideBadge small{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .guideCard.traveling .guideStamp svg{animation:guideSteps .88s ease-in-out infinite alternate}
+ @keyframes guideSteps{to{transform:translateY(-3px)}}
+}
+
