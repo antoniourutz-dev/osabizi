@@ -1,0 +1,9 @@
+.vercel/
+.openai/
+.env*
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+*.blend1
+*.log
