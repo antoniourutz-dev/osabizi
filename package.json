@@ -1,0 +1,9 @@
+{
+  "name": "osabizi",
+  "private": true,
+  "version": "8.0.0",
+  "description": "Euskara osasungintzan lantzeko simulagailua",
+  "scripts": {
+    "test": "node source/verify.mjs && node source/verify-visits.mjs && node source/verify-stroll.mjs && node source/verify-language.mjs && node source/verify-colleagues.mjs && node source/verify-encounters.mjs"
+  }
+}

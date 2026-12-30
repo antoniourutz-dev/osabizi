@@ -1,0 +1,62 @@
+# OsaBizi
+
+Osasun-zentroan, ospitalean eta etxean euskaraz aritzeko jokoa. Elkarrizketak fikziozkoak dira. Jokalariek ezin dute izenik, sintomarik edo historia klinikorik bidali. Arakatzaileak osatutako istorioak, aukeratutako istorioa eta landutako hitzen zerrenda gordetzen ditu gailuan.
+
+## Fitxategiak
+
+- `dist/index.html` da abiapuntua. `dist/` karpeta osoa zuzenean zerbitzatu daiteke HTTP bidez.
+- `dist/stories.mjs` fitxategiak sei pertsonaien ibilbideak, tokiak eta mapako eskaerak biltzen ditu. Erantzunak zerrenda batean emanez gero, lehenengoa da egoerarako eredu egokia. Aurkeztu aurretik nahasten dira. Esaldi zatikatuetan barra bertikalak markatzen ditu hitz multzoak.
+- `dist/words.mjs` fitxategiak Osahitzen argitaratutako 262 sarrera biltzen ditu. Sarrera bakoitzak jatorrizko kodea eta euskarazko definizioa ditu. Aplikazioan txertatutako kopia da. Jatorriko corpusak ez du zuzeneko konexiorik. Adibideak (dist/examples.mjs) eta elkarrizketak joko honetarako idatzi dira.
+- `dist/actors.mjs` fitxategiak pertsonaien geometria eta giltzadurak definitzen ditu. `dist/stage.mjs` moduluak gorputzak 3Dn proiektatzen ditu. Agertokietako irudiak eta sakonera-mapak Blenderreko kamera beretik atera dira. `dist/map.mjs` moduluak oztopoen arteko bidea bilatzen du.
+- `dist/game.mjs` moduluak egoerak, erantzunak, kamera eta errepasoa koordinatzen ditu.
+
+## Egiaztapena
+
+Exekutatu `node source/verify.mjs` proiektuaren erroan. Ibilbideak, pertsonaien geometria, hitzak, aukerak eta esaldien egitura egiaztatzen ditu. Beste pertsonaia edo kategoria bat gehitzean, eguneratu kopuruak ere. Pazienteekin edo profesionalekin pilotua egin aurretik, berrikusi elkarrizketak osasun-arloko euskara-teknikari batekin.
+
+## Irudiak berreraikitzea
+
+Jokatzeko ez da irudirik berreraiki behar. Iturburuak aldatzen badira, erabili `bash source/rebuild.sh` Linuxen, Blender 4.3, Node 24, ImageMagick 7, Nunito Bold, pngjs eta lucide erabiliz. Egiaztatu letra-tipoaren kokalekua lehenik. Nunito eta Lucide lizentziak dagozkien karpetetan daude.
+
+## Bisita biziak
+
+- `dist/visits.mjs` fitxategiak 20 ibilbide ditu. dist/areas.mjs fitxategiak beste 20 bisita, zortzi gela eta gaikako hitz-zerrendak eransten ditu. `dist/workdays.mjs` fitxategiak 25 bisita gehiago biltzen ditu. 65 bisita gidatuetan 38 topagune daude. Ibilaldi librean beste hamar gela ere badaude. Pertsonaia bakoitzak bere hasierako egoerak ditu. Jokoak azkenaldian jokatu gabekoak hautatzen ditu. Jokalariak egoera eta zentroa aukeratzeko aukera ere badu.
+- `dist/life.mjs` fitxategian daude eszena bakoitzeko kokapenak eta joan-etorriak. Sei pertsonaia nagusiez gain, bisita batzuetan Koldo, Eider, Nerea, Oihan, Amaia, Mikel, Irati, Beñat, Garazi, Aitor, Miren, Omar, Lur, Izaro, Asier eta Nora ere aukera daitezke. Bisita berean solaskidez aldatzeak ez ditu ezabatzen ordura arteko emaitzak. Hautatutako hitzak alde bakoitzerako gordetzen dira elkarrizketa amaitu bitartean.
+- Zentroen datuak, izapide nagusiak eta kontsultatutako iturrien estekak `dist/centres.mjs` fitxategian daude. Kontsulta-eguna 2026ko abenduaren 30a izan da. Aldaketarik egon bada, berrikusi dagokion jokoaren elkarrizketak, iradokizunak eta aukerak ere. Ez dago zuzeneko loturarik Osakidetzako informazio-sistemekin. Izapideak praktikatzeko adibideak dira.
+- Vitoria-Gasteizko 15 zentrotan lehen mailako arretaren prozedura komunak erabili dira. Haurren kasuak pediatria-taldea ageri den 14 zentrotan kokatu dira. Eguneratu dist/centres.mjs fitxategia zerbitzuen eskaintza aldatzen bada. Arabako Unibertsitate Ospitalearen hiru egoitzak bereizi dira. Zentro guztietako ibilbide fisikoak, langileak eta elkarrizketak fikziozkoak dira. Ez erabili nabigatzeko edo osasun-arreta emateko. Pilotua hasi aurretik zentro bakoitzeko arduradunekin egiaztatu tokiko ezaugarriak, kanalak eta hizkuntza.
+- `node source/verify-visits.mjs` aginduak rolak, zentroak, elkarrizketa-adarrak, izapideak, hiztegia, mapa eta mugimenduak egiaztatzen ditu. `node source/verify.mjs` aginduak gune bakarreko ariketak eta jatorrizko pertsonaiak ere egiaztatzen ditu. Ez da arakatzailean osasun-daturik gordetzen.
+
+## Inguruneak eta bisitak
+
+Aukeratu **Ospitalea → Anbulantzia → Anbulantzian iritsi gara** edo **Osasun-zentroa → Odol-ateratzeak → Odola ateratzera**. Joan botoiak solaskidearengana eramango zaitu. Aldatu rola botoiarekin edo R teklarekin, elkarrizketaren beste aldea ere landu dezakezu. Mugimendua murrizteko aukera laguntzan dago.
+
+`source/campus.py` fitxategian daude auzoko osasun-zentroa, kontsultak, odola ateratzeko gunea, larrialdietako sarrera, anbulantzia, etxea, sukaldea eta arropa-gela. Etxeko zainketak eta etxeko ospitalizazioa bereizten dira. Izapideen iturriak bisitaren egunkarian daude. Zentro bat aukeratzeak ez du esan nahi ariketa horretako zerbitzu guztiak eraikin horretan ematen direnik.
+
+## Libre ibili
+
+Aukeratu hasierako eraikina eta pertsonaia, eta sakatu **Libre ibili**. Lau solairuko ospitale bat, anbulantzien sarrera eta bi hegaleko osasun-zentro bat daude. Bi eraikinen arteko joan-etorria laburtuta dago. Planoak jokorako asmatuak dira. Ez erabili benetako zentroetan orientatzeko.
+
+- Ukitu lurra edo erabili geziak edo WASD teklak. Mugikorrean, erabili beheko aginte biribila. Mapan arrastatuz gero, kamera mugituko duzu.
+- Gune batean gelditzean, pazienteak eta lankideak hurbilduko zaizkizu. Sakatu **Hitz egin** edo **Geroago**. Zuregana datorren pertsonak itxaron egingo du. Alde egiten baduzu, bere lekura itzuliko da. Bigarren solaskide bat badago, sakatu **Joan** edo joan zeure kabuz.
+- Solairu bereko guneak beheko zerrendan daude. Erabili igogailua edo sakatu **Planoa** (M) beste solairu edo eraikin batera joateko. Bidea eteteko, hasi eskuz ibiltzen edo sakatu **Gelditu**.
+- Aldatu pertsonaia goiko erretratuan edo R teklarekin. Egunkaria gordeko da eta kamerak hautatutako pertsonaiari jarraituko dio. Elkarrizketaren barruan, R teklak solaskidearen ikuspegia erakutsiko du. Irten ondoren, hasierako pertsonaiarekin jarraituko duzu.
+- Elkarrizketa amaituak ibilaldiko egunkarian daude. Ibilaldia amaitzean egunkaria hustuko da. Gailuan bildutako hitzak eta azken aukeren historia gordetzen dira, egoerak txandaka ager daitezen. **Bisita aukeratu** atalean 65 bisita gidatuak ere eskura daude.
+
+`dist/wings.mjs` fitxategiak 19 guneen eta ateen arteko loturak deskribatzen ditu. `dist/rounds.mjs` fitxategiak elkarrizketak pertsonaiaren eta kokalekuaren arabera antolatzen ditu. Haietako 42k bigarren topaketa bat dute. `dist/stroll.mjs` fitxategiak joan-etorriak, elkarrizketak, laguntzaileak eta egunkaria koordinatzen ditu. `source/wings.py` fitxategiak pasabideak eta gelak elkartzen ditu. Irudiak berriz sortzeko, erabili `bash source/render-wings.sh behea auzoan lehena bigarrena hirugarrena auzob`. Egiaztatu aldaketak `node source/verify-stroll.mjs` aginduarekin.
+
+## Topaketak
+
+- `dist/topaketak.mjs` fitxategiak 70 elkarrizketa berri ditu. Horietatik 36 binaka lotuta daude, harreran hasita beste zerbitzu batean jarraitzeko. Bigarren elkarrizketan aurreko mezuaren laburpena ageri da. `dist/lankideak.mjs` fitxategiak gunean dauden pertsonen artean hautatzen du solaskidea.
+- Hasiera zuzena probatzeko, erabili `/?jokatu=leire` edo `/?jokatu=leire&lekua=auzoa`. Izen hauek onartzen dira jokoan sartzeko: `ane`, `iker`, `leire`, `jon`, `maialen`, `unai` eta `eneko`.
+- Exekutatu `npm test` egiaztapen guztiak egiteko. Node.js 24rekin probatuta dago. Ez da mendekotasunik instalatu behar. Lokalean irekitzeko, exekutatu `python3 -m http.server 8080 --directory dist`. Vercelen, `vercel.json` fitxategiak `dist` argitaratzen du. Aurrerapena arakatzailean gordetzen da, helbide bakoitzean bereizita.
+
+## Eneko eta Euskara Zerbitzua
+
+Aukeratu lehenengo txartela, **Eneko · Euskara-teknikaria**, eta sakatu **Libre ibili**. Zuzenean hasteko, erabili `?jokatu=eneko` ospitalean edo `?jokatu=eneko&lekua=auzoa` osasun-zentroan. Beste pertsonaia batekin bazabiltza, ukitu Enekoren izena harreran edo planoan, eta sakatu **Eneko izan**. Ukitu **Kartela** edo **Posterra**. Enekok 38 testu azter ditzake. Horietatik 18k nahita sartutako akatsak dituzte. Lehenik, aukeratu testua. Ondoren, azaldu zergatia. Sakatu kontagailua Enekoren koadernoa irekitzeko. Berrikuspenak arakatzaile honetan gordetzen dira. Beste pertsonaiek onartutako testuak eta azalpenak irakur ditzakete uneko gunean eta egunkarian.
+
+- Lankideak lanpostutik oinez hurbiltzen zaizkio Enekori, baita kartela berrikusten ari denean ere. Sakatu **Hitz egin** erantzuteko edo **Geroago** lanean jarraitzeko. **Jarraitu** botoiak berrikuspeneko urrats berera eramango zaitu. Gelditutakoan, lankideak bide berria bilatuko du. Beste zerbitzu batera joaten bazara, bere lanpostura itzuliko da.
+- **Lankideen galderak** atalean gailu honetan landutako esaldiak eta azalpenak daude, gaika antolatuta. Koadernotik edo egunkaritik ireki daiteke. 46 adibide berri daude 19 gunetan, 25 lankiderekin. Ahozko 16 egoera, 11 txosten, 9 errotulu eta 10 mezu dira. **Euskara ikasi** atalean 2026-2027 ikasturteko deialdiak eta iturri ofizialak daude. Epeak amaitu dira. Ez da eskaerarik aurkezten jokoan.
+- `dist/aholkularitza.mjs` fitxategian daude ikastaroei buruzko informazioa, iturriak, hizkuntza-zalantzak eta erantzunen azalpenak. Berrikusi urtero datak, baldintzak eta estekak. `dist/errotuluak.mjs` fitxategiak zirriborroak eta arrazoiak biltzen ditu. `dist/berrikusi.mjs` fitxategiak zuzenketak eta koadernoa kudeatzen ditu.
+- `dist/routine.mjs` fitxategian daude lanpostuak, geldialdiak, sarrerak eta itzulerak. Ibilaldi berean, aurreko solairuaren egoera memorian gordetzen da. Zazpi pertsonaia nagusien eta 19 guneen konbinazioak `node source/verify-stroll.mjs` aginduarekin probatzen dira.
+- `dist/esaldiak.mjs` fitxategian daude adibideak. `dist/lankideak.mjs` fitxategiak solaskidea eta topagunea hautatzen ditu. `node source/verify-colleagues.mjs` aginduarekin probatu 38 testuen berrikuspenak, elkarrizketak, koadernoa eta lankideen 15 joan-etorriak.
+- `source/extension.py` fitxategiak ospitaleko hirugarren solairua eta osasun-zentroko B hegala eraikitzen ditu. Exekutatu `node source/verify-language.mjs` Enekoren ibilbideak, testuak, azalpenak, beste pertsonaien irakurketa eta gordetako aurrerapena egiaztatzeko.

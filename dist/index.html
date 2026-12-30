@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#165062">
+<title>OsaBizi · Osasuna euskaraz</title>
+<meta name="description" content="Ibili libre osasun-zentroan eta ospitalean. Hitz egin bidean topatzen dituzun pertsonekin. Aldatu pertsonaia bisita berean. 3D jokoa euskaraz, Osahitzen hiztegiarekin.">
+<link rel="preload" href="fonts/nunito-700Bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="art/ospitalea.webp" as="image">
+<link rel="stylesheet" href="game.css?v=8">
+<link rel="icon" href="art/mark.svg" type="image/svg+xml">
+</head>
+<body>
+<main id="game">
+ <canvas id="world" aria-label="Osasun-arloko 3D mapa. Erabili geziak mugitzeko edo beheko botoia hurrengo lekura joateko."></canvas>
+ <div id="shade"></div>
+ <div id="header">
+  <div id="brand"><img src="art/mark.svg" alt=""><div><h1>Osa<span>Bizi</span></h1><p>Ospitalean euskaraz</p></div></div>
+  <div id="player"></div>
+  <div id="utilities"></div>
+ </div>
+ <span id="overheard" hidden></span>
+ <div id="pins"></div>
+ <div id="tip" role="status" hidden></div>
+ <div id="pad" aria-hidden="true"><i></i></div>
+ <div id="dock"></div>
+ <div id="panel" aria-live="polite"></div>
+ <div id="loading"><img src="art/mark.svg" alt=""><strong>Ospitalea prestatzen…</strong><span></span></div>
+ <dialog id="sheet" aria-labelledby="modalHeading"></dialog>
+</main>
+<script type="importmap">
+{
+  "imports": {
+    "./actors.mjs": "./actors.mjs?v=8",
+    "./aholkularitza.mjs": "./aholkularitza.mjs?v=8",
+    "./areas.mjs": "./areas.mjs?v=8",
+    "./berrikusi.mjs": "./berrikusi.mjs?v=8",
+    "./centres.mjs": "./centres.mjs?v=8",
+    "./esaldiak.mjs": "./esaldiak.mjs?v=8",
+    "./lankideak.mjs": "./lankideak.mjs?v=8",
+    "./errotuluak.mjs": "./errotuluak.mjs?v=8",
+    "./examples.mjs": "./examples.mjs?v=8",
+    "./icons.mjs": "./icons.mjs?v=8",
+    "./life.mjs": "./life.mjs?v=8",
+    "./map.mjs": "./map.mjs?v=8",
+    "./topaketak.mjs": "./topaketak.mjs?v=8",
+    "./rounds.mjs": "./rounds.mjs?v=8",
+    "./routine.mjs": "./routine.mjs?v=8",
+    "./stage.mjs": "./stage.mjs?v=8",
+    "./stories.mjs": "./stories.mjs?v=8",
+    "./stroll.mjs": "./stroll.mjs?v=8",
+    "./visits.mjs": "./visits.mjs?v=8",
+    "./wings.mjs": "./wings.mjs?v=8",
+    "./words.mjs": "./words.mjs?v=8",
+    "./workdays.mjs": "./workdays.mjs?v=8"
+  }
+}
+</script>
+<script type="module" src="game.mjs?v=8"></script>
+</body></html>
