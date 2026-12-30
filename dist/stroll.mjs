@@ -97,7 +97,7 @@ export function stroll(api,role,initial){
    if(escort===lesson.who){escort=null;trail=[]}
    stationPerson(people,lesson.who,lesson.e,me)
   }
-  trailView=trailGuide(api,lesson,floor,me,onSite?people[lesson.who]:null);
+  trailView=trailGuide(api,lesson,floor,me,onSite?people[lesson.who]:null,onFloor(people));
   trailView.update(now,true)
  }
  function interact(){

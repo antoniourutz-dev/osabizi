@@ -1,7 +1,7 @@
 import {project,clamp} from './stage.mjs';
 import {route,canReach,approach,walkable} from './map.mjs';
 import {plans,linkTo} from './wings.mjs';
-import {targetPoint} from './routine.mjs';
+import {targetPoint,freePosition} from './routine.mjs';
 import {routeId,readRoute,victory} from './bidea.mjs';
 import {colors,emblem} from './zentroak.mjs';
 import {dictionary} from './words.mjs';
@@ -12,7 +12,7 @@ const gap=(p,[x,z])=>hypot(p.x-x,p.z-z);
 const point=([x,z])=>({x,z});
 const direction=([x,z],p)=>{const [u,v]=project(x-p.x,0,z-p.z);return Math.atan2(v,u)};
 const length=(path,me)=>{let l=0;for(const p of path){l+=gap(me,p);me=point(p)}return l};
-function goalFor(g,floor,me,npc){
+function goalFor(g,floor,me,npc,crowd){
  if(g.zone.id!==floor){
   const passage=linkTo(floor,g.zone.id);
   const {door,next}=passage,lift=door.key==='lift';
@@ -23,15 +23,16 @@ function goalFor(g,floor,me,npc){
  if(npc){
   const [x,z]=npc.steps.at(-1)||[npc.x,npc.z];
   desk=npc.id===4&&['desk','localDesk'].includes(g.e.room);
-  pos=desk?[g.zone.x-5.45,-.08]:approach(me,{x,z,id:npc.id});
+  pos=desk?[g.zone.x-4.67,-.08]:approach(me,{x,z,id:npc.id},crowd);
   if(!desk&&(!walkable(...pos)||!canReach(point(pos),{x,z})))pos=[x,z]
  }else if(g.kind==='sign'){
   const z=g.zone;
   pos=z.key==='atarian'?(g.item.index?[3.28,-1.69]:[.38,1.88]):
-   (!g.item.index&&['auzoa','ospitalea'].includes(z.key))?[z.x-3.97,2.4]:
+   (!g.item.index&&['auzoa','ospitalea'].includes(z.key))?[z.x-2.78,1.88]:
    [z.x+(g.item.index?4.51:-4.46),2.64]
  }else pos=targetPoint({room:g.task.room,people:[g.role]});
  if(!walkable(...pos))pos=route(me,pos).at(-1)||pos;
+ if(!npc)pos=freePosition(crowd,me,pos);
  return {pos,npc,desk,label:g.label,action:g.action}
 }
 function mark(c,x,y,r,word){
@@ -54,7 +55,7 @@ function mark(c,x,y,r,word){
  }
  c.restore()
 }
-export function trailGuide(api,g,floor,me,npc){
+export function trailGuide(api,g,floor,me,npc,crowd=[]){
  const {panel,ico,act,stage,memory,notify,learn,save}=api;
  const record=(memory.routes??={})[routeId(g.site,g.role)]??=readRoute(memory,g.site,g.role);
  const items=plans[floor].row.map((z,i)=>{
@@ -63,7 +64,7 @@ export function trailGuide(api,g,floor,me,npc){
   return {word:terms[z.key],pos:walkable(...pos)?pos:[z.x,4.55]}
  }).filter(a=>!record.stars.includes(a.word));
  const finished=g.kind==='end';
- const target=finished?null:goalFor(g,floor,me,npc);
+ const target=finished?null:goalFor(g,floor,me,npc,crowd);
  let path=[],origin,angle=0,dist=0,near=false,key='',needle,edge=null,flag=null,board=null;
  function update(now,force=false){
   const at=items.findIndex(i=>gap(me,i.pos)<1.07);
@@ -155,7 +156,9 @@ export function trailGuide(api,g,floor,me,npc){
 // revealed in the activity sheet, so a draft cannot be mistaken for signage.
 function notice(stage,g,[x,z]){
  const {c,scale:s}=stage;
- const [u,v]=stage.point(x+(g.item.index ? .8 : -.8),0,z-.81);
+ const lobby=['auzoa','ospitalea'].includes(g.zone.key);
+ const offset=lobby&&!g.item.index?1.52:g.item.index?1.33:-1.05;
+ const [u,v]=stage.point(x+offset,0,z-.81);
  if(u< -s||u>stage.w+s||v<0||v>stage.h+s*2)return null;
  c.save();c.translate(u,v);c.scale(s,s);
  c.fillStyle='#15364b33';c.beginPath();c.ellipse(0,0,.81,.19,-.17,0,Math.PI*2);c.fill();

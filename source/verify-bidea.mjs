@@ -31,7 +31,7 @@ function trial(role,site,memory){
  const tick=async(n=1)=>{for(let i=0;i<n;i++){walk.draw(.06,time+=.06);await Promise.resolve()}};
  const wait=async(test,key,n=1000)=>{for(let i=0;i<n&&!test();i++)await tick();assert(test(),[key,role,clinic,walk.floor,hero?.x,hero?.z,panel.innerHTML.slice(-310),walk.current?.q])};
  walk.start();
- return {walk,tick,sheet,panel,get hero(){return hero},utilities,player,wait,cmd:walk.command,get html(){return html},get dialog(){return talk},resume(){talk=null;walk.resume(true)}}
+ return {walk,tick,sheet,panel,get hero(){return hero},get crowd(){return roster},utilities,player,wait,cmd:walk.command,get html(){return html},get dialog(){return talk},resume(){talk=null;walk.resume(true)}}
 }
 
 let runs=0,steps=0,links=0;
@@ -67,6 +67,11 @@ for(const site of campuses)for(const role of jobsList){
    const dest=c.target.pos;
    const id=[site.code,role,i,g.label,a.walk.floor,dest];
    assert(walkable(...dest),id);
+   if(role===22&&i===0&&site.code==='oz10'){
+    const koldo=a.crowd.find(p=>p.id===6);
+    assert(Math.hypot(koldo.x-dest[0],koldo.z-dest[1])>1.3);
+    assert(!c.near,'Walk to the first sign')
+   }
    if(!c.near){
     a.cmd('wtarget');assert(!a.dialog&&!a.sheet.open);
     const pt=a.hero;

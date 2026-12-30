@@ -125,7 +125,6 @@ export function decorate(stage){
  const row=lobby?[{x:0}]:plans[room]?.row;
  if(!row)return;
  if(cached?.site!==site)cached=kit(site);
- if(site.clinic&&room.startsWith('auzo')&&!lobby)for(const e of plans[room].edges)if(e.key.startsWith('auzo'))entrance(stage,e);
  for(const sector of row){
   const [x,y]=stage.point(sector.x,3.66,-4.59);
   if(x+10.5*s>=0&&x-10.5*s<w&&y+4*s>0&&y-4*s<h)c.drawImage(cached.roof,x-10.5*s,y-4*s,s*21,s*8);
@@ -134,6 +133,7 @@ export function decorate(stage){
    if(u+10.5*s>=0&&u-10.5*s<w&&v+3*s>0&&v-3*s<h)c.drawImage(cached.mat,u-10.5*s,v-3*s,s*21,s*6)
   }
  }
+ if(site.clinic&&room.startsWith('auzo')&&!lobby)for(const e of plans[room].edges)if(e.key.startsWith('auzo'))entrance(stage,e);
 }
 
 // Short bridges join the wings across the courtyard. Keep the entire
