@@ -7,6 +7,10 @@ export const styles={
  mezua:['Mezua','NotebookPen','Nola idatziko zenuke mezua?','Galdetu Enekori nola idatzi mezua.']
 };
 const rows=[
+ ['social',18,'ahoz','laguntzaile','Nola galdetu|norbait berekin sartzea|nahi ote duen?','Nahi duzu norbait zurekin sartzea?','Nahi duzu norbaitek zurekin sartzea?','Nahi duzu norbaiti zurekin sartzea?','Sartu aditzaren subjektua norbait da, absolutiboan.','Galdera hori erabiliko dut.'],
+ ['families',4,'mezua','langile','Bi senideri esan nahi diet|gero itzuliko naizela.|Nola idatzi?','Gero itzuliko naiz zuengana.','Gero itzuliko naiz zuregana.','Gero itzuliko naiz zuetaz.','Zuengana da egokia hartzaileak bi direnean.','Horrela idatziko diet.'],
+ ['community',29,'kartela','hitzordu','Tailerrean parte hartzeko|aurrez izena eman behar da.|Nola adierazi?','Eman izena aldez aurretik.','Eman izena aurreko aldean.','Eman izena atzeko aldean.','Aldez aurretik denborazkoa da. Aurreko aldean lekuari dagokio.','Kartelean jarriko dut.'],
+ ['garden',2,'ahoz','lagundu','Nola eskainiko diot|pazienteari laguntza|lorategira joateko?','Lagunduko dizut lorategira?','Lagunduko didazu lorategira?','Lagunduko diguzu lorategira?','Dizut erabilita, zuk hari eskaintzen diozu laguntza.','Milesker, Eneko.'],
  // Harrera eta pazientearen arreta
  ['desk',4,'ahoz','hitzordu-orri',
   'Eneko,|nola eskatuko nioke adeitasunez pazienteari|hitzordu-orria erakusteko?',

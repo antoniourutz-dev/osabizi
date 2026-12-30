@@ -22,6 +22,32 @@ export function addEncounters(line,register){
   register(player,end)
  }
 
+ // Osasun-zentroko C hegala. Bisitak, laguntza eta auzoko tailerrak.
+ call('social',18,0,'gizarte-langile','Argitu zer laguntza nahi duzun.','Kaixo, Ane.|Zer argitu nahi zenuke|gaurko hitzorduan?',
+  'Etxean laguntza eskatzeko norekin hitz egin jakin nahi nuke.','Atzo ekarri nuen giltza.','Lorategia beste aldean dago.','Ikus dezagun elkarrekin zer aukera dauden.','Azaldu zertarako behar duzun laguntza.');
+ call('families',7,1,'baimen','Egiaztatu Koldoren nahia.','Medikua zara, ezta?|Aitaren txostena irakurriko didazu|berak entzun gabe?',
+  'Lehenik, galdetuko diot aitari zer partekatu nahi duen.','Bai, ozen irakurriko dut korridorean.','Utzi txostena hemen, aulkian.','Ados, galdetuko diogu elkarrekin.','Entzun lehenik pazienteak zer nahi duen.');
+ call('families',6,2,'laguntzaile','Adostu nork lagunduko dion.','Hemen al dago nire alaba?|Harekin hitz egin nahi nuke|etxera joan aurretik.',
+  'Nahi baduzu, elkarrekin bilatuko dugu.','Ez dakit zer egun den.','Bihar etorri nintzen.','Bai, eskerrik asko. Eider du izena.','Eskaini laguntza senidea aurkitzeko.');
+ call('social',18,3,'gurpil-aulki','Bilatu bide erabilgarria.','Jon,|gurpil-aulkiarekin goaz.|Non dago arrapala?',
+  'Sarrera nagusiaren ondoan. Bertaraino lagunduko dizuet.','Eraman eskaileretatik gora.','Gaur ez dago hitzordurik.','Bikain, goazen elkarrekin.','Aukeratu eskailerarik gabeko bidea.');
+ call('social',6,4,'hitzordu','Bereizi bi hitzorduak.','Bi hitzordu ditut.|Zein da|gizarte-langilearena?',
+  'Ikus ditzagun bi orriak elkarrekin.','Bota bi orriak.','Erizaina bihar etorriko da.','Hemen dituzu. Hauxe da gaurkoa.','Egiaztatu orrietako informazioa.');
+ call('families',7,5,'ate','Zehaztu matxura.','Familiaren bat barruan dagoenean|atea berez irekitzen da.|Begiratuko diozu?',
+  'Bai. Hutsik dagoenean begiratuko diot.','Sartuko naiz oraintxe, atea jo gabe.','Margotu berri dugu atea.','Orain libre dago. Eskerrik asko.','Zaindu barruan daudenen intimitatea.');
+ call('garden',2,0,'ibilaldi','Adierazi zure erritmoa.','Ane,|nola egin nahi duzu|lorategiko ibilaldia?',
+  'Poliki, eta tarteka atseden hartuta.','Bulegoan utzi dut papera.','Atea gorria da.','Ados. Zure erritmoan joango gara.','Azaldu nola ibili nahi duzun.');
+ call('community',29,1,'ulertu','Azaldu hitzak denen eskura.','Iker, tailerrean|hitz zail bat atera da.|Nola argituko dugu?',
+  'Jar dezagun eguneroko adibide bat.','Errepikatu hitza ozenago, besterik gabe.','Itxi dezagun atea giltzaz.','Bai, adibide bati esker hobeto ulertuko dugu.','Bilatu azalpen ulergarria.');
+ call('community',0,2,'galdetu','Eman parte hartzeko aukera.','Leire,|galdera bat egin nahi dut.|Orain egin dezaket?',
+  'Bai, noski. Zer jakin nahi duzu?','Zuk ez duzu inoiz galdetzen.','Hau ez da nire aulkia.','Ibilaldia non hasiko den jakin nahi nuke.','Eman hitza Aneri.');
+ call('garden',2,3,'atseden hartu','Aurkitu atsedenerako toki bat.','Jon,|atseden hartu nahi dugu.|Badago itzalean esertzerik?',
+  'Bai, zuhaitzen ondora joango gara.','Gaur eguzkia atera da.','Bihar zatozte, mesedez.','Primeran. Goazen poliki.','Bilatu itzalpeko leku bat.');
+ call('community',29,4,'izen-abizen','Egiaztatu izena diskrezioz.','Maialen,|norbaitek ez du bere izena aurkitu.|Begiratuko dugu zerrenda?',
+  'Bai. Berarekin egiaztatuko dut, banaka.','Irakurri izen guztiak ozen.','Erakutsi denen datuak.','Eskerrik asko. Hemen dago zain.','Babestu taldeko besteen datuak.');
+ call('garden',2,5,'jakinarazi','Jaso ureztatzeko abisua.','Unai,|ura pilatu da bidean.|Nori esango diot?',
+  'Niri. Zein zatitan gertatu da?','Beti da horrela.','Bihar ez dut hitzordurik.','Loreontzien ondoan. Erakutsiko dizut.','Argitu non dagoen arazoa.');
+
  // Ospitalea. Harreran hasitako elkarrizketak dagokien zerbitzuan jarraitzen du.
  shift('Ane makuluekin iritsi da Traumatologiara.',
   ask('passage',3,0,'makulu','Galdetu Aneri nora doan.','Kaixo, Ane.|Makuluak daramatzazu.|Nora zoaz?',

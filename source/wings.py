@@ -9,14 +9,15 @@ for src in ('rooms.py','specialties.py','campus.py','extension.py'):
     with open(os.path.join(os.path.dirname(__file__),src)) as f:exec(compile(f.read(),src,'exec'))
 layouts={
  'hirugarrena':[('farmazia',-23.4),('errehab',3),('hizkuntza',23.4)],
+ 'auzoc':[('gizartea',-10.2),('lorategia',10.2)],
  'auzob':[('ama',-10.2),('ahoa',10.2)],
  'behea':[('arreta',-20.4),('',0),('larrialdiak',20.4)],
  'lehena':[('hezurrak',-23.4),('kontsultak',3),('bihotza',23.4)],
  'bigarrena':[('zerbitzuak',-23.4),('solairua',3),('kirurgia',23.4)],
  'auzoan':[('haurrak',-30.6),('auzoa',-10.2),('odola',10.2),('familia',30.6)]}
-ap=level in ['auzoan','auzob']
+ap=level in ['auzoan','auzob','auzoc']
 upper=level in ['lehena','bigarrena','hirugarrena']
-tier={'hirugarrena':3,'auzob':0,'behea':0,'lehena':1,'bigarrena':2,'auzoan':0}[level]
+tier={'auzoc':0,'hirugarrena':3,'auzob':0,'behea':0,'lehena':1,'bigarrena':2,'auzoan':0}[level]
 rooms=layouts[level]
 tint=[spruce if ap else ocean,'277fa7','6856a5','17816d'][tier]
 highlight=[terra if ap else 'f5b62a','24c5a6','ff9f45','fec351'][tier]
@@ -34,7 +35,9 @@ district=lambda:None
 B=block
 text=lettering
 for variant,offset in rooms:
-    if level in ['hirugarrena','auzob']:more(variant)
+    if level=='auzoc':
+        with open(os.path.join(os.path.dirname(__file__),'community.py')) as source:exec(compile(source.read(),'community.py','exec'))
+    elif level in ['hirugarrena','auzob']:more(variant)
     else:world()
 B=box;text=puretext
 # Continuous supporting structure, tile joints, wide path and wayfinding
@@ -123,9 +126,11 @@ for i in range(-11,12):
             B(x-1.6+k*1.6,.285+j*1.482,z+2.728,1.046,.88,.168,W)
             B(x-1.6+k*1.6,.285+j*1.482,z+2.82,.819,.689,.076,'6e9eaf')
 for i in [-2,-1,1,2]:light('AREA',(i*17,-4,12),(i*17,0,0),702,(.92,.98,1),12)
-width,height=(64,32) if level=='auzob' else (96,40) if ap else (84,36)
+width,height=(64,32) if level in ['auzob','auzoc'] else (96,40) if ap else (84,36)
 setupcam(-22.5,31.5,width,0,0,0)
 sc.render.resolution_x=width*60;sc.render.resolution_y=height*60
+if level=='auzoc':
+    sc.render.resolution_x=width*53;sc.render.resolution_y=height*53
 sc.cycles.samples=12
 sc.cycles.use_adaptive_sampling=True
 sc.cycles.adaptive_min_samples=4

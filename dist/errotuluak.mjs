@@ -14,6 +14,14 @@ const add=(id,lines)=>{
   i++
  }
 };
+add('gizartea',`
+Gizarte-langilearekin hitz egin nahi baduzu, jo ateari.|Gizarte-langilearekin hitz egin nahi baduzu, jo atea.|Gizarte-langilearekin hitz egin nahi baduzu, jo ateko.|Atea jo da norbait dagoen jakinarazteko erabiltzen den esapidea.|Ateari da jo aditzaren objektu zuzena.
+Familien gela||Familiak gela~Familiaren gelak|Familien forma genitibo plurala da. Gela hainbat familiarentzat da.|Familia bakarraz ari gara.
+`);
+add('lorategia',`
+Eman izena tailerrean.||Eman izena tailerrek.~Eman izena tailerrik.|Non eman izena? Tailerrean. Lekua inesiboan ematen da.|Tailerra da esaldiko subjektua.
+Ez zapaldu lorei.|Ez zapaldu lorerik.|Ez zapaldu loreek.|Lorerik formak debeku orokorra adierazten du, lore jakin batzuk zehaztu gabe.|Loreek da objektuaren plurala.
+`);
 add('ospitalea',`
 Erakutsi zure osasun-txartela harrera.|Erakutsi zure osasun-txartela harreran.|Erakutsi zure osasun-txartela harrerara.|«Harreran» formak txartela non erakutsi behar den adierazten du. «Harrerara» formak, berriz, norabidea.|Erakutsi aditzak beti norabidea eskatzen du.
 Zure txanda iristen denean, sartu.||Zure txanda iristen denik, sartu.~Zure txanda iristen dela, sartu.|Denborazko perpausak noiz sartu adierazten du.|Sartu aditzaren ondoren bakarrik jar daiteke denborazko perpausa.

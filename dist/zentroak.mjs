@@ -1,0 +1,49 @@
+import {units,hospitals} from './centres.mjs';
+
+// The architecture, palette and challenges are fictional. Geographic names
+// identify the site, not a claim about a real building's floor plan.
+const places=[
+ ['Olarizu',9,'146b55','ffb747','leaf','Lorategiko ibilaldia'],
+ ['Salburua',10,'086b91','58ded1','wave','Goizeko hitzorduak'],
+ ['Zabalgana',13,'9e4b38','ffc25a','sun','Familien eguna'],
+ ['Alde Zaharra',1,'854054','f1b881','arch','Auzoko topagunea'],
+ ['Olagibel',8,'225b95','fc8468','cross','Kontsultaz kontsulta'],
+ ['Abetxuko',0,'366943','d3dc67','leaf','Tailerra prestatzen'],
+ ['Aranbizkarra-1',2,'614693','edadcc','bloom','Elkarri entzuten'],
+ ['Aranbizkarra-2',3,'096577','9adadd','wave','Gelan elkarrekin'],
+ ['Gazalbide-Txagorritxu',4,'9d4c13','ffdd80','sun','Taldean lanean'],
+ ['Habana-Kuba',5,'18704f','f59da2','bloom','Familiei laguntzen'],
+ ['Lakua-Arriaga',6,'4e549e','7cd5d9','cross','Hitzorduaren bila'],
+ ['Lakuabizkarra',7,'6b5532','f6b363','arch','Harrera beroa'],
+ ['San Martin',11,'346882','e7ce70','arch','Hitz egiteko tartea'],
+ ['Sansomendi',12,'256843','94e4ba','leaf','Urratsez urrats'],
+ ['Zaramaga',14,'873d63','f9a966','sun','Auzoko elkargunea']
+];
+const list=[
+ ['Txagorritxu',-1,'116786','61dbca','cross','Lehen txanda'],
+ ['Santiago',-2,'8b4534','ffbc5d','arch','Hiriguneko txanda'],...places];
+export const campuses=list.map(([name,i,ink,accent,motif,title],index)=>{
+ const c=i<0?hospitals[-1-i]:units[i];
+ return {name,key:c.key,clinic:i>=0,code:i<0?c.key:'oz'+(i+1),ink:'#'+ink,accent:'#'+accent,motif,title,seed:i<0?index:index-2}
+});
+export function campusFor(ap,code){
+ return campuses.find(s=>s.clinic===ap&&(s.code===code||s.key===code))||campuses[ap?2:0]
+}
+export const buildingName=site=>site.clinic?'Osasun-zentroa':'Ospitalea';
+export const colors=site=>'--site:'+site.ink+';--trim:'+site.accent;
+export const symbols={
+ cross:'M9 2h6v7h7v6h-7v7H9v-7H2V9h7Z',
+ wave:'M1 7q5-6 11-2t11-1v5q-5 5-11 1T1 12Zm0 10q5-6 11-2t11-1v5q-5 5-11 1T1 22Z',
+ leaf:'M22 2C8 2 0 7 4 17L1 21l2 2 4-4C18 23 22 13 22 2M6 17 17 7 9 18Z',
+ arch:'M2 22V12a10 10 0 1 1 20 0v10h-6V12a4 4 0 1 0-8 0v10Z',
+ sun:'M12 0l3 5 6-2-2 6 5 3-5 3 2 6-6-2-3 5-3-5-6 2 2-6-5-3 5-3-2-6 6 2Z',
+ bloom:'M12 8C7-4 0 4 6 9c-10-1-6 11 2 6-7 9 6 12 5 3 7 9 13-1 5-5 11-4 1-13-3-5C17-1 8-2 12 8'
+};
+export const emblem=site=>'<svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="'+symbols[site.motif]+'"/></svg>';
+export function centreMenu(act,ico,site,role,memory){
+ const group=ap=>'<h3>'+ (ap?'Osasun-zentroak':'Ospitaleak')+'</h3><div class="centreGrid">'+campuses.filter(s=>s.clinic===ap).map(s=>{
+  const n=memory?.routes?.[s.code+'-'+role]?.n||0;
+  return act('campusPick:'+s.code,'<i>'+emblem(s)+'</i><span>'+s.name+'<small>'+(n?Math.floor(n/3)+' / 3 fase · '+n+' / 9':s.title)+'</small></span>'+(s===site?ico('Check',18):''),'campusCard','style="'+colors(s)+'" aria-pressed="'+(s===site)+'"')
+ }).join('')+'</div>';
+ return '<div class="centreMenu">'+group(site.clinic)+group(!site.clinic)+'</div><p class="note">Jokorako asmatutako espazioak eta egoerak dira. Ez erabili benetako zentroetan orientatzeko.</p>'
+}

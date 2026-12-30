@@ -51,9 +51,9 @@ for(const z of Object.values(sectors)){
   pairs++
  }
 }
-assert.equal(pairs,114);
-assert.equal(zones.size,19);
-assert.equal(fresh.size,70);
+assert.equal(pairs,126);
+assert.equal(zones.size,21);
+assert.equal(fresh.size,82);
 for(let id=0;id<=5;id++)assert.equal(voices[id].size,2);
 
 // A visitor stays on the public side when Maialen is actually behind the desk.

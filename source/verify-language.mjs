@@ -35,8 +35,8 @@ for(const key of ['ospitalea','auzoa']){
  assert(walkable(altX,altZ)&&Math.hypot(altX-x,altZ-z)>1);
 }
 const entries=Object.values(notices);
-assert.equal(entries.length,38);
-assert.equal(entries.filter(t=>t.answer!==t.printed).length,18);
+assert.equal(entries.length,42);
+assert.equal(entries.filter(t=>t.answer!==t.printed).length,20);
 const advice=new Set(),usage=new Set();
 for(const s of Object.values(sectors)){
  const forms=sectorTexts(s.key);assert.deepEqual(forms.map(t=>t.room),[s.a,s.b]);
@@ -45,7 +45,7 @@ for(const s of Object.values(sectors)){
   if(e.advice>=0)advice.add(e.advice);else usage.add(e.q);
  }
 }
-assert.equal(advice.size,6);assert.equal(usage.size,65);
+assert.equal(advice.size,6);assert.equal(usage.size,71);
 let content='',title='',saves=0;
 const noop=()=>'',sheet={open:false,close(){this.open=false}};
 const memory={};
@@ -110,8 +110,8 @@ for(const t of entries){
  sheet.close();
 }
 walk.command('wlist');
-assert.equal(title,'Enekoren koadernoa');assert(content.includes('18 zuzenduta'));
-assert.equal(content.match(/wread:/g).length,38);
+assert.equal(title,'Enekoren koadernoa');assert(content.includes('20 zuzenduta'));
+assert.equal(content.match(/wread:/g).length,42);
 walk.command('wstudy');for(const [,url] of sources)assert(content.includes(url));
 assert(content.includes('amaitu dira'));
 sheet.close();walk.command('wprofile','1');await tick(23);assert.equal(walk.job,1);
@@ -119,7 +119,7 @@ walk.command('wlog');assert(content.includes('Enekok berrikusita'));
 walk.command('wposted',entries[0].key);
 assert(content.includes(entries[0].answer));assert(!content.includes(entries[0].printed));
 assert(!content.includes('wproof:'));sheet.close();
-walk.command('wprofile','22');await tick(23);assert.equal(walk.job,22);assert(panel.innerHTML.includes('38 / 38'));
+walk.command('wprofile','22');await tick(23);assert.equal(walk.job,22);assert(panel.innerHTML.includes('42 / 42'));
 walk.end();
 assert.equal(jobsList[0],22);
 for(const first of ['behea','auzoan']){
@@ -142,7 +142,7 @@ for(const first of ['behea','auzoan']){
  game.end()
 }
 const reloaded=editorial({...api,memory:JSON.parse(JSON.stringify(memory))},noop,(t,done)=>done());
-assert.equal(reloaded.count(),38);assert(saves>=38);
+assert.equal(reloaded.count(),42);assert(saves>=42);
 reloaded.command('wread',entries[0].key);
 assert(content.includes('Berriro landu'));
-console.log('Eneko: all 38 sign walks and two-stage checks, 18 corrections, retry, diary, 65 local consultations, 6 training topics, staff switch and saved progress verified.');
+console.log('Eneko: all 42 sign walks and two-stage checks, 20 corrections, retry, diary, 71 local consultations, 6 training topics, staff switch and saved progress verified.');

@@ -265,6 +265,8 @@ pair('language',5,22,'igogailu','Unaik abisu argia jarri nahi du.','Eneko,|nola 
 // follow the wing, including for non-clinical staff.
 for(const options of pool.values())for(const [e] of options)e.local=true;
 const tasks={
+ gizartea:[18,'aulkiak','Aulkiak','aulki','bulegoko atea','Ez da ixten.','gizarte-langilearen bulegoan'],
+ lorategia:[29,'eskuoihalak','Eskuoihalak','eskuoihal','tailerreko argia','Keinuka ari da.','tailerreko sarreran'],
  farmazia:[23,'botikak','Botikak','botika','hozkailua','Atea ez da ixten.','farmaziako mahaiaren ondoan'],
  errehab:[25,'pilotak','Pilotak','errehabilitazio','barrako torlojua','Askatu egin da.','fisioterapiako gelan'],
  hizkuntza:[22,'hiztegiak','Hiztegiak','hizkuntza-lehentasuna','inprimagailua','Papera trabatu zaio.','Euskara Zerbitzuko bulegoan'],

@@ -14,7 +14,7 @@ for room in zentroa kontsultak arreta solairua larrialdiak haurrak hezurrak biho
   node source/assets.cjs "$room"
 done
 bash source/thumbnails.sh
-bash source/render-wings.sh behea auzoan lehena bigarrena hirugarrena auzob
+bash source/render-wings.sh behea auzoan lehena bigarrena hirugarrena auzob auzoc
 node source/verify.mjs
 node source/verify-visits.mjs
 

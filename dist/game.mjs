@@ -1,4 +1,6 @@
-import {guideStep,menuButton,guidedResult,lobbyFrame} from './gidatu.mjs';
+import {campuses,campusFor,centreMenu,colors} from './zentroak.mjs';
+import {courseStep} from './bidea.mjs';
+import {menuButton,guidedResult,lobbyFrame} from './gidatu.mjs';
 import {jobsList} from './routine.mjs';
 import {styles} from './esaldiak.mjs';
 import {apFloor} from './wings.mjs';
@@ -38,7 +40,7 @@ try{const read=JSON.parse(localStorage.getItem(KEY));if(read?.done&&Array.isArra
 const seen=new Set(prefs.seen.filter(w=>Object.hasOwn(words,w)));
 const visit=()=>live||routes[role][episode],story=()=>visit().story,step=()=>live?node().sides[role]:story()[index],me=()=>actors[role],currentTarget=()=>target(step().to);
 const target=k=>typeof k==='number'?actors[k]:places[k];
-const portraitUrl=id=>'art/p'+id+'.webp'+(id===22?'?v=11':'');
+const portraitUrl=id=>'art/p'+id+'.webp'+(id===22?'?v=12':'');
 const portrait=(id,cl='avatar')=>'<img class="'+cl+'" alt="" src="'+portraitUrl(id)+'" style="--tone:#'+cast[id][6]+'">';
 const act=(cmd,body,cl='action',att='')=>'<button class="'+cl+'" data-cmd="'+cmd+'" '+att+'>'+body+'</button>';
 const square=(cmd,icon,name,extr='')=>act(cmd,ico(icon,24),'round '+extr,'aria-label="'+name+'" title="'+name+'"');
@@ -60,6 +62,7 @@ let timer;
 function notify(s){clearTimeout(timer);$('tip').textContent=s;$('tip').hidden=false;timer=setTimeout(()=>$('tip').hidden=true,2400)}
 let tour=null,live=null,sideCache={},paper=null,renderEpoch=0,baseRole=0,chosenSite='tx',pausedWorld=false,selectedKind='all';
 let local=false,arrivalAt=0;
+const activeSite=()=>campusFor(local,prefs[local?'campusAP':'campusH']);
 const ambulance=new Image();
 function arrival(){
  return arrivalAt&&!reduced()?clamp((performance.now()-arrivalAt)/2420,0,1):1
@@ -309,6 +312,7 @@ function liveQuest(){
 }
 
 function resetBoard(){
+ stage.site=null;
  held.clear();arrivalAt=0;actors=newCast();payload='';liftState='';following=null;score=0;assists=0;
  walking=false;pan.x=pan.y=0;zFactor=1;panel.innerHTML='';$('tip').hidden=true;
 }
@@ -326,11 +330,11 @@ function choose(n,ep){
  $('loading').hidden=true;
  renderEpoch++;baseRole=n;live=null;selectedKind='all';pausedWorld=false;
  const lobby=local?'auzoa':'ospitalea';
- if((centre(chosenSite).kind==='ap')!==local)chosenSite=local?centre(prefs.lastAP).key:'tx';
+ chosenSite=activeSite().key;
  const epoch=renderEpoch;
  stage.setRoom(lobby).catch(()=>{if(epoch===renderEpoch&&local){local=false;choose(n,ep);notify('Ezin izan da osasun-zentroa kargatu.')}});setMap(lobby);cameraJump=true;
  $('brand').querySelector('p').textContent=local?'Osasuna euskaraz':'Ospitalean euskaraz';
- resetBoard();mode='menu';role=n;episode=ep??prefs.episodes[n]??0;index=0;
+ resetBoard();stage.site=activeSite();mode='menu';role=n;episode=ep??prefs.episodes[n]??0;index=0;
  header();dock.hidden=false;
  while(actors.length<22)actors.push({id:actors.length,absent:true,steps:[],walk:-1});
  actors[22]={...actors[0],id:22,x:.68,z:3.35,yaw:-.31};
@@ -339,10 +343,10 @@ function choose(n,ep){
   let completed=i===22?Object.keys(prefs.walkBag?.audited||{}).length:Number(catalogue.some(v=>v.start.includes(i)&&prefs.done['v:'+v.id]))+Number(!!prefs.done[i+':0'])+Number(!!prefs.done[i+':1']);
   return act('pick:'+i,'<span class="photo" style="--tone:#'+tone+'"><img alt="" src="'+portraitUrl(i)+'"></span>'+(i===22?'<span class="techLabel"><b>'+name+'</b><small>Euskara-<wbr>teknikaria</small></span>':label)+(i===role?'<span class="selectmark">'+ico('Check',18)+'</span>':'')+(completed?'<span class="badge">'+ico('Star',14)+'</span>':''),'role'+(i===22?' technician':''),'aria-label="'+label+', '+name+'" aria-pressed="'+(i===role)+'"')
  }).join('');
- const first=guideStep(prefs.walkBag||{},role,local);
- const swap='<div class="startHint" aria-live="polite"><small>'+cast[role][0]+' · '+(first.kind==='end'?'3 / 3':(first.count+1)+' / 3')+'</small><strong>'+first.label+'</strong></div>';
- const startLabel=first.kind==='end'?'Libre ibili':first.count?'Jarraitu':'Hasi';
- const campus=(key,icon,title,selected)=>act('campus:'+key,ico(icon,18)+title,'campus','aria-pressed="'+selected+'"');
+ const site=activeSite(),first=courseStep(prefs.walkBag||{},site,role);
+ const swap='<div class="startHint" aria-live="polite"><small>'+cast[role][0]+' · '+(first.phase+1)+'. fasea'+'</small><strong>'+first.label+'</strong></div>';
+ const startLabel=first.n?'Jarraitu':'Hasi';
+ const campus=(key,icon,title,selected)=>act(selected?'centres':'campus:'+key,ico(icon,18)+'<span>'+(selected?site.name:title)+'</span>'+(selected?ico('ChevronRight',15):''),'campus','aria-pressed="'+selected+'"'+(selected?' aria-haspopup="dialog" aria-label="'+title+' · '+site.name+' · Aldatu zentroa" style="'+colors(site)+'"':''));
  dock.innerHTML='<section class="picker"><h2 class="district" aria-label="Aukeratu lekua">'+campus('h','Hospital','Ospitalea',!local)+campus('ap','House','Osasun-zentroa',local)+'</h2><div class="roles" role="group" aria-label="Aukeratu pertsonaia">'+cards+'</div><div class="startBox">'+swap+act('start',ico(first.kind==='end'?'Footprints':'Play',23)+startLabel,'go roamPrimary')+'</div></section>';
  buildPins();
 }
@@ -351,7 +355,8 @@ function startWalk(start=live?baseRole:role,task=''){
  ++renderEpoch;resetBoard();live=null;role=baseRole=start;mode='roam';pausedWorld=false;
  prefs.walkBag??={};prefs.last=start;prefs.lastClinic=local;save();index=0;
  dock.hidden=true;$('brand').hidden=true;pins.hidden=false;pinInfo=[];pins.replaceChildren();
- tour=stroll({stage,act,ico,portrait,square,utility,player,panel,utilities,pins,sheet,show,notify,held,reduced,ambulance,
+ stage.site=activeSite();
+ tour=stroll({site:task==='bidea'?activeSite():null,stage,act,ico,portrait,square,utility,player,panel,utilities,pins,sheet,show,notify,held,reduced,ambulance,
    memory:prefs.walkBag,learn,save,seen,options,word:wordView,startGuided:task==='gidatua',startPractice:task==='praktika',startAgenda:task==='txanda',startBed:task==='ohea',
    changed(n){role=baseRole=n;prefs.last=n;learn(jobs[n]);save()},
    exit(n,floor){local=apFloor(floor);choose(n)},
@@ -364,9 +369,13 @@ function startWalk(start=live?baseRole:role,task=''){
    }},start,local?'auzoan':'behea');
  tour.start()
 }
-function mainStart(){
- const first=guideStep(prefs.walkBag||{},role,local);
- startWalk(role,first.kind==='end'?'libre':'gidatua')
+function mainStart(){startWalk(role,'bidea')}
+function selectSite(s){
+ local=s.clinic;
+ prefs[local?'campusAP':'campusH']=s.code;
+ prefs.lastClinic=local;chosenSite=s.key;
+ if(local)prefs.lastAP=s.key;
+ save()
 }
 function options(){
  const tile=(cmd,icon,text)=>act(cmd,ico(icon,21)+'<span>'+text+'</span>'+ico('ChevronRight',17),'menuItem');
@@ -376,9 +385,9 @@ function options(){
   tile('wander','Footprints','Libre ibili')+tile('catalog','MapPin','Bisita aukeratu')+
   tile('areas','Stethoscope','Espezialitateak')+tile('featured',local?'HandHeart':'Hospital',local?'Odol-ateratzeak':'Anbulantzia')+
   tile('admin','HandHeart','Pazientearen arreta'):
-  tile('toFree','Footprints','Libre ibili')+tile('roles','Users','Pertsonaiak');
+  tile('toFree','Footprints','Libre ibili')+(!live&&tour.guided.site?tile('wroles','Users','Aldatu pertsonaia')+tile('roles','House','Hasierara'):tile('roles','Users','Pertsonaiak'));
  show('Menua',(guided&&tour.guided.kind!=='end'?'<p class="routeNote">Jarraitu urratsez urrats edo aukeratu «Libre ibili». Egindakoa gordeko da.</p>'+act('close',ico('Play',19)+'Jarraitu','action wide'):'')+
-  '<div class="optionList">'+items+tile('book','BookOpen','Hiztegia')+tile('help','CircleHelp','Nola jokatu?')+'</div>','options')
+  '<div class="optionList">'+tile('centres','MapPin','Aldatu zentroa')+items+tile('book','BookOpen','Hiztegia')+tile('help','CircleHelp','Nola jokatu?')+'</div>','options')
 }
 function resumeWalk(ok){
  if(!tour)return;
@@ -719,9 +728,9 @@ function available(){
 function help(){
  if(tour?.guided||menu()){
   show('Nola jokatu?', '<div class="onboardHelp">'+
-   '<p><b>1</b><span>Aukeratu pertsonaia eta sakatu <strong>Hasi</strong>. Lehenengo lekura joango gara elkarrekin.</span></p>'+
-   '<p><b>2</b><span>Irakurri mezua eta aukeratu erantzuna. Huts eginez gero, pista bat jasoko duzu.</span></p>'+
-   '<p><b>3</b><span>Jarraitu hurrengo zeregina egiteko. Edozein unetan, ireki <strong>Menua</strong> eta aukeratu <strong>Libre ibili</strong>.</span></p></div>'+
+   '<p><b>1</b><span>Aukeratu zentroa eta pertsonaia. Sakatu <strong>Hasi</strong>. Ukitu lurra ibiltzeko edo erabili geziak.</span></p>'+
+   '<p><b>2</b><span>Puntu horiek bidea erakusten dizute. Hurbildu banderara eta sakatu agertzen den botoia. Zentroaren izena ukituz gero, planoa ikusiko duzu.</span></p>'+
+   '<p><b>3</b><span>Egin hiru zeregin fase bakoitzean. Arakatu gelak eta bildu izarrak. <strong>Menua</strong> atalean zentroa edo pertsonaia alda dezakezu.</span></p></div>'+
    act('close','Ulertu dut','action wide'),'introHelp');return
  }
  const tip=(icon,title,body)=>'<div class="guide">'+ico(icon)+'<div><h3>'+title+'</h3><p>'+body+'</p></div></div>';
@@ -796,6 +805,11 @@ function doCmd(cmd,el){
  if(tour&&/^w/.test(op)&&op!=='word'){tour.command(op,key);return}
 
  switch(op){
+ case 'centres':show('Aukeratu zentroa',centreMenu(act,ico,activeSite(),baseRole,prefs.walkBag),'centres');break;
+ case 'campusPick':{
+   const s=campuses.find(x=>x.code===key);if(!s)return;
+   sheet.close();selectSite(s);choose(baseRole);break
+ }
  case 'campus':local=key==='ap';choose(baseRole);break;
  case 'featured':areaVisits(local?'blood':'bay');break;
  case 'pick':choose(n);break;
@@ -1118,9 +1132,11 @@ try{
  const params=new URLSearchParams(location.search);
  const name=params.get('jokatu')?.toLowerCase();
  const direct=[0,1,2,3,4,5,22].find(id=>cast[id][0].toLowerCase()===name);
+ const launch=campuses.find(s=>s.code===params.get('zentroa'));
+ if(launch)selectSite(launch);
  if(direct!==undefined){
-  local=params.get('lekua')==='auzoa';
-  startWalk(direct,params.get('lana')||'gidatua')
+  if(!launch)local=params.get('lekua')==='auzoa';
+  startWalk(direct,params.get('lana')||'bidea')
  }else{
   const prior=jobsList.includes(prefs.last)?prefs.last:0;
   local=!!prefs.lastClinic;

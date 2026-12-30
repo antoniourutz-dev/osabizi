@@ -86,7 +86,7 @@ for(const p of Object.values(plans)){
   }
  }
 }
-assert.equal(roles,133);
+assert.equal(roles,147);
 console.log({roles,assignments,connections,paths,uniquePrompts:unique.size,words:words.size,links:links.size});
 
 // Exercise the actual clock, routing, handover and change of player.

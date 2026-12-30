@@ -24,7 +24,7 @@ const common=[
  [-2.856,-3.234,-.529,-.684],[.62,-4.71,9.75,-3.211],[.642,-3.26,2.38,.22],[5.87,-3.25,9.71,-.07],[8.65,-.08,9.57,1.21]
 ];
 const floors={
- farmazia:common,errehab:common,hizkuntza:common,ama:common,ahoa:common,
+ gizartea:common,lorategia:common,farmazia:common,errehab:common,hizkuntza:common,ama:common,ahoa:common,
  auzoa:foyer,familia:common,odola:common,etxean:common,zerbitzuak:common,
  atarian:[[-8.37,-1.38,-1.32,1.39],[-10,-5,10,-3.35],[-10,2.7,-7,4.7],[7,2.7,10,4.7]],
  haurrak:common,hezurrak:common,bihotza:common,kirurgia:common,ospitalea:foyer,zentroa:foyer,arreta:common.concat([[6.1,-.19,7.011,.38],[.74,-.05,2.03,.22]]),solairua:common,kontsultak:common,larrialdiak:common};

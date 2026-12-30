@@ -37,7 +37,7 @@ for(const zone of Object.values(sectors)){
  }
  assert(team.size>=2,zone.key)
 }
-assert.equal(samples.size,46);assert.equal(people.size,25);assert.equal(all.size,103);
+assert.equal(samples.size,50);assert.equal(people.size,25);assert.equal(all.size,113);
 
 const noop=()=>'';
 function el(){return {classList:{add(){},remove(){}},style:{},firstElementChild:{style:{}},lastChild:{style:{}},
@@ -79,7 +79,7 @@ function trial(floor,memory={},reduced=false){
 let proofWalks=0,walked=0;
 for(const t of Object.values(notices)){
  const zone=t.zone;
- const a=trial(['auzoan','auzob'].includes(zone.id)?'auzoan':'behea');
+ const a=trial(['auzoan','auzob','auzoc'].includes(zone.id)?'auzoan':'behea');
  await a.step(3);a.cmd('wread',t.key);
  await a.wait(()=>a.walk.reviewing,t.key);
  assert.equal(a.title,'Eneko · '+t.type);
@@ -178,6 +178,6 @@ for(const [floor,rows] of Object.entries(errands)){
   }
  }
 }
-assert.equal(chats,15);
+assert.equal(chats,17);
 console.log({proofWalks,walked,forms:format,staff:people.size,total:all.size,chats});
 console.log('Verified opt-in consultations, no teleports, visitor return, deferral, job changes, reduced motion and cross-session notebook.');
