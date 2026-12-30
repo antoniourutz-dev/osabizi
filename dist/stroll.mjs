@@ -6,7 +6,7 @@ import {rooms} from './visits.mjs';
 import {cast} from './actors.mjs';
 import {jobs} from './stories.mjs';
 import {objects} from './areas.mjs';
-import {setMap,walkable,face,approach,route,walk,move,canReach} from './map.mjs';
+import {setMap,walkable,face,approach,route,walk,easeWalk,canReach} from './map.mjs';
 import {onFloor} from './life.mjs';
 import {deal,availableIn,situations} from './rounds.mjs';
 import {styles} from './esaldiak.mjs';
@@ -26,7 +26,7 @@ export function stroll(api,role,initial){
  const $=s=>document.getElementById(s);
  let floor,plan,zone,me,people=[],offer=null,carry=null,trip=null,reading=false,loading=false;
  let running=true,zoom=1,now=0,due=1.25,jump=true,arm=0,stopped=0,refreshAt=0,drift=[0,0],journey=0;
- let drive=[0,0],lockUntil=0,shuttle=0,afterArrival=null,autoTalk=false,escort=null,pinList=[],cardKey='';
+ let ahead=null,drive=[0,0],lockUntil=0,shuttle=0,afterArrival=null,autoTalk=false,escort=null,pinList=[],cardKey='';
  const log=[],unique=new Set(),visited=new Set(),memory=api.memory,initials=new Set();
  const meAt=pt=>hypot(me.x-pt[0],me.z-pt[1]);
  const active=()=>offer||carry;
@@ -103,9 +103,8 @@ export function stroll(api,role,initial){
   if(!approachPlayer(p,me,people)){due=now+2;return tech}
   if(retry)pending.delete(key);
   offer=script;farewell=null;lastRequest=now;
-  visitor={p,ready:false,since:now,accepted:false,aim:[me.x,me.z],updated:now,retry:!!retry};
+  visitor={p,ready:false,since:now,settled:now+.46,accepted:false,aim:[me.x,me.z],updated:now,retry:!!retry};
   markers();syncStrip();
-  if(!p.steps.length)welcome();
   return true
  }
  function postpone(asked=true){
@@ -148,6 +147,7 @@ export function stroll(api,role,initial){
   // Replan after the player stops. Never trail them to a different service.
   if(p.absent||p.leaving||now-visitor.since>42&&!board){postpone(false);return}
   if(!p.steps.length&&closeBy(p,me)){
+   if(now<visitor.settled)return;
    if(!visitor.ready)welcome();
    if(visitor.accepted&&!board){listen();return}
    if(!board&&now-visitor.since>(role===22?24:33)&&!panel.contains(document.activeElement)&&!pins.contains(document.activeElement))postpone(false);
@@ -162,11 +162,16 @@ export function stroll(api,role,initial){
  function leaveContact(){
   if(offer){
    const id=offer[0].sides[role].to;
-   if(id!==escort)release(people,people[id]);
+   if(id!==escort&&id!==ahead)release(people,people[id]);
    offer=null;visitor=null
   }
  }
+ function leaveAhead(){
+  if(ahead!==null)release(people,people[ahead]);
+  ahead=null
+ }
  function leaveEscort(){
+  leaveAhead();
   if(escort!==null)release(people,people[escort]);
   escort=null;trail=[]
  }
@@ -273,7 +278,7 @@ export function stroll(api,role,initial){
   }
   bubble.hidden=false;
   if(bubble.textContent!==text)bubble.textContent=text;
-  bubble.style.left=x+'px';bubble.style.top=y+'px'
+  bubble.style.translate=x.toFixed(2)+'px '+y.toFixed(2)+'px'
  }
  function positionPins(){
   const w=stage.w,h=panel.getBoundingClientRect().top-10,top=$('header').getBoundingClientRect().bottom+9;
@@ -342,7 +347,8 @@ export function stroll(api,role,initial){
    }
    if(shuttle>now)hide=true;
    if(el.hidden!==hide)el.hidden=hide;if(hide)continue;
-   el.style.left=x+'px';el.style.top=(y+(person&&!reduced()?sin(now*2.7)*2:0))+'px';blocked.push([x-wide,a,x+wide,b])
+   el.style.translate=x.toFixed(2)+'px '+(y+(person&&!reduced()?sin(now*2.7)*2:0)).toFixed(2)+'px';
+   blocked.push([x-wide,a,x+wide,b])
   }
   showChat(blocked,w,top,h)
  }
@@ -361,6 +367,7 @@ export function stroll(api,role,initial){
   carry=null;offer=script;
   const e=offer[0],id=e.sides[role].to;
   if(escort===id)escort=null;
+  if(ahead===id)ahead=null;
   stationPerson(people,id,e,me);
   arm=now+.78;refreshAt=now+35+Math.random()*10;autoTalk=false;markers()
  }
@@ -450,7 +457,18 @@ export function stroll(api,role,initial){
    log.push({e,role});
    if(continuation.length){
     carry=continuation;carry.continuation=true;
-    if(role===3&&[0,6].includes(e.sides[role].to))escort=e.sides[role].to;
+    const id=e.sides[role].to,dest=atZone(carry[0]);
+    if(e.travel==='together'||role===3&&[0,6].includes(id)){
+     escort=id;
+     if(farewell)farewell.text='Goazen!'
+    }else if(e.travel==='ahead'&&dest.id===floor){
+     const p=people[id],x=dest.x+(carry[0].room===dest.left?-4.21:4.21);
+     const way=route(p,freePosition(people,p,[x,2.52]),onFloor(people));
+     if(way.length){
+      ahead=id;walk(p,way,()=>{p.yaw=-.29});
+      if(farewell)farewell.text='Han itxarongo dut!'
+     }
+    }
 
    }
    unique.add(e.word)
@@ -494,7 +512,11 @@ export function stroll(api,role,initial){
   if(!running||epoch!==journey)return;
   if(offer?.continuation)carry=offer;
   leaveContact();autoTalk=false;zone=null;farewell=null;
-  if(floor)floors.set(floor,people);
+  if(floor){
+   leaveAhead();
+   if(escort!==null)release(people,people[escort]);
+   floors.set(floor,people)
+  }
   floor=id;plan=plans[floor];setMap(floor);focus();jump=true;
   trail=[];
   const point=landing(floor,door);
@@ -503,7 +525,7 @@ export function stroll(api,role,initial){
   place(me,...freePosition(people,me,point));
   if(escort!==null){
    const pos=[[me.x+.98,me.z+.42],[me.x-.98,me.z+.42],[me.x,me.z+1.11]].find(v=>walkable(...v))||[me.x,me.z];
-   const friend=people[escort];place(friend,...freePosition(people,friend,pos));friend.home??=[friend.x,friend.z]
+   const friend=people[escort];place(friend,...freePosition(people,friend,pos));friend.task=true;friend.home??=[friend.x,friend.z]
   }
   loading=false;shuttle=0;
   if(floor==='atarian'&&!floors.has(floor)&&!reduced()){
@@ -672,10 +694,11 @@ export function stroll(api,role,initial){
   if(trip||autoTalk||me.steps.length){trip=null;autoTalk=false;stop(me);bar()}
   drift=[0,0];
   const r=-PI/8,dx=(x*cos(r)+y*sin(r))/d,dz=(y*cos(r)-x*sin(r))/d;
-  const nx=me.x+dx*dt*4.86,nz=me.z+dz*dt*4.86;
+  const speed=4.05*min(1,d);
+  const nx=me.x+dx*dt*speed,nz=me.z+dz*dt*speed;
   if(walkable(nx,me.z))me.x=nx;
   if(walkable(me.x,nz))me.z=nz;
-  me.yaw=Math.atan2(dx,dz);me.walk=(max(0,me.walk)+dt*3.48)%1;stopped=now;
+  me.yaw=Math.atan2(dx,dz);me.walk=(max(0,me.walk)+dt*speed*.61)%1;stopped=now;
   if(now>lockUntil){
    const door=plan.edges.find(d=>meAt(d.pos)<.76);
    if(door)doorAction(door)
@@ -719,44 +742,22 @@ export function stroll(api,role,initial){
  }
 
 
- function camera(dt){
+ // One framing for the whole walk. The unfollowed part of the old camera
+ // target changed with yaw, the selected room, other actors and the height
+ // of their message. Even stationary players would see the room drift.
+ function camera(){
   const w=stage.w,h=stage.h,short=h<530&&w>h,tall=w<650&&h>w;
-  const bottom=panel.getBoundingClientRect().top-9,top=short?46:68;
-  const [u,v]=project(me.x,.94,me.z);
+  const [u,v]=project(me.x,.98,me.z);
   const xWide=tall?10.3:short?24:Math.min(26.5,20.5+Math.max(0,w-1000)/230);
-  let scale=min(w/xWide,(bottom-top)/10.5,90);
-  if(tall)scale=max(scale,min(w/8.85,(bottom-top)/9));
-  if(tall&&offer&&!trip){
-   const b=people[offer[0].sides[role].to],gap=abs(u-project(b.x,1,b.z)[0]);
-   scale=min(scale,w/clamp(gap+2.6,8.85,13.3))
-  }
-  // At reception, leave room for the technician as well as the first speaker.
-  let receptionCenter;
-  if(tall&&role!==22&&!trip&&me.walk<0&&['ospitalea','auzoa'].includes(zone.key)){
-   const eneko=people[22],other=offer&&people[offer[0].sides[role].to];
-   if(!eneko.absent&&meAt([eneko.x,eneko.z])<3.3){
-    const points=[u,project(eneko.x,1,eneko.z)[0]];
-    if(other&&abs(other.x-zone.x)<7)points.push(project(other.x,1,other.z)[0]);
-    const lo=min(...points),hi=max(...points);
-    if(hi-lo>6.1){
-     receptionCenter=(lo+hi)/2;
-     scale=min(scale,w/(hi-lo+2.9))
-    }
-   }
-  }
+  const top=short?46:68;
+  const base=h-(short?109:tall?176:158)-(role===22?(short?18:48):0);
+  let scale=min(w/xWide,(base-top)/10.5,90);
+  if(tall)scale=max(scale,min(w/8.85,(base-top)/9));
   scale=max(w/plan.width,h/plan.height,scale*zoom);
-  const center=project(zone.x,1.34,.32);
-  let cx=u+clamp((center[0]-u)*.67,-w/scale*.23,w/scale*.23);
-  let cy=v+clamp((center[1]-v)*.9,-2.61,1.48);
-  if(tall&&offer&&!trip){
-   const other=people[offer[0].sides[role].to],b=project(other.x,1,other.z);
-   cx=u+clamp((b[0]-u)*.5,-w/scale*.29,w/scale*.29)
-  }
-  if(receptionCenter!==undefined)cx=receptionCenter;
-  if(trip||me.walk>=0)cx=u+sin(me.yaw)*1.7;
-  if(floor==='atarian'&&!trip)cx=clamp(u-1.6,-2.3,1.55);
-  cy+=(h/2-(bottom+top)/2)/scale;
-  stage.camera(cx+drift[0],cy+drift[1],scale,jump||reduced()?1:1-Math.exp(-dt*7.7));jump=false
+  // Screen-space offset is independent of motion, turn, prompts and NPCs.
+  const centerY=(base+top)/2+min(.92*scale,h*.072);
+  stage.camera(u+drift[0],v+(h/2-centerY)/scale+drift[1],scale,1);
+  jump=false
  }
  function paint(c){
   const s=stage.scale;
@@ -815,7 +816,7 @@ export function stroll(api,role,initial){
    if(!p){el.hidden=true;continue}
    const [x,y]=stage.point(p.x,2.38,p.z);
    el.hidden=x<12||x>w-10||y>h-15||y<21||p.absent;
-   el.style.left=clamp(x,60,w-60)+'px';el.style.top=max(46,y)+'px'
+   el.style.translate=clamp(x,60,w-60).toFixed(2)+'px '+max(46,y).toFixed(2)+'px'
   }
  }
  function draw(dt,tick){
@@ -836,7 +837,7 @@ export function stroll(api,role,initial){
   manual(min(dt,.083));
   if(loading||sheet.open)return;
   const traveling=!!me.steps.length;
-  move(me,dt,quiet?38:trip?6.26:5.25);
+  easeWalk(me,dt,trip?4.7:4.15);
   if(loading||reading||sheet.open)return;
   if(traveling)stopped=now;
   updateRoom();
@@ -844,7 +845,7 @@ export function stroll(api,role,initial){
   activity(people,dt,me,escort,quiet,greetAtWork);
   updateTimer();
   if(reading)return;
-  camera(dt);stage.render(onFloor(people),role,tick,quiet,paint);positionPins()
+  camera();stage.render(onFloor(people),role,tick,quiet,paint);positionPins()
  }
  function stick(){
   const ring=$('pad'),thumb=ring.firstElementChild;
@@ -856,7 +857,8 @@ export function stroll(api,role,initial){
    const x=e.clientX-box.x-box.width/2,y=e.clientY-box.y-box.height/2;
    const distance=hypot(x,y),amount=min(box.width*.265,distance);
    if(distance<6){clear();return}
-   drive=[x/distance,y/distance];
+   const pace=clamp((distance/amount-.14)/.86,0,1);
+   drive=pace?[x/distance*pace,y/distance*pace]:[0,0];
    thumb.style.transform='translate('+drive[0]*amount+'px,'+drive[1]*amount+'px)';
    ring.classList.add('using')
   };

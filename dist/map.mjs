@@ -66,24 +66,33 @@ function sight(x,z,x1,z1){
  }
  return true
 }
-let valid,edges,activeFloor,grid,cols,half;
+let valid,activeFloor,grid,cols,half,neighbors,penalty,prev,dist,seen;
+const maps=new Map(),lattices=new Map();
+// Compile rectangles directly into runs of blocked cells. Floors of the
+// same width share their coordinates; no per-tile lists of neighbours.
 export function setMap(id){
  if(activeFloor===id)return;
  activeFloor=id;blocks=floors[id];
  radius=plans[id]?.radius||9.49;
  front=radius>10?5.78:4.7;
- half=Math.ceil(radius*5)+1;cols=2*half+1;const rows=Math.ceil(front*5)+24;
- grid=Array.from({length:cols*rows},(_,i)=>[(i%cols-half)*.2,(Math.floor(i/cols)-22)*.2]);
- valid=grid.map(([x,z])=>walkable(x,z));
- edges=grid.map((_,i)=>{
-   if(!valid[i])return [];
-   const e=[];
-   for(const d of [1,-1,cols,-cols])if(valid[i+d])e.push(i+d);
-   for(const dx of [-1,1])for(const dz of [cols,-cols]){
-    if(valid[i+dx]&&valid[i+dz]&&valid[i+dx+dz])e.push(i+dx+dz)
-   }
-   return e
- })
+ half=Math.ceil(radius*5)+1;cols=2*half+1;
+ const rows=Math.ceil(front*5)+24,n=rows*cols;
+ if(!lattices.has(n))lattices.set(n,Array.from({length:n},(_,i)=>[(i%cols-half)*.2,(Math.floor(i/cols)-22)*.2]));
+ grid=lattices.get(n);
+ if(!penalty||penalty.length<n){
+  penalty=new Uint8Array(n);prev=new Int32Array(n);dist=new Float64Array(n);seen=new Uint8Array(n)
+ }
+ neighbors=[1,-1,cols,-cols,cols+1,cols-1,1-cols,-1-cols];
+ if(maps.has(id)){valid=maps.get(id);return}
+ valid=new Uint8Array(n);
+ const start=Math.ceil(half-radius*5),end=Math.floor(half+radius*5)+1;
+ for(let j=2;j<=Math.floor(front*5)+22;j++)valid.fill(1,j*cols+start,j*cols+end);
+ for(const [left,back,right,near] of blocks){
+  const lo=max(0,Math.floor((left-.302)*5)+half+1),hi=min(cols,Math.ceil((right+.302)*5)+half);
+  const a=max(0,Math.floor((back-.302)*5)+23),b=min(rows,Math.ceil((near+.302)*5)+22);
+  for(let j=a;j<b;j++)valid.fill(0,j*cols+lo,j*cols+hi)
+ }
+ maps.set(id,valid)
 }
 setMap("ospitalea");
 function closest([x,z]){
@@ -129,13 +138,25 @@ export function route(actor,goal,people=[]){
    return true
  };
  if(clear(...start,...end))return [end];
- let prev=new Int32Array(grid.length).fill(-1),dist=new Float32Array(grid.length).fill(Infinity);
+ prev.fill(-1);dist.fill(Infinity);seen.fill(0);penalty.fill(0);
+ // A person's small clearance disc only touches a few cells. Mark these
+ // once per route instead of checking everyone at every visited edge.
+ for(const p of avoid){
+  const cx=round(p.x*5)+half,cz=round(p.z*5)+22;
+  for(let j=max(1,cz-4);j<=cz+4&&j*cols<grid.length;j++){
+   for(let i=max(1,cx-4);i<=cx+4&&i<cols;i++){
+    const k=j*cols+i;
+    if((grid[k][0]-p.x)**2+(grid[k][1]-p.z)**2<.76**2)penalty[k]=1
+   }
+  }
+ }
  // The walkable grid spans a whole floor. Keep the A* frontier in a
  // binary heap so a long crossing doesn't block the first animation frame.
- const seen=new Uint8Array(grid.length),open=[];
+ const open=[];
  const push=k=>{
   let i=open.length;
-  const entry=[k,dist[k]+hypot(grid[k][0]-end[0],grid[k][1]-end[1])];
+  const dx=abs(grid[k][0]-grid[to][0]),dz=abs(grid[k][1]-grid[to][1]);
+  const entry=[k,dist[k]+max(dx,dz)+(Math.SQRT2-1)*min(dx,dz)];
   while(i>0){
    const parent=(i-1)>>1;
    if(open[parent][1]<=entry[1])break;
@@ -160,10 +181,11 @@ export function route(actor,goal,people=[]){
  while(open.length){
   const u=pop();if(seen[u])continue;seen[u]=1;
   if(u===to)break;
-  for(let v of edges[u]){
-    if(seen[v])continue;
-    const [x,z]=grid[v];
-    const nd=dist[u]+hypot(grid[u][0]-x,grid[u][1]-z)+(avoid.some(o=>hypot(o.x-x,o.z-z)<.76)?1:0);
+  for(let j=0;j<8;j++){
+    const v=u+neighbors[j];
+    if(seen[v]||!valid[v])continue;
+    if(j>=4&&(!valid[u+neighbors[j&1]]||!valid[u+neighbors[2+((j-4)>>1)]]))continue;
+    const nd=dist[u]+(j<4?.2:.2*Math.SQRT2)+penalty[v];
     if(nd<dist[v]){dist[v]=nd;prev[v]=u;push(v)}
   }
  }
@@ -178,7 +200,20 @@ export function route(actor,goal,people=[]){
  }
  return result
 }
-export function walk(person,points,done=null){person.steps=points;person.arrive=done;person.walk=0}
+export function walk(person,points,done=null){
+ person.steps=points;person.arrive=done;person.walk=0;
+ person.strideAge=0;person.remaining=0;
+ let x=person.x,z=person.z;
+ for(const [u,v] of points){person.remaining+=hypot(u-x,v-z);x=u;z=v}
+}
+export function easeWalk(person,dt,speed){
+ // Distance-based braking also works on bent paths and short approaches.
+ const age=person.strideAge=(person.strideAge||0)+dt;
+ const t=min(1,age/.34);
+ const takeoff=.18+.82*t*t*(3-2*t);
+ const brake=min(1,Math.sqrt(max(.036,person.remaining??1)/.82));
+ move(person,dt,speed*min(takeoff,brake))
+}
 export function face(a,b){if(hypot(a.x-b.x,a.z-b.z)>.1)a.yaw=Math.atan2(b.x-a.x,b.z-a.z)}
 export function move(person,dt,speed){
  if(!person.steps.length)return;
@@ -186,7 +221,8 @@ export function move(person,dt,speed){
  while(person.steps.length){
    const [x,z]=person.steps[0],dx=x-person.x,dz=z-person.z,d=hypot(dx,dz);
    if(d>.001)person.yaw=Math.atan2(dx,dz);
-   person.walk=(person.walk+min(left,d)*.78)%1;
+   person.walk=(person.walk+min(left,d)*.61)%1;
+   if(person.remaining!=null)person.remaining=max(0,person.remaining-min(left,d));
    if(d>left){person.x+=dx*left/d;person.z+=dz*left/d;break}
    person.x=x;person.z=z;person.steps.shift();left-=d;
    if(!person.steps.length){

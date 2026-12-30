@@ -74,7 +74,7 @@ const el=()=>({classList:{add(){},remove(){}},style:{},firstElementChild:{style:
  querySelector:()=>({}),getBoundingClientRect:()=>({top:670,bottom:63}),contains:()=>false,replaceChildren(){},insertAdjacentHTML(){}});
 global.document={getElementById:el};
 function trial(floor,job,memory={},reduced=false){
- let clock=0,cast=[],hero,talk,positions={};
+ let clock=0,cast=[],hero,talk,positions={},companion=null;
  const panel=el(),held=new Set();
  const walk=stroll({
   memory,panel,held,ico:noop,portrait:noop,save:noop,utility:noop,player:el(),utilities:el(),pins:el(),square:noop,changed:noop,learn:noop,seen:new Set(),
@@ -84,8 +84,8 @@ function trial(floor,job,memory={},reduced=false){
    for(const a of crowd){
     assert(walkable(a.x,a.z),'Invalid point '+[floor,job,a.id,a.x,a.z]);
     const old=positions[a.id];
-    const speed=id===3&&a.id===6?6.8:3.11; // The orderly escorts Koldo to the next service.
-    if(old&&!reduced&&id!==a.id&&a.task)assert(Math.hypot(old.x-a.x,old.z-a.z)<=speed*.08+.001,'Jump '+[floor,job,a.id,old.x,old.z,a.x,a.z,walk.current?.q]);
+    const speed=a.id===companion?5.08:1.88; // An accompanying patient keeps up with the player.
+    if(old&&id!==a.id&&a.task)assert(Math.hypot(old.x-a.x,old.z-a.z)<=speed*.08+.001,'Jump '+[floor,job,a.id,old.x,old.z,a.x,a.z,walk.current?.q]);
     positions[a.id]={x:a.x,z:a.z}
    }
   }},
@@ -95,14 +95,18 @@ function trial(floor,job,memory={},reduced=false){
  const wait=async(test,key,n=500)=>{for(let i=0;i<n&&!test();i++)await step();assert(test(),key+' '+[job,walk.floor,hero?.x,hero?.z,walk.current?.q])};
  const cmd=(key,val)=>walk.command(key,val);
  walk.start();
- return {walk,step,wait,cmd,panel,held,memory,reply(){talk=null;walk.resume(true)},
+ return {walk,step,wait,cmd,panel,held,memory,reply(){
+   const partner=talk.sides[walk.job].to;
+   companion=talk.travel==='together'||walk.job===3&&[0,6].includes(partner)?partner:null;
+   talk=null;walk.resume(true)
+  },
   get other(){return cast.find(p=>p.id===walk.current?.people[0])},get speech(){return talk},get pos(){return [hero.x,hero.z]}}
 }
 for(const [floor,key,next] of [['behea','ospitalea','larrialdiak'],['auzoan','auzoa','haurrak']]){
  for(let role=0;role<6;role++){
   const memory={};
   const firstVoices=[];
-  for(const quiet of [false,true]){
+  for(const quiet of (role===0?[false,true,false]:[false,true])){
    const t=trial(floor,role,memory,quiet);
    await t.wait(()=>t.walk.current,'Start');
    const e=t.walk.current,p=t.other;
@@ -122,6 +126,13 @@ for(const [floor,key,next] of [['behea','ospitalea','larrialdiak'],['auzoan','au
    assert(memory[key+'-'+role]?.length);
    t.reply();
    assert(!memory.phrases);
+   if(e.travel==='ahead'){
+    assert(p.task&&p.steps.length);
+    await t.wait(()=>!p.steps.length,'The patient goes ahead to wait by the room');
+    assert.equal(sectorAt(t.walk.floor,p.x).key,role===2?'odola':'familia');
+    assert.deepEqual(t.pos,landing(floor));assert(!p.returning)
+   }
+   if(e.travel==='together')assert(p.task&&!p.returning);
    assert(t.panel.innerHTML.includes('wmeet')&&t.panel.innerHTML.includes('Joan'));
    t.cmd('wmeet');await t.wait(()=>t.speech,'Handover');
    assert.equal(sectorAt(t.walk.floor,t.pos[0]).key,rooms[t.speech.room][0]);

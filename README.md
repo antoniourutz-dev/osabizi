@@ -7,7 +7,7 @@ Osasun-zentroan, ospitalean eta etxean euskaraz aritzeko jokoa. Elkarrizketak fi
 - `dist/index.html` da abiapuntua. `dist/` karpeta osoa zuzenean zerbitzatu daiteke HTTP bidez.
 - `dist/stories.mjs` fitxategiak sei pertsonaien ibilbideak, tokiak eta mapako eskaerak biltzen ditu. Erantzunak zerrenda batean emanez gero, lehenengoa da egoerarako eredu egokia. Aurkeztu aurretik nahasten dira. Esaldi zatikatuetan barra bertikalak markatzen ditu hitz multzoak.
 - `dist/words.mjs` fitxategiak Osahitzen argitaratutako 262 sarrera biltzen ditu. Sarrera bakoitzak jatorrizko kodea eta euskarazko definizioa ditu. Aplikazioan txertatutako kopia da. Jatorriko corpusak ez du zuzeneko konexiorik. Adibideak (dist/examples.mjs) eta elkarrizketak joko honetarako idatzi dira.
-- `dist/actors.mjs` fitxategiak pertsonaien geometria eta giltzadurak definitzen ditu. `dist/stage.mjs` moduluak gorputzak 3Dn proiektatzen ditu. Agertokietako irudiak eta sakonera-mapak Blenderreko kamera beretik atera dira. `dist/map.mjs` moduluak oztopoen arteko bidea bilatzen du.
+- `dist/actors.mjs` fitxategiak pertsonaien geometria eta giltzadurak definitzen ditu. `dist/voxels.mjs` eta `dist/pose-worker.mjs` moduluek gorputzen 3D proiekzioak kalkulatzen dituzte. `dist/stage.mjs` moduluak pertsonaiak eta agertokia batera marrazten ditu. Agertokietako irudiak eta sakonera-mapak Blenderreko kamera beretik atera dira. `dist/map.mjs` moduluak oztopoen arteko bidea bilatzen du.
 - `dist/game.mjs` moduluak egoerak, erantzunak, kamera eta errepasoa koordinatzen ditu.
 
 ## Egiaztapena
@@ -49,6 +49,10 @@ Aukeratu hasierako eraikina eta pertsonaia, eta sakatu **Libre ibili**. Lau sola
 - `dist/topaketak.mjs` fitxategiak 70 elkarrizketa berri ditu. Horietatik 36 binaka lotuta daude, harreran hasita beste zerbitzu batean jarraitzeko. Bigarren elkarrizketan aurreko mezuaren laburpena ageri da. `dist/lankideak.mjs` fitxategiak gunean dauden pertsonen artean hautatzen du solaskidea.
 - Hasiera zuzena probatzeko, erabili `/?jokatu=leire` edo `/?jokatu=leire&lekua=auzoa`. Izen hauek onartzen dira jokoan sartzeko: `ane`, `iker`, `leire`, `jon`, `maialen`, `unai` eta `eneko`.
 - Exekutatu `npm test` egiaztapen guztiak egiteko. Node.js 24rekin probatuta dago. Ez da mendekotasunik instalatu behar. Lokalean irekitzeko, exekutatu `python3 -m http.server 8080 --directory dist`. Vercelen, `vercel.json` fitxategiak `dist` argitaratzen du. Aurrerapena arakatzailean gordetzen da, helbide bakoitzean bereizita.
+
+## Mugimendua
+
+Kamerak jokalariari jarraitzen dio urrats bakoitzean, eta harekin batera gelditzen da. Solaskideak oinez abiatzen dira eta gero eta motelago ibiltzen dira iristean, baita mugimendu murriztuko aukerarekin ere. `source/verify-motion.mjs` probak kameraren eta atzeko planoaren arteko lotura egiaztatzen du, 30, 60, 90 eta 120 Hz simulaturik. Errendimenduaren adierazlea ikusteko, gehitu `&fps=1` hasiera zuzeneko helbideari. Ez da daturik bidaltzen.
 
 ## Eneko eta Euskara Zerbitzua
 

@@ -1,7 +1,7 @@
 import {plans,sectors,sectorAt} from './wings.mjs';
 import {rooms} from './visits.mjs';
 import {cast} from './actors.mjs';
-import {walkable,route,walk,face,move,canReach} from './map.mjs';
+import {walkable,route,walk,face,easeWalk,move,canReach} from './map.mjs';
 import {onFloor} from './life.mjs';
 const {hypot,abs,min}=Math;
 export const jobsList=[22,0,1,2,3,4,5];
@@ -162,7 +162,9 @@ export function activity(all,dt,player,escort,quiet,onChat){
    // Give way to the player. A walker continues if the player pauses there.
    const standing=hypot(a.x-player.x,a.z-player.z);
    if(!a.task&&a.id!==escort&&standing<1.32&&player.walk>=0)continue;
-   move(a,dt,quiet?38:a.id===escort?6.8:a.task?3.11:a.returning?2.16:1.55);
+   // Reduced motion suppresses gestures, never the walk from the real post.
+   if(a.id===escort)move(a,dt,5.08);
+   else easeWalk(a,dt,a.task?1.88:a.returning?1.68:1.4);
    continue
   }
   if(a.task||a.id===escort||!a.calls?.length||quiet)continue;

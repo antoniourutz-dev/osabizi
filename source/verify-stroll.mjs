@@ -127,7 +127,12 @@ for(const first of ['behea','auzoan']){
   if(job===0){
    for(const where of atlas){
     t.command('wgo',where);
-    await tick(t,250);
+    // Wait for this destination instead of assuming constant-speed travel.
+    // The longest trip crosses two buildings and the ambulance sequence.
+    for(let i=0;i<350;i++){
+     await tick(t);
+     if(t.floor===sectors[where].id&&t.current&&!panel.innerHTML.includes('wstop')&&Math.hypot(hero.x-arrivalPoint(where)[0],hero.z-arrivalPoint(where)[1])<.001)break
+    }
     assert.equal(t.floor,sectors[where].id);
     assert(Math.hypot(hero.x-arrivalPoint(where)[0],hero.z-arrivalPoint(where)[1])<.001,where);
     assert(t.current&&t.current.people.includes(next),where+' encounter');

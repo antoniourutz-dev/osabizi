@@ -8,7 +8,7 @@ import {Stage,project,clamp} from './stage.mjs';
 import {rooms,draw,catalogue} from './visits.mjs';
 import {units,hospitals,centre,sources,rules,compatible} from './centres.mjs';
 import {onFloor,layout,activity,meet} from './life.mjs';
-import {setMap,newCast,walkable,approach,route,walk,move,face} from './map.mjs';
+import {setMap,newCast,walkable,approach,route,walk,move,easeWalk,face} from './map.mjs';
 import {routes,places,jobs,errands} from './stories.mjs';
 import {dictionary as words} from './words.mjs';
 import {icon as ico} from './icons.mjs';
@@ -24,7 +24,7 @@ try{const read=JSON.parse(localStorage.getItem(KEY));if(read?.done&&Array.isArra
 const seen=new Set(prefs.seen.filter(w=>Object.hasOwn(words,w)));
 const visit=()=>live||routes[role][episode],story=()=>visit().story,step=()=>live?node().sides[role]:story()[index],me=()=>actors[role],currentTarget=()=>target(step().to);
 const target=k=>typeof k==='number'?actors[k]:places[k];
-const portraitUrl=id=>'art/p'+id+'.webp'+(id===22?'?v=8':'');
+const portraitUrl=id=>'art/p'+id+'.webp'+(id===22?'?v=9':'');
 const portrait=(id,cl='avatar')=>'<img class="'+cl+'" alt="" src="'+portraitUrl(id)+'" style="--tone:#'+cast[id][6]+'">';
 const act=(cmd,body,cl='action',att='')=>'<button class="'+cl+'" data-cmd="'+cmd+'" '+att+'>'+body+'</button>';
 const square=(cmd,icon,name,extr='')=>act(cmd,ico(icon,24),'round '+extr,'aria-label="'+name+'" title="'+name+'"');
@@ -475,10 +475,20 @@ function refreshPins(){
    el.classList.toggle('off',abs(x-xx)>17||abs(yy-y2)>22)
  }
 }
+let guidedCamera=null;
 function camera(dt){
  const w=stage.w,h=stage.h,tiny=w<710&&h>w,land=h<530;
  let scale,u,v;
  const playerPos=project(me().x,1.08,me().z);
+ if(!playing()||cameraJump||guidedCamera?.id!==role||guidedCamera?.room!==stage.room)guidedCamera=null;
+ if(playing()&&!cameraJump&&(held.size||me().steps.length||me().walk>=0||guidedCamera)){
+  // Do not change framing when the walking flag clears at the destination.
+  if(!guidedCamera)guidedCamera={id:role,room:stage.room,s:stage.scale/zFactor,
+   dx:clamp(stage.cx-playerPos[0],-w/stage.scale*.23,w/stage.scale*.23),
+   dy:clamp(stage.cy-playerPos[1],-h/stage.scale*.1,h/stage.scale*.2)};
+  stage.camera(playerPos[0]+guidedCamera.dx+pan.x,playerPos[1]+guidedCamera.dy+pan.y,guidedCamera.s*zFactor,1);
+  return
+ }
  if(menu()){
    const top=dock.getBoundingClientRect().top-23;
    scale=max(w/34,min(w/23.35,(top-8)/11.98));
@@ -984,17 +994,34 @@ function effects(c){
  }
 }
 let last=0;
+const meter=new URLSearchParams(location.search).get('fps')==='1'?document.createElement('output'):null;
+let statistics=[],sampleAt=0;
+if(meter){meter.className='frameMeter';meter.setAttribute('aria-hidden','true');document.body.append(meter)}
+function sample(stamp,gap){
+ if(!gap||!stage.room)return;
+ statistics.push(gap);
+ if(stamp-sampleAt<1500)return;
+ const elapsed=statistics.reduce((a,b)=>a+b,0),fps=1000*statistics.length/elapsed;
+ const p95=statistics.sort((a,b)=>a-b)[Math.floor(statistics.length*.95)];
+ meter.textContent=Math.round(fps)+' FPS · p95 '+p95.toFixed(1)+' ms · '+(stage.worker?'paraleloan':'zuzenean');
+ statistics=[];sampleAt=stamp
+}
+document.addEventListener('visibilitychange',()=>{last=0;statistics=[]});
 function frame(stamp){
  requestAnimationFrame(frame);
- if(document.hidden||pausedWorld)return;
- if(sheet.open&&!(mode==='roam'&&tour?.reviewing)&&!(mode==='end'&&actors.some(a=>a.steps.length))){last=stamp;return}
- if(stamp-last<((mode==='roam'&&tour?.manualMode())||actors.some(a=>a.steps.length)||held.size?14:31))return;
- const dt=min(walking ? .36 : .23,(stamp-last)/1000);last=stamp;time+=dt;
- if(mode==='roam'){tour.draw(min(.17,dt),time);return}
+ if(document.hidden||pausedWorld||sheet.open&&!(mode==='roam'&&tour?.reviewing)&&!(mode==='end'&&actors.some(a=>a.steps.length))){last=0;return}
+ // Advance on every display refresh. Avoid counting time in another tab,
+ // a loading scene or a long browser stall as one enormous stride.
+ const gap=last?stamp-last:0;
+ last=stamp;
+ if(meter)sample(stamp,gap);
+ const dt=gap>0?min(.042,gap/1000):1/60;
+ time+=dt;
+ if(mode==='roam'){tour.draw(dt,time);return}
  if(!held.size&&!me().steps.length)me().walk=-1;
  manual(min(.058,dt));
  if(live&&!tour)activity(actors,dt,reduced());
- if(!tour)for(const a of actors)move(a,dt,a.drift?(reduced()?0:a.speed):reduced()?26:a.id===role?5.56:4.22);
+ if(!tour)for(const a of actors)easeWalk(a,dt,a.drift?(reduced()?0:a.speed):a.id===role?4.15:2.08);
  camera(dt);stage.render(arrival()<1?[]:onFloor(actors),role,time,reduced(),effects);if(!tour){greet();refreshPins()}
  if(payload&&playing()){
    const [x,y]=stage.point(me().x,1.66,me().z);

@@ -1,78 +1,65 @@
 import {plans} from './wings.mjs';
-import {cast,model} from './actors.mjs';
-const {cos,sin,PI,abs,max,min,round,floor,atan2,hypot}=Math;
-export const clamp=(n,lo,hi)=>max(lo,min(hi,n));
-const a=-PI/8,p=31.5*PI/180,ca=cos(a),sa=sin(a),cp=cos(p),sp=sin(p),cot=cp/sp;
-const units=40, fieldHeight=24;
-export function project(x,y,z){return [ca*x-sa*z,(sa*x+ca*z)*sp-y*cp,(sa*x+ca*z)*cp+y*sp]}
+import {cast} from './actors.mjs';
+import {project,clamp,ca,sa,sp,cot,buildPose,density,rw,rh,originX,originY} from './voxels.mjs?v=9';
+export {project,clamp};
+const {cos,sin,PI,abs,max,min,round,floor,atan2}=Math;
+const units=40,fieldHeight=24;
 const loadImage=(src)=>new Promise((yes,no)=>{const im=new Image();im.onload=()=>yes(im);im.onerror=no;im.src=src});
 function canvas(w,h,read=false){const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:read})}
-const bodies=cast.map((_,i)=>model(i));
-const density=102,rw=206,rh=328,originX=103,originY=266,cache=new Map();
-// Each character has five independent joints. Project the three front-facing
-// sides of each voxel into a local z buffer. Cache quantised walk poses.
-function buildPose(id,yaw,phase,turn,sitting,blink,greeting){
- const key=[id,yaw,phase,turn,sitting,blink,greeting].join(':');
- if(cache.has(key)){const existing=cache.get(key);cache.delete(key);cache.set(key,existing);return existing}
- const zbuf=new Float32Array(rw*rh).fill(-10),pixels=new Uint8ClampedArray(rw*rh*4);
- const parts=bodies[id];
- const stride=phase<0?0:sin(phase*PI/5);
- const bounce=phase<0?0:abs(stride)*.042;
- const colorScale=id===2?1.09:1;
- for(let [x,y,z,w,h,d,hex,bevel,group] of parts){
-  if(blink&&group==='head'&&hex==='2c1e2c')h=.027;
-  if(blink&&group==='head'&&hex==='ffffff')continue;
-  const arm=group.startsWith('arm'),leg=group.startsWith('leg');
-  let swing=0,heel=leg?.56:1.027;
-  if(arm||leg)swing=sitting?(leg?1.23:.44):(group.endsWith('R')?-1:1)*stride*(leg?.625:-.56);
-  if(greeting&&group===(greeting>0?'armR':'armL'))swing=abs(greeting)*.212;
-  let u=yaw*PI/20+(group==='head'?turn*.134:0);
-  let sy=sin(u),cy=cos(u),ss=sin(swing),cs=cos(swing);
-  let axes=[project(cy,0,-sy),project(-sy*ss,cs,-cy*ss),project(sy*cs,ss,cy*cs)];
-  let X=x,Y=(y-heel)*cs+z*ss+heel+bounce,Z=-(y-heel)*ss+z*cs;
-  if(sitting){Y-=.06;Z-=.08}
-  let C=project(cy*X+sy*Z,Y,cy*Z-sy*X);
-  const lens=[w/2,h/2,d/2];
-  const val=parseInt(hex,16),r=val>>16,g=(val>>8)&255,b=val&255;
-  for(let side=0;side<3;side++){
-   const sign=Math.sign(axes[side][2]),normal=axes[side],j=(side+1)%3,k=(side+2)%3,A=axes[j],B=axes[k];
-   const determinant=A[0]*B[1]-B[0]*A[1];
-   if(abs(determinant)<.022)continue;
-   const ex=lens[j],ey=lens[k],f=lens[side]*sign;
-   const midX=originX+(C[0]+normal[0]*f)*density,midY=originY+(C[1]+normal[1]*f)*density,near=C[2]+normal[2]*f;
-   const exx=density*(abs(A[0])*ex+abs(B[0])*ey),eyy=density*(abs(A[1])*ex+abs(B[1])*ey);
-   const xl=max(0,floor(midX-exx)),xh=min(rw,Math.ceil(midX+exx)),yl=max(0,floor(midY-eyy)),yh=min(rh,Math.ceil(midY+eyy));
-   const facing=(normal[2]*.4-normal[1]*.82-normal[0]*.45)*sign;
-   const light=(.784+.307*max(0,facing)+.035*facing)*colorScale;
-   const dx=B[1]/(determinant*density),dy=-B[0]/(determinant*density),fx=-A[1]/(determinant*density),fy=A[0]/(determinant*density);
-   let bevelSize=min(bevel,.05,ex*.8,ey*.8);
-   for(let iy=yl;iy<yh;iy++){
-    let xx=(xl+.5-midX)*dx+(iy+.5-midY)*dy,yy=(xl+.5-midX)*fx+(iy+.5-midY)*fy;
-    for(let ix=xl;ix<xh;ix++,xx+=dx,yy+=fx){
-      const U=ex-abs(xx),V=ey-abs(yy);if(U<0||V<0)continue;
-      let at=iy*rw+ix;
-      const depth=near+xx*A[2]+yy*B[2];if(zbuf[at]>depth)continue;
-      let edge=min(U,V);
-      if(edge<bevelSize&&U+V<bevelSize*.46)continue;
-      zbuf[at]=depth;
-      const height=Y+(j===1?xx:k===1?yy:0);
-      const ao=group==='head'&&hex===cast[id][2]?clamp(1.09-(height-1.42)*.44,.76,1):
-        (arm||group==='body')?clamp(1.09-(height-.615)*.759,.665,1):1;
-      const shine=edge<bevelSize?(1-edge/bevelSize)*(normal[1]*sign<.28?15:4):0;
-      const lum=ao*light;at*=4;
-      pixels[at]=r*lum+shine;pixels[at+1]=g*lum+shine;pixels[at+2]=b*(lum+.028)+shine+2;pixels[at+3]=255;
-    }
-   }
-  }
- }
- if(cache.size>48)cache.delete(cache.keys().next().value);
- const result={pixels,zbuf};cache.set(key,result);return result
-}
 export class Stage{
  constructor(el){
-  this.el=el;this.c=el.getContext('2d',{alpha:true});this.cx=0;this.cy=0;this.scale=60;
-  this.views=cast.map(()=>({ctx:canvas(rw,rh),prev:null}));
+  this.el=el;this.c=el.getContext('2d',{alpha:false});this.cx=0;this.cy=0;this.scale=60;
+  this.views=cast.map(()=>({ctx:null,prev:null,latest:null}));
   this.tmp=new ImageData(rw,rh);
+  this.cache=new Map();this.queue=new Map();
+  // Keep the scene responsive even while a new voxel orientation is being built.
+  // Never send positions or camera state to the worker. They always use this frame.
+  if(typeof Worker!=='undefined'){
+   try{
+    const w=new Worker(new URL('./pose-worker.mjs?v=9',import.meta.url),{type:'module'});
+    this.worker=w;
+    w.onmessage=({data})=>{
+     const {key,id,pose}=data;
+     this.keepPose(key,pose);
+     const view=this.views[id];
+     if(view.needsPose)view.latest=pose;
+     this.busy=null;this.pump()
+    };
+    w.onerror=()=>{w.terminate();this.worker=null;this.busy=null;this.queue.clear()}
+   }catch{this.worker=null}
+  }
+ }
+ keepPose(key,pose){
+  if(this.cache.size>=52)this.cache.delete(this.cache.keys().next().value);
+  this.cache.set(key,pose);
+  return pose
+ }
+ pump(){
+  if(!this.worker||this.busy||!this.queue.size)return;
+  const [id,job]=this.queue.entries().next().value;
+  this.queue.delete(id);this.busy=job.key;
+  this.worker.postMessage(job)
+ }
+ pose(view,id,yaw,step,turn,sitting,blink,greeting){
+  const key=[id,yaw,step,turn,+!!sitting,+!!blink,greeting].join(':');
+  const hit=this.cache.get(key);
+  if(hit){
+   this.queue.delete(id);view.needsPose=false;view.latest=null;
+   if(view.prev!==hit){this.cache.delete(key);this.cache.set(key,hit)}
+   return hit
+  }
+  const args=[id,yaw,step,turn,sitting,blink,greeting];
+  if(!this.worker||!view.prev){
+   view.needsPose=false;view.latest=null;
+   return this.keepPose(key,buildPose(...args))
+  }
+  // Coalesce stale requests while a character turns. Never wait for a pose
+  // before moving the character, because this causes the whole room to hitch.
+  view.needsPose=true;
+  if(this.busy!==key)this.queue.set(id,{key,id,args});else this.queue.delete(id);
+  this.pump();
+  const result=view.latest||view.prev;view.latest=null;
+  return result
  }
  async load(){
   this.rooms=new Map();
@@ -112,12 +99,12 @@ export class Stage{
   const scene=await this.prepare(key);
   if(this.turn!==revision)return;
   if(plans[this.room]?.row.length>1)this.rooms.delete(this.room);
-  this.base?.remove();Object.assign(this,scene);
-  this.room=key;this.base.id="scenery";this.el.before(this.base);
-  this.lastTrans=null;this.views.forEach(v=>v.prev=null)
+  Object.assign(this,scene);this.room=key;
+  this.queue.clear();
+  for(const v of this.views){v.prev=v.latest=v.angle=null;v.needsPose=false}
  }
  resize(){
-  let w=innerWidth,h=innerHeight;const f=min(devicePixelRatio||1,2.25,2500/max(w,h));
+  let w=innerWidth,h=innerHeight;const f=min(devicePixelRatio||1,2,2400/max(w,h),Math.sqrt(2350000/(w*h)));
   this.w=w;this.h=h;this.el.width=round(w*f);this.el.height=round(h*f);this.c.setTransform(f,0,0,f,0,0);
   this.c.imageSmoothingQuality='low';
  }
@@ -134,11 +121,12 @@ export class Stage{
   this.cx=clamp(this.cx,-limitX,limitX);this.cy=clamp(this.cy,-limitY,limitY)
  }
  drawBase(){
-  const c=this.c,s=this.scale;
-  c.clearRect(0,0,this.w,this.h);
-  const x=this.w/2-(this.cx+this.span/2)*s,y=this.h/2-(this.cy+this.rise/2)*s;
-  const trans='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+(this.span*s/this.base.naturalWidth).toFixed(7)+')';
-  if(this.lastTrans!==trans){this.base.style.transform=trans;this.lastTrans=trans}
+  // Composite the visible crop and the characters into ONE buffer. A CSS
+  // transform on a separate, very wide image can lag behind canvas updates.
+  const k=this.base.naturalWidth/this.span,sw=this.w*k/this.scale,sh=this.h*k/this.scale;
+  const x=clamp((this.cx+this.span/2)*k-sw/2,0,max(0,this.base.naturalWidth-sw));
+  const y=clamp((this.cy+this.rise/2)*k-sh/2,0,max(0,this.base.naturalHeight-sh));
+  this.c.drawImage(this.base,x,y,sw,sh,0,0,this.w,this.h)
  }
  shadow(actor,active,tick){
   if(actor.sitting||((this.room==="ospitalea"||this.room==="auzoa")&&actor.x< -3&&actor.z<-1.95&&actor.x> -8.7))return;
@@ -160,7 +148,13 @@ export class Stage{
   if(sx< -s||sx>this.w+s||sy< -s||sy>this.h+s*3)return;
   const time=tick+id*1.371;
   const motion=walk<0&&!quiet;
-  const angle=round(yaw*20/PI);
+  const view=this.views[id];
+  const gap=tick-(view.tick||0),angleDelta=yaw-view.angle;
+  const turn=atan2(sin(angleDelta),cos(angleDelta));
+  if(view.angle==null||gap>.12||gap<0||quiet)view.angle=yaw;
+  else view.angle+=clamp(turn,-gap*11,gap*11);
+  view.tick=tick;
+  const angle=round(view.angle*20/PI);
   const yawStep=((angle%40)+40)%40, step=walk<0?-1:floor(walk*10)%10;
   // A brief, one-handed greeting from the actual shoulder joint.
   // Choose the arm nearest the camera and keep Eneko's notebook down.
@@ -168,31 +162,38 @@ export class Stage{
   const side=id===22||sin(-PI/8-yaw)<0?-1:1;
   const greeting=motion&&!sitting&&beat>=0&&beat<1.6?
     side*round(min(1,beat*2.9,(1.6-beat)*2.6)*(7+sin(beat*10))):0;
-  const pose=buildPose(id,yawStep,step,motion?round(sin(time*1.35)):0,sitting,motion&&(time%5.1)<.116,greeting);
-  const view=this.views[id];
+  const pose=this.pose(view,id,yawStep,step,motion?round(sin(time*1.35)):0,sitting,motion&&(time%5.1)<.116,greeting);
+  const {left,right,top,bottom}=pose;
   const delta=size/density,ratio=this.dw/this.span;
   if(view.prev!==pose||view.x!==x||view.z!==z||view.size!==size){
    const {pixels,zbuf}=pose,copy=this.tmp.data;
    copy.set(pixels);
    const x0=ratio*(this.span/2+u-originX*delta);
-   for(let j=0;j<rh;j++){
+   for(let j=top;j<bottom;j++){
      let vv=v+(j-originY)*delta,row=floor((this.rise/2+vv)*ratio)*this.dw;
      const flat=vv*cot-dd-.066;
-     for(let i=0;i<rw;i++){
+     for(let i=left;i<right;i++){
        let at=j*rw+i;if(zbuf[at]===-10)continue;
        let gap=this.depth[row+floor(x0+i*delta*ratio)];
        if(gap>0&&zbuf[at]*size<flat+gap/31)copy[at*4+3]=0
      }
    }
-   view.ctx.putImageData(this.tmp,0,0);
+   view.ctx??=canvas(rw,rh);
+   view.ctx.putImageData(this.tmp,0,0,left,top,right-left,bottom-top);
    Object.assign(view,{prev:pose,x,z,size})
   }
   const bob=motion?1+.008*sin(time*3.1):1,rate=s/density;
-  this.c.drawImage(view.ctx.canvas,sx-originX*rate,sy-originY*rate*bob,rw*rate,rh*rate*bob)
+  this.c.drawImage(view.ctx.canvas,left,top,right-left,bottom-top,
+   sx+(left-originX)*rate,sy+(top-originY)*rate*bob,(right-left)*rate,(bottom-top)*rate*bob)
  }
  render(actors,active,time,quiet,overlay,behind=null){
    this.drawBase();
-   const order=[...actors].sort((a,b)=>project(a.x,0,a.z)[2]-project(b.x,0,b.z)[2]);
+   const order=actors.filter(a=>{
+    const sx=(ca*a.x-sa*a.z-this.cx)*this.scale+this.w/2;
+    const sy=((sa*a.x+ca*a.z)*sp-this.cy)*this.scale+this.h/2;
+    const s=a.size*this.scale;
+    return sx>=-s&&sx<=this.w+s&&sy>=-s&&sy<=this.h+3*s
+   }).sort((a,b)=>sa*(a.x-b.x)+ca*(a.z-b.z));
    for(const a of order)if((a.opacity??1)>.55)this.shadow(a,a.id===active,time);
    const draw=a=>{this.c.globalAlpha=a.opacity??1;this.drawActor(a,time,quiet)};
    if(behind)for(const a of order)if(behind(a))draw(a);

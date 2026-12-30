@@ -44,6 +44,7 @@ export function chooseEncounter(zone,actors,me,memory,previous,{opening=false,fi
  }
  if(first||random()<.7)keep(([e])=>e.encounter||e.local||opening);
  keep(([e])=>distance(actors[caller(e)],me)<12);
+ keep(([e])=>distance(actors[caller(e)],me)>2.52);
  return pool[Math.floor(random()*pool.length)]
 }
 
