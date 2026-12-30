@@ -45,6 +45,7 @@ for(const clinic of [false,true])for(const role of jobsList)for(let variant=0;va
   assert(a.utilities.innerHTML.includes('Menua')&&!a.utilities.innerHTML.includes('Hiztegia'));
   if(g.kind==='sign'){
    assert(!a.html.includes('wask'));
+   assert(a.html.includes('Testua</span>'));
    const item=g.item;
    const pick=str=>{
     const m=Array.from(a.html.matchAll(/wproof:(\d)"[^>]*><b>.<\/b><span>([^<]*)<\/span>/g),v=>v[2]);
@@ -61,6 +62,7 @@ for(const clinic of [false,true])for(const role of jobsList)for(let variant=0;va
   }else{
    assert.equal(g.kind,'practice');
    const t=taskFor(role,clinic,today);
+   assert(a.html.includes('1. galdera'));
    const saved=a.html;a.sheet.close();a.cmd('wguide');assert.equal(saved,a.html);assert(a.sheet.open);
    for(const {item,choices} of t.questions){
     a.cmd('wanswer',String(choices.indexOf(item)));

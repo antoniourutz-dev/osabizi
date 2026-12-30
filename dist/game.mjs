@@ -343,7 +343,7 @@ function choose(n,ep){
  const swap='<div class="startHint" aria-live="polite"><small>'+cast[role][0]+' · '+(first.kind==='end'?'3 / 3':(first.count+1)+' / 3')+'</small><strong>'+first.label+'</strong></div>';
  const startLabel=first.kind==='end'?'Libre ibili':first.count?'Jarraitu':'Hasi';
  const campus=(key,icon,title,selected)=>act('campus:'+key,ico(icon,18)+title,'campus','aria-pressed="'+selected+'"');
- dock.innerHTML='<section class="picker"><h2 class="district" aria-label="Aukeratu lekua">'+campus('h','Hospital','Ospitalea',!local)+campus('ap','House','Osasun-zentroa',local)+'</h2><div class="roles" role="group" aria-label="Aukeratu pertsonaia">'+cards+'</div><div class="startBox">'+swap+act('start',ico('Play',23)+startLabel,'go roamPrimary')+'</div></section>';
+ dock.innerHTML='<section class="picker"><h2 class="district" aria-label="Aukeratu lekua">'+campus('h','Hospital','Ospitalea',!local)+campus('ap','House','Osasun-zentroa',local)+'</h2><div class="roles" role="group" aria-label="Aukeratu pertsonaia">'+cards+'</div><div class="startBox">'+swap+act('start',ico(first.kind==='end'?'Footprints':'Play',23)+startLabel,'go roamPrimary')+'</div></section>';
  buildPins();
 }
 function startWalk(start=live?baseRole:role,task=''){
@@ -377,7 +377,7 @@ function options(){
   tile('areas','Stethoscope','Espezialitateak')+tile('featured',local?'HandHeart':'Hospital',local?'Odol-ateratzeak':'Anbulantzia')+
   tile('admin','HandHeart','Pazientearen arreta'):
   tile('toFree','Footprints','Libre ibili')+tile('roles','Users','Pertsonaiak');
- show('Menua',(guided?'<p class="routeNote">Jarraitu urratsez urrats edo aukeratu «Libre ibili». Egindakoa gordeko da.</p>'+act('close',ico('Play',19)+'Jarraitu','action wide'):'')+
+ show('Menua',(guided&&tour.guided.kind!=='end'?'<p class="routeNote">Jarraitu urratsez urrats edo aukeratu «Libre ibili». Egindakoa gordeko da.</p>'+act('close',ico('Play',19)+'Jarraitu','action wide'):'')+
   '<div class="optionList">'+items+tile('book','BookOpen','Hiztegia')+tile('help','CircleHelp','Nola jokatu?')+'</div>','options')
 }
 function resumeWalk(ok){

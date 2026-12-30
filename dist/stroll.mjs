@@ -43,7 +43,7 @@ export function stroll(api,role,initial){
  let lesson=api.startGuided?beginGuide(memory,role,clinic(),today):null;
  let resumeSheet=null,credited=false;
  const nextLesson=()=>guideStep(memory,role,clinic(),today);
- const teaching={...api,advanceGuide:()=>{resumeSheet=null;runLesson()},guideNext:()=>lesson?guidedResult(api,nextLesson(),'wgcontinue'):''};
+ const teaching={...api,isGuided:()=>!!lesson,advanceGuide:()=>{resumeSheet=null;runLesson()},guideNext:()=>lesson?guidedResult(api,nextLesson(),'wgcontinue'):''};
  function credit(){
   if(!credited&&offer&&reading){
    const {record}=daily();
@@ -91,7 +91,8 @@ export function stroll(api,role,initial){
  }
  function lessonBar(){
   const moving=!!trip||!!visitor;
-  const text=visitor?cast[visitor.p.id][0]+' zuregana dator…':trip?'Bidean · '+trip.label:'';
+  const destination=lesson.part===1?lesson.name:trip?.label;
+  const text=visitor?cast[visitor.p.id][0]+' zuregana dator…':trip?'Bidean · '+destination:'';
   guideCard(api,lesson,text,moving,!!resumeSheet)
  }
  const lab=practiceSession(teaching,w=>{unique.add(w);api.learn(w)},()=>{

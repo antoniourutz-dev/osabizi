@@ -53,7 +53,8 @@ export function editorial(api,changed,go){
   }
   const opts=answers.map((a,i)=>act('wproof:'+i,'<b>'+String.fromCharCode(65+i)+'</b><span>'+(phase===0&&a===t.printed?'Dagoen bezala utzi':a)+'</span>','proofOpt'+(miss.has(i)?' missed':''),miss.has(i)?'disabled':'')).join('');
   const why=phase?'Zein da arrazoia?':'Zein bertsio onartuko zenuke?';
-  show('Eneko · '+t.type,board(t,phase===1)+'<h3 class="proofQuestion"><span>'+(1+phase)+' / 2</span>'+why+'</h3>'+
+  const part=api.isGuided?.()?(phase?'Arrazoia':'Testua'):(1+phase)+' / 2';
+  show('Eneko · '+t.type,board(t,phase===1)+'<h3 class="proofQuestion"><span>'+part+'</span>'+why+'</h3>'+
    (miss.size?'<p role="status" class="feedbackText">Berrikusi aukera hori. '+(phase?'Azalpenak testuko erabilerarekin bat etorri behar du.':'Irakurri berriro esaldia. Begiratu aditzari eta hitzen amaierei.')+'</p>':'')+
    '<div class="proofList">'+opts+'</div><p class="note">Ariketako zirriborroak dira. Akatsak nahita sartu ditugu.</p>','proof')
  }

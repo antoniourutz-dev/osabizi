@@ -21,7 +21,8 @@ export function practiceSession(api,add,completed){
   const {item,choices}=questions[index],word=item[0],tool=!!trays[kind];
   const def=(extraWords[word]||dictionary[word]).d;
   const example=extraWords[word]?.sample||(tool?'Hemen duzu xiringa.':item[3]);
-  const head='<div class="labHead"><span>'+rooms[room][1]+'</span><b>'+(index+1)+' / 3</b></div>';
+  const progress=api.isGuided?.()?(index===2?'Azken galdera':(index+1)+'. galdera'):(index+1)+' / 3';
+  const head='<div class="labHead"><span>'+rooms[room][1]+'</span><b>'+progress+'</b></div>';
   const context=film?
    '<figure class="xray"><div class="film"><img src="art/'+film[1]+'.webp" alt="'+film[0]+'"><i aria-hidden="true" style="left:'+item[1]+'%;top:'+item[2]+'%"></i></div><figcaption>'+film[0]+'</figcaption></figure>':
    '<blockquote class="askLine">«'+item[1]+'»</blockquote>';
@@ -33,7 +34,7 @@ export function practiceSession(api,add,completed){
   }).join('');
   const feedback=right?
    '<div class="labGood" role="status"><strong>'+ico('CircleCheck',18)+word+'</strong><p>'+def+'</p><p>«'+example+'»</p></div>'+
-   act('wnext',(index<2?'Hurrengoa':api.guideNext?.()?'Amaitu':'Emaitza ikusi')+ico('ChevronRight',18),'action wide'):
+   act('wnext',(index<2?'Hurrengoa':api.isGuided?.()?'Amaitu':'Emaitza ikusi')+ico('ChevronRight',18),'action wide'):
    (miss.size?'<p role="status" class="labHint"><b>Saiatu berriro.</b> '+def+'</p>':'');
   show(title,head+context+'<h3 class="labPrompt">'+prompt+'</h3><div class="labOptions'+(tool?' tray':'')+'">'+options+'</div>'+feedback+sources(task),'lab')
  }
@@ -51,7 +52,7 @@ export function practiceSession(api,add,completed){
  function next(){
   if(!task||!right)return;
   if(index<2){index++;ask();return}
-  if(api.guideNext?.()){api.sheet.close();api.advanceGuide();return}
+  if(api.isGuided?.()){api.sheet.close();api.advanceGuide();return}
   const {title,questions,film}=task;
   const list=questions.map(({item:[key]})=>act('wterm:'+key,key,'word')).join('');
   show('Ariketa osatuta!', '<div class="win">'+ico('CircleCheck',29)+'<div><h3>'+title+'</h3><span>'+clean+' / 3 lehen saiakeran</span></div></div>'+
