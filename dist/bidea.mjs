@@ -1,4 +1,5 @@
 import {emblem,colors} from './zentroak.mjs';
+import {dictionary} from './words.mjs';
 import {situations} from './rounds.mjs';
 import {exchange,rooms} from './visits.mjs';
 import {sectorTexts} from './errotuluak.mjs';
@@ -127,8 +128,9 @@ export function courseMap({show,act,ico,memory},g,plan,zone){
   const p=plans[id];
   return '<div class="mapFloor"><b>'+p.num+'</b>'+p.row.map(a=>'<span class="'+(zone===a?'mapHere ':'')+(a===g.zone?'mapDest':'')+'">'+(zone===a?ico('MapPin',14):'')+(a===g.zone?ico('Flag',14):'')+a.label+'</span>').join('')+'</div>'
  }).join('');
- const words=record.stars.map(w=>'<b>'+w+'</b>').join('');
- show(g.site.name,'<div class="myPath" style="'+colors(g.site)+'"><ol>'+rows+'</ol><div class="mapLegend">'+ico('MapPin',17)+' Hemen zaude '+ico('Flag',17)+' Helmuga</div>'+places+
+ const words=record.stars.map(w=>'<details><summary>'+w+'</summary><p>'+dictionary[w].d+'</p></details>').join('');
+ const trail=act('wtrail',ico('Footprints',18)+(memory.hideTrail?'Erakutsi puntu horiak':'Ezkutatu puntu horiak'),'pathToggle','aria-pressed="'+!memory.hideTrail+'"');
+ show(g.site.name,'<div class="myPath" style="'+colors(g.site)+'"><ol>'+rows+'</ol><div class="mapLegend">'+ico('MapPin',17)+' Hemen zaude '+ico('Flag',17)+' Helmuga</div>'+places+trail+
  '<p class="starList">'+ico('Star',17)+' Bildutako hitzak · '+record.stars.length+'</p><div class="routeWords">'+words+'</div><p class="note">Bilatu izar horiak eta hurbildu hitzak biltzeko. Plano hau jokorako asmatu dugu.</p></div>'+act('close','Jarraitu','action wide'),'route')
 }
 export function victory({act,ico,panel,memory},g){

@@ -787,7 +787,7 @@ export function stroll(api,role,initial){
    if(escort!==null)release(people,people[escort]);
    floors.set(floor,people)
   }
-  floor=id;plan=plans[floor];setMap(floor);focus();jump=true;
+  floor=id;plan=plans[floor];if(api.look)stage.site=api.look(apFloor(floor));setMap(floor);focus();jump=true;
   trail=[];
   const point=startAt||landing(floor,door);
   people=floors.get(floor)||populate(floor,role,point);
@@ -927,6 +927,7 @@ export function stroll(api,role,initial){
   switch(op){
    case 'wtarget':interact();break;
    case 'wedge':if(site&&trailView?.edge&&!reading&&!sheet.open)doorAction(trailView.edge);break;
+   case 'wtrail':if(site){memory.hideTrail=!memory.hideTrail;api.save();close();bar(true)}break;
    case 'wroute':if(site)courseMap(api,lesson,plan,zone);break;
    case 'wphase':if(site&&lesson.kind==='end'){advance(memory,site,role);api.save();runLesson()}break;
    case 'wgcontinue':resumeSheet=null;runLesson();break;
@@ -1050,11 +1051,12 @@ export function stroll(api,role,initial){
   if(care)return;
   if(shuttle){shuttle=now||.001;return}
   if(site){
-   let pos=stage.floor(x,y);
-   if(trailView.hit(x,y)){
+   const star=trailView.starAt(x,y);
+   let pos=star||stage.floor(x,y);
+   if(!star&&trailView.hit(x,y)){
     if(trailView.near){interact();return}
     pos=trailView.target.pos
-   }else if(trailView.edge&&hypot(pos[0]-trailView.edge.pos[0],pos[1]-trailView.edge.pos[1])<1.38){
+   }else if(!star&&trailView.edge&&hypot(pos[0]-trailView.edge.pos[0],pos[1]-trailView.edge.pos[1])<1.38){
     doorAction(trailView.edge);return
    }
    if(abs(pos[0])>plan.radius+1.06||pos[1]<-5.31||pos[1]>6.36){notify('Ukitu barruko lurra ibiltzeko.');return}

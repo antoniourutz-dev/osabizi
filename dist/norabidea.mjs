@@ -28,7 +28,7 @@ function goalFor(g,floor,me,npc){
  }else if(g.kind==='sign'){
   const z=g.zone;
   pos=z.key==='atarian'?(g.item.index?[3.28,-1.69]:[.38,1.88]):
-   (!g.item.index&&['auzoa','ospitalea'].includes(z.key))?[z.x-2.95,3.24]:
+   (!g.item.index&&['auzoa','ospitalea'].includes(z.key))?[z.x-3.97,2.4]:
    [z.x+(g.item.index?4.51:-4.46),2.64]
  }else pos=targetPoint({room:g.task.room,people:[g.role]});
  if(!walkable(...pos))pos=route(me,pos).at(-1)||pos;
@@ -64,7 +64,7 @@ export function trailGuide(api,g,floor,me,npc){
  }).filter(a=>!record.stars.includes(a.word));
  const finished=g.kind==='end';
  const target=finished?null:goalFor(g,floor,me,npc);
- let path=[],origin,angle=0,dist=0,near=false,key='',needle,edge=null,flag=null;
+ let path=[],origin,angle=0,dist=0,near=false,key='',needle,edge=null,flag=null,board=null;
  function update(now,force=false){
   const at=items.findIndex(i=>gap(me,i.pos)<1.07);
   if(at!==-1){
@@ -86,9 +86,11 @@ export function trailGuide(api,g,floor,me,npc){
     gap(me,pos)<(passage?1.55:desk?1.18:1.55)&&canReach(me,point(pos)));
   const waiting=pending&&gap(me,pos)<1.55;
   edge=plans[floor].edges.find(d=>d!==passage?.door&&d.key!==(g.site.clinic?'behea':'auzoan')&&gap(me,d.pos)<1.32);
-  const hint=waiting?g.name+' bidean da…':passage?(passage.door.key==='lift'?'Igogailua → '+target.label:target.label):g.label;
+  const title=g.kind==='sign'?g.item.type+' · '+g.where:g.label;
+  const hint=waiting?g.name+' bidean da…':passage?(passage.door.key==='lift'?'Igogailua → '+target.label:target.label):title;
   const text=near?target.action:waiting?'…':dist+' m';
-  const hint2=passage?g.label:near?g.zone.label:stage.w<590?'Ukitu lurra ibiltzeko':'Ukitu lurra edo erabili geziak';
+  const place=g.where===g.zone.label?g.chapter:g.zone.label;
+  const hint2=passage?title:near||g.n?(g.kind==='practice'?g.where:place):stage.w<590?'Ukitu lurra ibiltzeko':'Ukitu lurra edo erabili geziak';
   const k=[hint,hint2,text,edge?.key].join('/');
   if(k!==key||force){
    const updateDistance=!force&&key&&key.split('/')[0]===hint&&!near&&!waiting&&!edge&&needle&&panel.querySelector('.direction b')&&key.split('/')[2].endsWith(' m')&&!key.split('/')[3];
@@ -96,7 +98,7 @@ export function trailGuide(api,g,floor,me,npc){
    if(updateDistance)panel.querySelector('.direction b').textContent=text;
    else{
     panel.innerHTML='<section class="taskStrip" style="'+colors(g.site)+'"><i>'+emblem(g.site)+'</i><div><small>'+hint2+'</small><strong>'+hint+'</strong></div>'+
-     (near?act('wtarget',text+ico('ChevronRight',18),'go doHere'):'<span class="direction"><i>'+ico('Navigation',23)+'</i><b>'+text+'</b></span>')+
+     (near?act('wtarget',text+ico('ChevronRight',18),'go doHere'):act('wroute','<i>'+ico('Navigation',23)+'</i><b>'+text+'</b>','direction','aria-label="Planoa · '+text+'"'))+
      (edge&&!near?act('wedge',ico(edge.key==='lift'?'PanelTop':'DoorOpen',17)+edge.label,'sideDoor'):'')+'</section>';
     needle=panel.querySelector('.direction i')
    }
@@ -115,7 +117,7 @@ export function trailGuide(api,g,floor,me,npc){
   const {pos}=target;
   const [u,v]=stage.point(pos[0],.024,pos[1]);
   c.save();
-  if(!near){
+  if(!near&&!memory.hideTrail){
    c.beginPath();c.moveTo(...stage.point(me.x,.025,me.z));
    for(const [x,z] of path)c.lineTo(...stage.point(x,.025,z));
    c.lineCap='round';c.setLineDash([.1,s*.49]);c.lineDashOffset=api.reduced()?0:-now*.43*s;
@@ -124,12 +126,14 @@ export function trailGuide(api,g,floor,me,npc){
   }
   c.beginPath();c.ellipse(u,v,s*.74,s*.37,-.1,0,PI*2);c.fillStyle='#fdc9474d';c.fill();c.strokeStyle='#fffce3';c.lineWidth=6;c.stroke();c.strokeStyle='#f6aa16';c.lineWidth=3.5;c.stroke();
   c.restore();
-  const pin=npc&&!npc.steps.length?stage.point(npc.x,2.88,npc.z):stage.point(pos[0],1.29,pos[1]);
+  board=g.kind==='sign'&&!target.passage?notice(stage,g,pos):null;
+  const pin=board?[board[0],board[1]-1.12*s]:npc&&!npc.steps.length?stage.point(npc.x,2.88,npc.z):stage.point(pos[0],1.29,pos[1]);
   flag=[pin[0],pin[1]+hop];mark(c,...flag,clamp(s*.37,14,24),false)
  }
  // Tapping the flag is a local destination, never a request to change rooms or answer.
  function hit(x,y){
   if(!target)return false;
+  if(board&&hypot(x-board[0],y-board[1])<stage.scale*.8)return true;
   if(flag&&hypot(x-flag[0],y-flag[1])<31)return true;
   if(npc&&!npc.steps.length){
    const [a,b]=stage.point(npc.x,1,npc.z);
@@ -138,5 +142,32 @@ export function trailGuide(api,g,floor,me,npc){
   const [u,v]=stage.point(target.pos[0],.03,target.pos[1]);
   return hypot(u-x,(v-y)*1.5)<stage.scale*.97
  }
- return {target,update,paint,hit,get near(){return near},get edge(){return edge}}
+ function starAt(x,y){
+  return items.find(({pos})=>{
+   const [u,v]=stage.point(pos[0],.56,pos[1]);
+   return hypot(x-u,y-v)<clamp(stage.scale*.4,17,28)
+  })?.pos
+ }
+ return {target,update,paint,hit,starAt,get near(){return near},get edge(){return edge}}
+}
+
+// Eneko's reading position is next to a real notice board. Copy is only
+// revealed in the activity sheet, so a draft cannot be mistaken for signage.
+function notice(stage,g,[x,z]){
+ const {c,scale:s}=stage;
+ const [u,v]=stage.point(x+(g.item.index ? .8 : -.8),0,z-.81);
+ if(u< -s||u>stage.w+s||v<0||v>stage.h+s*2)return null;
+ c.save();c.translate(u,v);c.scale(s,s);
+ c.fillStyle='#15364b33';c.beginPath();c.ellipse(0,0,.81,.19,-.17,0,Math.PI*2);c.fill();
+ c.transform(.924,-.2,0,.853,0,0);
+ const b=(x,y,w,h,t,r=.025)=>{c.fillStyle=t;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
+ b(-.56,-.1,1.12,.15,'#2b4a60');b(-.079,-.84,.158,.77,'#567282');
+ b(-.702,-1.92,1.379,1.406,'#234055',.08);b(-.648,-1.965,1.341,1.368,'#fffdf2',.08);
+ b(-.592,-1.9,1.23,.39,g.site.ink);b(-.109,-2.085,.27,.25,g.site.accent);
+ const start=g.item.index ? .087 : -.44;
+ if(g.item.index){b(-.492,-1.38,.473,.571,'#b4e9e9');b(-.455,-1.341,.225,.21,'#f8a744');b(-.492,-1.033,.473,.225,'#1c9585')}
+ for(let i=0;i<4;i++)b(start,-1.372+i*.151,(g.item.index ? .46 : .98)*(i===3 ? .62 : 1),.078,i===0?g.site.ink:'#86a4b1');
+ c.scale(.01,.01);c.fillStyle='white';c.font='900 26px Nunito, sans-serif';c.textAlign='center';c.textBaseline='middle';
+ c.fillText(g.item.type,2,-169,106);c.restore();
+ return [u,v-1.11*s]
 }

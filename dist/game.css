@@ -1215,3 +1215,9 @@ button.shiftTask:hover{border-color:#098878}
  .taskStrip>i{width:35px;height:35px;border-radius:10px}
  #game.outdoors.guided.expedition:not(.inChat) #pad{bottom:15px;width:67px;height:67px}
 }
+.pathToggle{margin:8px 0 0;padding:9px 14px;border:2px solid #dfeaec;border-radius:12px;color:var(--site);font-size:15px}
+.taskStrip .direction:hover,.pathToggle:hover{filter:brightness(.95)}
+.routeWords details{background:#edf5f5;padding:7px 12px;border-radius:12px}
+.routeWords details[open]{width:100%}
+.routeWords summary{color:var(--site);cursor:pointer}
+.routeWords details p{font-weight:500;line-height:1.35;margin-top:3px}

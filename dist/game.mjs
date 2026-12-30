@@ -62,7 +62,7 @@ let timer;
 function notify(s){clearTimeout(timer);$('tip').textContent=s;$('tip').hidden=false;timer=setTimeout(()=>$('tip').hidden=true,2400)}
 let tour=null,live=null,sideCache={},paper=null,renderEpoch=0,baseRole=0,chosenSite='tx',pausedWorld=false,selectedKind='all';
 let local=false,arrivalAt=0;
-const activeSite=()=>campusFor(local,prefs[local?'campusAP':'campusH']);
+const activeSite=(ap=local)=>campusFor(ap,prefs[ap?'campusAP':'campusH']);
 const ambulance=new Image();
 function arrival(){
  return arrivalAt&&!reduced()?clamp((performance.now()-arrivalAt)/2420,0,1):1
@@ -356,7 +356,7 @@ function startWalk(start=live?baseRole:role,task=''){
  prefs.walkBag??={};prefs.last=start;prefs.lastClinic=local;save();index=0;
  dock.hidden=true;$('brand').hidden=true;pins.hidden=false;pinInfo=[];pins.replaceChildren();
  stage.site=activeSite();
- tour=stroll({site:task==='bidea'?activeSite():null,stage,act,ico,portrait,square,utility,player,panel,utilities,pins,sheet,show,notify,held,reduced,ambulance,
+ tour=stroll({look:activeSite,site:task==='bidea'?activeSite():null,stage,act,ico,portrait,square,utility,player,panel,utilities,pins,sheet,show,notify,held,reduced,ambulance,
    memory:prefs.walkBag,learn,save,seen,options,word:wordView,startGuided:task==='gidatua',startPractice:task==='praktika',startAgenda:task==='txanda',startBed:task==='ohea',
    changed(n){role=baseRole=n;prefs.last=n;learn(jobs[n]);save()},
    exit(n,floor){local=apFloor(floor);choose(n)},

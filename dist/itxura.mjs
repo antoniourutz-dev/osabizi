@@ -125,6 +125,7 @@ export function decorate(stage){
  const row=lobby?[{x:0}]:plans[room]?.row;
  if(!row)return;
  if(cached?.site!==site)cached=kit(site);
+ if(site.clinic&&room.startsWith('auzo')&&!lobby)for(const e of plans[room].edges)if(e.key.startsWith('auzo'))entrance(stage,e);
  for(const sector of row){
   const [x,y]=stage.point(sector.x,3.66,-4.59);
   if(x+10.5*s>=0&&x-10.5*s<w&&y+4*s>0&&y-4*s<h)c.drawImage(cached.roof,x-10.5*s,y-4*s,s*21,s*8);
@@ -133,4 +134,46 @@ export function decorate(stage){
    if(u+10.5*s>=0&&u-10.5*s<w&&v+3*s>0&&v-3*s<h)c.drawImage(cached.mat,u-10.5*s,v-3*s,s*21,s*6)
   }
  }
+}
+
+// Short bridges join the wings across the courtyard. Keep the entire
+// walkable surface clear and mount the wayfinding outside the corridor.
+function entrance(stage,edge){
+ const {c,site,scale:s}=stage;
+ const [x,y]=stage.point(edge.pos[0],0,6.18);
+ if(x< -4*s||x>stage.w+4*s||y>stage.h+s||y< -3*s)return;
+ const left=edge.key==='auzob',side=left?-1:1;
+ const front=stage.room==='auzoan';
+ const width=left?2.36:3.26;
+ const signX=side*(width*.5+1.24);
+ function tile(a,b,w,h,color,r=.03){
+  c.fillStyle=color;c.beginPath();c.roundRect(a,b,w,h,r);c.fill()
+ }
+ c.save();c.translate(x,y);c.scale(s,s);
+ c.save();c.transform(ca,sa*sp,-sa,ca*sp,0,0);
+ if(front){
+  tile(-width/2,-.44,width,3.8,'#18475e');
+  tile(-width/2+.065,-.46,width-.13,3.74,'#fdf2d2');
+  for(let i=0;i<8;i++)tile(-width/2+.07,-.35+.44*i,width-.14,.031,'#d9cdb5',0);
+  for(const k of [-1,1]){
+   const u=k*width*.5;
+   tile(u-.075,-.12,.15,3.43,site.ink);
+   tile(u-.061,-.12,.122,3.3,site.accent)
+  }
+ }
+ for(const i of [0,1]){
+  const z=.17+i*.35;
+  c.strokeStyle=site.ink;c.lineJoin='round';c.lineWidth=.11;c.beginPath();
+  c.moveTo(-.45,z);c.lineTo(0,z+.19);c.lineTo(.45,z);c.stroke()
+ }
+ c.restore();
+ const dx=ca*signX-sa*.48,dy=(sa*signX+ca*.48)*sp;
+ c.save();c.transform(ca,sa*sp,0,cp,dx,dy);
+ tile(-.083,-1.23,.166,1.36,'#18475e');tile(-.062,-1.23,.05,1.29,'#668b99');
+ tile(-1.228,-1.58,2.45,.89,'#164050',.105);
+ tile(-1.2,-1.65,2.45,.86,'#fffada',.105);
+ tile(-1.126,-1.58,2.304,.72,site.ink,.075);
+ c.scale(.01,.01);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='900 43px Nunito, sans-serif';
+ c.fillText(edge.label,1,-120,213);
+ c.restore();c.restore()
 }

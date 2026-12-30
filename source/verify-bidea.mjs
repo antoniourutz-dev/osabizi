@@ -1,5 +1,6 @@
 import {strict as assert} from 'node:assert';
 import {stroll} from '../dist/stroll.mjs';
+import {Stage,project} from '../dist/stage.mjs';
 import {icon} from '../dist/icons.mjs';
 import {jobsList} from '../dist/routine.mjs';
 import {walkable} from '../dist/map.mjs';
@@ -21,7 +22,7 @@ function trial(role,site,memory){
   act:(cmd,body,cls,attrs)=>'<button data-cmd="'+cmd+'" class="'+cls+'" '+(attrs||'')+'>'+body+'</button>',
   reduced:()=>!!(role%2),ambulance:{naturalWidth:80,decode:async()=>{}},notify:msg=>assert(msg.startsWith('★'),msg),
   show:(h,body,kind)=>{html=body;sheet.open=true;sheet.dataset.view=kind},
-  stage:{w:390,h:844,scale:45,point:(x,y,z)=>[x,y+z],floor:(x,y)=>[x,y],camera:noop,setRoom:async()=>{},render:(crowd,id)=>{
+  stage:{w:390,h:844,scale:45,cx:0,cy:0,point:Stage.prototype.point,floor:Stage.prototype.floor,camera:noop,setRoom:async()=>{},render:(crowd,id)=>{
    roster=crowd;hero=crowd.find(p=>p.id===id);assert(hero&&walkable(hero.x,hero.z),[site.code,role,walk.floor,hero?.x,hero?.z])
   }},
   talk:(e,all,n)=>{talk=e;assert.equal(n,role);walk.guideHeader();assert(Array.isArray(e.sides[role].replies));
@@ -56,7 +57,8 @@ for(const site of campuses)for(const role of jobsList){
  await a.tick(63);
  assert.deepEqual(at,[a.hero.x,a.hero.z]);
  assert(!a.dialog&&!a.sheet.open);
- a.cmd('wroute');assert(a.html.includes('Hemen zaude'));a.sheet.close();
+ a.cmd('wroute');assert(a.html.includes('Hemen zaude'));a.cmd('wtrail');assert(memory.hideTrail&&!a.sheet.open);
+ a.cmd('wroute');a.cmd('wtrail');assert(!memory.hideTrail&&!a.sheet.open);
  for(let i=0;i<9;i++){
   const g=a.walk.guided;
   assert.equal(g.n,i);
@@ -68,7 +70,8 @@ for(const site of campuses)for(const role of jobsList){
    if(!c.near){
     a.cmd('wtarget');assert(!a.dialog&&!a.sheet.open);
     const pt=a.hero;
-    a.walk.click(...dest);
+    const [u,v]=project(dest[0],0,dest[1]);
+    a.walk.click(195+45*u,422+45*v);
     await a.wait(()=>c.near&&!pt.steps.length,id,900);
    }
    assert(!a.dialog&&!a.sheet.open);
@@ -111,5 +114,5 @@ for(const site of campuses)for(const role of jobsList){
  a.cmd('wprofile',role===0?'22':'0');assert.notEqual(a.walk.job,role);assert.equal(a.walk.guided.n,0);
  a.cmd('wgfree');assert(!a.walk.guided);a.walk.end();runs++
 }
-assert(patterns.size>110);
+assert.equal(patterns.size,campuses.length*jobsList.length);
 console.log({centres:campuses.length,patterns:patterns.size,runs,steps,links})
