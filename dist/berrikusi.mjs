@@ -42,7 +42,7 @@ export function editorial(api,changed,go){
    const before=t.printed!==t.answer?'<p class="beforeCopy">Lehen <s>'+t.printed+'</s></p>':'';
    const next=sectorTexts(t.zone.key).find(n=>!done(n));
    show(heading,board(t,true)+before+'<p class="explain">'+ico('Lightbulb',20)+t.reasons[0]+'</p><p class="routeNote">'+count()+' / '+total+' berrikusita'+(count()===total?' · Ibilbide osoa eginda!':'')+'</p>'+
-   act('close',ico('Footprints',19)+'Ibiltzen jarraitu','action wide')+
+   act('wday',ico('ClipboardCheck',18)+'Gaurko txanda','action wide')+act('close','Ibiltzen jarraitu','repeatText')+
    (next?act('wread:'+next.key,next.type+' · '+next.room,'soft wide'):act('wlist','Enekoren koadernoa','soft wide'))+
    act('wretry',ico('RotateCcw',16)+'Berriro landu','repeatText'),'proof');
    return
@@ -58,7 +58,7 @@ export function editorial(api,changed,go){
   if(answers[n]!==[item.answer,item.reasons[0]][phase]){miss.add(n);failed=true;render();return}
   if(++phase===2){
    record[item.key]=record[item.key]===2||!failed?2:1;
-   save();changed();render()
+   save();changed(item);render()
   }else ask()
  }
  function command(op,key){
@@ -68,9 +68,9 @@ export function editorial(api,changed,go){
    return true
   }
   if(op==='wstudy'){show('Euskara ikasteko aukerak',infoPage(act,ico),'study');return true}
-  if(op==='wread'&&notices[key]){
+  if((op==='wread'||op==='wdraft')&&notices[key]){
    if(sheet.open)sheet.close();
-   go(notices[key],()=>begin(notices[key]));return true
+   go(notices[key],()=>begin(notices[key],op==='wdraft'));return true
   }
   if(op==='wlist'){list();return true}
   if(op==='wproof'){answer(+key);return true}

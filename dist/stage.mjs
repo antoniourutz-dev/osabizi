@@ -1,6 +1,6 @@
 import {plans} from './wings.mjs';
 import {cast} from './actors.mjs';
-import {project,clamp,ca,sa,sp,cot,buildPose,density,rw,rh,originX,originY} from './voxels.mjs?v=9';
+import {setBadge,project,clamp,ca,sa,sp,cot,buildPose,bedPose,density,rw,rh,originX,originY} from './voxels.mjs?v=10';
 export {project,clamp};
 const {cos,sin,PI,abs,max,min,round,floor,atan2}=Math;
 const units=40,fieldHeight=24;
@@ -16,7 +16,7 @@ export class Stage{
   // Never send positions or camera state to the worker. They always use this frame.
   if(typeof Worker!=='undefined'){
    try{
-    const w=new Worker(new URL('./pose-worker.mjs?v=9',import.meta.url),{type:'module'});
+    const w=new Worker(new URL('./pose-worker.mjs?v=10',import.meta.url),{type:'module'});
     this.worker=w;
     w.onmessage=({data})=>{
      const {key,id,pose}=data;
@@ -63,14 +63,21 @@ export class Stage{
  }
  async load(){
   this.rooms=new Map();
-  await this.setRoom('ospitalea');this.resize()
+  const pin=loadImage('art/euskaraz.webp').then(im=>{
+   const tex=canvas(64,64,true);
+   tex.imageSmoothingQuality='high';
+   tex.drawImage(im,10,5,285,279,0,0,64,64);
+   const texture=tex.getImageData(0,0,64,64).data;
+   setBadge(texture);this.worker?.postMessage({texture})
+  });
+  await Promise.all([this.setRoom('ospitalea'),pin]);this.resize()
  }
  async prepare(key){
   if(plans[key]?.row.length>1){
    for(const id of this.rooms.keys())if(id!==key&&id!==this.room&&id!=='ospitalea')this.rooms.delete(id)
   }
   if(this.rooms.has(key))return this.rooms.get(key);
-  const work=Promise.all([loadImage('art/'+key+'.webp'),loadImage('art/'+(key==='ospitalea'?'':key+'-')+'z.png')]).then(([base,mask])=>{
+  const work=Promise.all([loadImage('art/'+key+'.webp'),loadImage('art/'+(key==='ospitalea'?'':key+'-')+'z.png')]).then(async ([base,mask])=>{
    // Read depth in strips. A wide floor otherwise needs two additional
    // full-size RGBA surfaces during every lift or building transition.
    const rows=min(192,mask.height),w=mask.width;
@@ -81,7 +88,11 @@ export class Stage{
     const raw=b.getImageData(0,0,w,height).data;
     for(let j=0;j<w*height;j++)depth[y*w+j]=raw[4*j]
    }
-   base.alt='';
+   // Keep a decoded source for the scrolling crop on large floors.
+   // The original image remains usable in browsers without ImageBitmap.
+   if(plans[key]?.row.length>1&&typeof createImageBitmap==='function'){
+    try{base=await createImageBitmap(base)}catch{}
+   }
    b.canvas.width=1;b.canvas.height=1;
    return {base,depth,dw:mask.width,dh:mask.height,span:plans[key]?.width||units,rise:plans[key]?.height||fieldHeight}
   }).catch(err=>{this.rooms.delete(key);throw err});
@@ -123,10 +134,27 @@ export class Stage{
  drawBase(){
   // Composite the visible crop and the characters into ONE buffer. A CSS
   // transform on a separate, very wide image can lag behind canvas updates.
-  const k=this.base.naturalWidth/this.span,sw=this.w*k/this.scale,sh=this.h*k/this.scale;
-  const x=clamp((this.cx+this.span/2)*k-sw/2,0,max(0,this.base.naturalWidth-sw));
-  const y=clamp((this.cy+this.rise/2)*k-sh/2,0,max(0,this.base.naturalHeight-sh));
+  const bw=this.base.naturalWidth||this.base.width,bh=this.base.naturalHeight||this.base.height;
+  const k=bw/this.span,sw=this.w*k/this.scale,sh=this.h*k/this.scale;
+  const x=clamp((this.cx+this.span/2)*k-sw/2,0,max(0,bw-sw));
+  const y=clamp((this.cy+this.rise/2)*k-sh/2,0,max(0,bh-sh));
   this.c.drawImage(this.base,x,y,sw,sh,0,0,this.w,this.h)
+ }
+ drawBed(bed,covered,tick,quiet){
+  const [x,y]=this.point(bed.x,0,bed.z),s=this.scale;
+  if(x < -s || x>this.w+s || y<0 || y>this.h+3*s)return;
+  const blink=!quiet&&(tick+1.23*bed.index)%5.8<.19;
+  this.patients??=new Map();
+  const key=bed.index*4+Number(covered)*2+Number(blink);
+  let frame=this.patients.get(key);
+  if(!frame){
+   const pose=bedPose(bed.index,covered,blink);
+   const target=canvas(rw,rh);
+   target.putImageData(new ImageData(pose.pixels,rw,rh),0,0);
+   frame=target.canvas;this.patients.set(key,frame)
+  }
+  const rate=s/density;
+  this.c.drawImage(frame,x-originX*rate,y-originY*rate,rw*rate,rh*rate)
  }
  shadow(actor,active,tick){
   if(actor.sitting||((this.room==="ospitalea"||this.room==="auzoa")&&actor.x< -3&&actor.z<-1.95&&actor.x> -8.7))return;

@@ -10,10 +10,10 @@ import {approachPlayer,closeBy,chooseEncounter,rememberArrival,publicVoice,local
 
 let seed=601;
 Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-const mark=model(22).filter(part=>part[6]==='192d89');
-assert(mark.length>=13);
-assert(mark.every(([x,y,z,w,h,d,,,joint])=>x-w/2>=-.188&&x+w/2<=-.062&&z-d/2>.224&&joint==='body'));
-assert.equal(Math.round(mark.reduce((n,p)=>n+p[1],0)/mark.length*10),9);
+const mark=model(22).filter(part=>part[6]==='1b308c');
+assert.equal(mark.length,1);
+assert.deepEqual(mark[0].slice(0,5),[-.125,.89,.234,.16,.16]);
+assert.equal(mark[0][8],'body');
 
 const fresh=new Set(),zones=new Set(),voices={},openings=new Set();
 let pairs=0,paths=0;
@@ -163,4 +163,4 @@ for(const [floor,key,next] of [['behea','ospitalea','larrialdiak'],['auzoan','au
  }
 }
 console.log({jobsAndAreas:pairs,newPrompts:fresh.size,areas:zones.size,entranceDuties:openings.size,pathSegments:paths});
-console.log('Verified both voices, desk boundaries, deferral, role changes, arrival, return, handovers, reduced motion and the blue e.');
+console.log('Verified both voices, desk boundaries, deferral, role changes, arrival, return, handovers, reduced motion and the Euskaraz pin.');

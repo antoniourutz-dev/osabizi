@@ -2,7 +2,7 @@ import {jobsList} from './routine.mjs';
 import {styles} from './esaldiak.mjs';
 import {apFloor} from './wings.mjs';
 import {stroll} from './stroll.mjs';
-import {areas,collections,practice,firstActor,objects} from './areas.mjs';
+import {areas,collections as baseCollections,practice,firstActor,objects} from './areas.mjs';
 import {cast} from './actors.mjs';
 import {Stage,project,clamp} from './stage.mjs';
 import {rooms,draw,catalogue} from './visits.mjs';
@@ -10,7 +10,20 @@ import {units,hospitals,centre,sources,rules,compatible} from './centres.mjs';
 import {onFloor,layout,activity,meet} from './life.mjs';
 import {setMap,newCast,walkable,approach,route,walk,move,easeWalk,face} from './map.mjs';
 import {routes,places,jobs,errands} from './stories.mjs';
-import {dictionary as words} from './words.mjs';
+import {dictionary} from './words.mjs';
+import {extraWords,trays,films} from './txanda.mjs';
+const collections={...baseCollections};
+for(const [id,extra] of Object.entries({
+ xray:films.flatMap(f=>f[3].map(row=>row[0])),
+ surgery:trays.surgery.map(row=>row[0]),
+ blood:trays.blood.map(row=>row[0])
+})){
+ const [name,old]=baseCollections[id];
+ collections[id]=[name,[...new Set([...old,...extra])]]
+}
+collections.bedside=['Oheko deiak',['manta','burko','ohe','txirrin','baimen','alergia','ohatila','gurpil-aulki','lekualdatze','erradiografia','ebakuntza']];
+collections.maintenance=['Mantentzea',['ate','entxufe','iturri','bonbilla','txirrin','igogailu']];
+const words={...dictionary,...extraWords};
 import {icon as ico} from './icons.mjs';
 const $=sel=>document.getElementById(sel);
 const world=$('world'),stage=new Stage(world),pins=$('pins'),panel=$('panel'),dock=$('dock'),sheet=$('sheet'),player=$('player'),utilities=$('utilities');
@@ -24,7 +37,7 @@ try{const read=JSON.parse(localStorage.getItem(KEY));if(read?.done&&Array.isArra
 const seen=new Set(prefs.seen.filter(w=>Object.hasOwn(words,w)));
 const visit=()=>live||routes[role][episode],story=()=>visit().story,step=()=>live?node().sides[role]:story()[index],me=()=>actors[role],currentTarget=()=>target(step().to);
 const target=k=>typeof k==='number'?actors[k]:places[k];
-const portraitUrl=id=>'art/p'+id+'.webp'+(id===22?'?v=9':'');
+const portraitUrl=id=>'art/p'+id+'.webp'+(id===22?'?v=10':'');
 const portrait=(id,cl='avatar')=>'<img class="'+cl+'" alt="" src="'+portraitUrl(id)+'" style="--tone:#'+cast[id][6]+'">';
 const act=(cmd,body,cl='action',att='')=>'<button class="'+cl+'" data-cmd="'+cmd+'" '+att+'>'+body+'</button>';
 const square=(cmd,icon,name,extr='')=>act(cmd,ico(icon,24),'round '+extr,'aria-label="'+name+'" title="'+name+'"');
@@ -40,7 +53,8 @@ const talk=()=>mode==='talk'||mode==='success'||mode==='paper';
 const photo=(i)=>'<div class="info-line">'+portrait(i)+'<div><h3>'+cast[i][0]+'</h3><p>'+cast[i][1]+'</p></div></div>';
 const games=routes.flat(1).length;
 const allWords=Object.keys(words).sort((a,b)=>a.localeCompare(b,'eu'));
-import {samples} from './examples.mjs';
+import {samples as baseSamples} from './examples.mjs';
+const samples={...baseSamples,...Object.fromEntries(Object.entries(extraWords).map(([key,v])=>[key,v.sample]))};
 let timer;
 function notify(s){clearTimeout(timer);$('tip').textContent=s;$('tip').hidden=false;timer=setTimeout(()=>$('tip').hidden=true,2400)}
 let tour=null,live=null,sideCache={},paper=null,renderEpoch=0,baseRole=0,chosenSite='tx',pausedWorld=false,selectedKind='all';
@@ -323,13 +337,13 @@ function choose(n,ep){
  dock.innerHTML='<section class="picker"><h2 class="district" aria-label="Aukeratu lekua">'+campus('h','Hospital','Ospitalea',!local)+campus('ap','House','Osasun-zentroa',local)+'</h2><div class="roles" role="group" aria-label="Aukeratu pertsonaia">'+cards+'</div><div class="startBox">'+swap+act('start',ico('Footprints',24)+'Libre ibili','go roamPrimary')+'</div></section>';
  buildPins();
 }
-function startWalk(start=live?baseRole:role){
+function startWalk(start=live?baseRole:role,task=''){
  if(sheet.open)sheet.close();
  ++renderEpoch;resetBoard();live=null;role=baseRole=start;mode='roam';pausedWorld=false;
  prefs.walkBag??={};prefs.last=start;save();index=0;
  dock.hidden=true;$('brand').hidden=true;pins.hidden=false;pinInfo=[];pins.replaceChildren();
  tour=stroll({stage,act,ico,portrait,square,utility,player,panel,utilities,pins,sheet,show,notify,held,reduced,ambulance,
-   memory:prefs.walkBag,learn,save,seen,word:wordView,
+   memory:prefs.walkBag,learn,save,seen,word:wordView,startPractice:task==='praktika',startAgenda:task==='txanda',startBed:task==='ohea',
    changed(n){role=baseRole=n;prefs.last=n;learn(jobs[n]);save()},
    exit(n,floor){local=apFloor(floor);choose(n)},
    motion(){still=!still},
@@ -672,10 +686,10 @@ function available(){
 }
 function help(){
  const tip=(icon,title,body)=>'<div class="guide">'+ico(icon)+'<div><h3>'+title+'</h3><p>'+body+'</p></div></div>';
- show('Nola jokatu?',tip('Users','Aukeratu nor izan','Aukeratu ospitalea edo osasun-zentroa eta hasierako rola. Libre ibili aukerarekin, bidean sortuko dira egoerak. Ukitu lurra ibiltzeko. Norbait hurbiltzen zaizunean, aukeratu Hitz egin edo Geroago. Espezialitateak atalean gela bakoitzeko bisitak eta hitzak dituzu. Bisita aukeratu botoiarekin zentroa eta gaia hauta ditzakezu.')+tip('ClipboardCheck','Eneko · Euskara-teknikaria','Aukeratu Eneko eta sakatu Libre ibili. Aztertu gune bakoitzeko kartela eta posterra. Hautatu testu zuzena eta arrazoitu erabakia. Kontagailuak Enekoren koadernoa irekiko du.')+tip('Repeat','Aldatu rola','Bisitan, ukitu beste pertsonaiaren argazkia edo sakatu R. Esaldia, aurrerapena eta erabakiak gordeko dira. Solaskideak aldatzean, une horretako pertsonaia bat hartuko duzu.')+tip('NotebookPen','Bisitaren egunkaria','Ukitu Bisita botoia elkarrizketak, izapideak eta iturri ofizialak ikusteko. Ospitalearen planoa asmatua da. Sarrerako eskuaren ikurrak pazientearen arretara eramango zaitu.')+
+ show('Nola jokatu?',tip('Users','Aukeratu nor izan','Aukeratu ospitalea edo osasun-zentroa eta hasierako rola. Libre ibili aukerarekin, bidean sortuko dira egoerak. Ireki Gaurko txanda menua eguneko hiru zereginak ikusteko. Ukitu lurra ibiltzeko. Norbait hurbiltzen zaizunean, aukeratu Hitz egin edo Geroago. Espezialitateak atalean gela bakoitzeko bisitak eta hitzak dituzu. Bisita aukeratu botoiarekin zentroa eta gaia hauta ditzakezu.')+tip('ClipboardCheck','Eneko · Euskara-teknikaria','Aukeratu Eneko eta sakatu Libre ibili. Aztertu gune bakoitzeko kartela eta posterra. Hautatu testu zuzena eta arrazoitu erabakia. Kontagailuak Enekoren koadernoa irekiko du.')+tip('Repeat','Aldatu rola','Bisitan, ukitu beste pertsonaiaren argazkia edo sakatu R. Esaldia, aurrerapena eta erabakiak gordeko dira. Solaskideak aldatzean, une horretako pertsonaia bat hartuko duzu.')+tip('NotebookPen','Bisitaren egunkaria','Ukitu Bisita botoia elkarrizketak, izapideak eta iturri ofizialak ikusteko. Ospitalearen planoa asmatua da. Sarrerako eskuaren ikurrak pazientearen arretara eramango zaitu.')+
  tip('Footprints','Mugitu mapan','Ukitu lurra ibiltzeko, edo erabili teklatuko geziak. Arrastatu mapa ingurua ikusteko. Sakatu «Joan» edo seinale horia hurrengo solaskidearengana joateko.')+
  tip('MessageCircle','Hitz egin euskaraz','Aukeratu egoerari ondoen dagokion erantzuna edo ordenatu hitzak. Ukitu hitz bat kentzeko. Zalantzarik baduzu, eskatu pista.')+
- tip('BookOpen','Landu hitzak','Ukitu objektuak eta pertsonak. Gela berezietan, ukitu liburuaren ikurra bertako hitzak biltzeko. Hiztegian, Osahitzeko definizioak eta jokorako prestatutako adibideak aurkituko dituzu.')+
+ tip('BookOpen','Landu hitzak','Ukitu objektuak eta pertsonak. Gela berezietan, ukitu liburuaren ikurra bertako hitzak biltzeko. Hiztegian, Osahitzeko eta OsaBiziko hitzak eta adibideak aurkituko dituzu.')+
  '<p class="note">OsaBizi · Euskara lantzeko fikziozko egoerak. Ez da osasun-aholkularitza. Aurrerapena arakatzaile honetan gordetzen da, izenik edo datu medikorik gabe.</p>'+
  (menu()?act('catalog',ico('MapPin',19)+'Bisita aukeratu','action wide')+act('wander',ico('Compass',20)+'Libre ibili','soft wide'):'')+act('motion',ico(still||quiet?'Play':'Eye',18)+(still||quiet?'Mugimendu gutxi':'Mugimendua murriztu'),'soft wide',quiet?'disabled':''),'help')
 }
@@ -685,7 +699,7 @@ function glossary(){
  const count=seen.size;
  const options=Object.entries(collections).map(([k,[name,items]])=>'<option value="'+k+'" '+(bookTopic===k?'selected':'')+'>'+name+' · '+items.length+'</option>').join('');
  const topics='<select id="topicSelect" aria-label="Hiztegiko gaia"><option value="">Hitz guztiak · '+total()+'</option>'+options+'</select>';
- show('Hiztegia','<div class="lex"><div class="overline">'+ico('BookOpen',18)+' Osahitz · '+count+' / '+total()+' hitz bilduta</div><div class="progress"><span style="width:'+100*count/total()+'%"></span></div>'+
+ show('Hiztegia','<div class="lex"><div class="overline">'+ico('BookOpen',18)+' Hiztegia · '+count+' / '+total()+' hitz bilduta</div><div class="progress"><span style="width:'+100*count/total()+'%"></span></div>'+
  topics+act('review',ico('GraduationCap',21)+'Hitzak landu','action wide')+
  (bookArea?act('area:'+bookArea,ico('ChevronLeft',18)+areas[bookArea][1],'soft wide'):menu()?act('wander',ico('Compass',20)+'Libre ibili','soft wide'):'')+
  '<label class="study">'+ico('Search',19)+'<input type="search" id="searchBox" aria-label="Bilatu hitza" placeholder="Bilatu hitza…" autocomplete="off"></label><ul id="wordList"></ul></div>','book');
@@ -693,17 +707,17 @@ function glossary(){
  const input=$('searchBox');input.value=lookup;input.oninput=()=>{lookup=input.value;showList()};showList()
 }
 function showList(){
- const matches=[...vocabulary()].sort((a,b)=>a.localeCompare(b,'eu')).filter(w=>w.includes(lookup.trim().toLocaleLowerCase('eu')));
+ const matches=[...vocabulary()].sort((a,b)=>a.localeCompare(b,'eu')).filter(w=>w.toLocaleLowerCase('eu').includes(lookup.trim().toLocaleLowerCase('eu')));
  $('wordList').innerHTML=matches.map(w=>'<li class="'+(seen.has(w)?'seen':'')+'"><details><summary>'+ico(seen.has(w)?'CircleCheck':'BookOpen',20)+w+'</summary><p>'+words[w].d+'</p>'+(samples[w]?'<p class="use">«'+samples[w]+'»</p>':'')+'</details></li>').join('')||'<p>Ez da hitzik aurkitu.</p>';
  $('wordList').querySelectorAll('details').forEach(el=>el.ontoggle=()=>{
    if(el.open&&el.isConnected&&modalKind==='book'){const key=el.querySelector('summary').textContent.trim();learn(key);el.parentNode.classList.add('seen');el.querySelector('summary').innerHTML=ico('CircleCheck',20)+key;
     sheet.querySelector('.progress>span').style.width=100*seen.size/total()+'%';
-    sheet.querySelector('.lex .overline').innerHTML=ico('BookOpen',18)+' Osahitz · '+seen.size+' / '+total()+' hitz bilduta'}
+    sheet.querySelector('.lex .overline').innerHTML=ico('BookOpen',18)+' Hiztegia · '+seen.size+' / '+total()+' hitz bilduta'}
  })
 }
 function wordView(w,back='',who=null){
  learn(w);
- show(w,(who!==null?photo(who):'')+'<div class="overline">'+ico('Check',18)+' Osahitz · Hiztegian gordeta</div><p>'+words[w].d+'</p>'+(samples[w]?'<p class="use">«'+samples[w]+'»</p>':'')+act(back||'close',ico('Check',19)+ (back?'Itzuli':'Ulertu dut'),'action wide'),'word')
+ show(w,(who!==null?photo(who):'')+'<div class="overline">'+ico('Check',18)+' '+(words[w].source||'Osahitz')+' · Hiztegian gordeta</div><p>'+words[w].d+'</p>'+(samples[w]?'<p class="use">«'+samples[w]+'»</p>':'')+act(back||'close',ico('Check',19)+ (back?'Itzuli':'Ulertu dut'),'action wide'),'word')
 }
 function discover(k){
  const obj=places[k];if(!obj||!playing())return;
@@ -1038,7 +1052,7 @@ try{
  const direct=[0,1,2,3,4,5,22].find(id=>cast[id][0].toLowerCase()===name);
  if(direct!==undefined){
   local=params.get('lekua')==='auzoa';
-  startWalk(direct)
+  startWalk(direct,params.get('lana'))
  }else{
   choose(0);camera(1);stage.render(onFloor(actors),role,0,true,effects);refreshPins();$('loading').hidden=true
  }

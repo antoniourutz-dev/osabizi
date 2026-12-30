@@ -68,7 +68,7 @@ const walk=stroll({...api,
 let frame=0;
 const tick=async(n=1)=>{for(let i=0;i<n;i++){walk.draw(.083,.083*frame++);await Promise.resolve()}};
 const waitFor=async(condition,key)=>{for(let i=0;i<620&&!condition();i++)await tick();assert(condition(),key+' '+walk.floor+' '+panel.innerHTML.slice(0,310))};
-walk.start();await tick(25);
+walk.start();await tick(150);assert(!walk.current);walk.command('wask');
 assert(walk.current);walk.command('wmeet');await waitFor(()=>!!conversation,'consult');
 assert(conversation.people.includes(22));
 assert(Math.hypot(contact.x-hero.x,contact.z-hero.z)<3.05);

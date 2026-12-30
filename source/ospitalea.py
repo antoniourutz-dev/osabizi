@@ -423,6 +423,24 @@ if variant in campus:
         with open(os.path.join(os.path.dirname(__file__),source),encoding='utf-8') as f:exec(compile(f.read(),source,'exec'))
 if not face:render_world()
 
+def euskaraz_pin(x,y,z,w,h,d):
+    # Put the original emblem on the jersey as a UV-mapped disc.
+    n=72
+    rim=[(cos(2*pi*i/n),sin(2*pi*i/n)) for i in range(n)]
+    geo=bpy.data.meshes.new('Euskaraz')
+    geo.from_pydata([(x+u*w/2,-z-d/2,y+v*h/2) for u,v in rim],[],[list(range(n))])
+    uv=geo.uv_layers.new()
+    for i,(u,v) in enumerate(rim):
+        uv.data[i].uv=((152.5+142.5*u)/303,1-(144.5-139.5*v)/289)
+    m=bpy.data.materials.new('Euskaraz');m.use_nodes=True
+    nd=m.node_tree.nodes
+    texture=nd.new('ShaderNodeTexImage')
+    texture.image=bpy.data.images.load(os.path.abspath('dist/art/euskaraz.webp'))
+    m.node_tree.links.new(texture.outputs['Color'],nd.get('Principled BSDF').inputs['Base Color'])
+    geo.materials.append(m)
+    pin=bpy.data.objects.new('Euskaraz',geo);sc.collection.objects.link(pin)
+    return pin
+
 if face:
     actors=json.load(open('/tmp/osarender/actors.json'))
     sc.render.resolution_x=444;sc.render.resolution_y=444
@@ -436,7 +454,7 @@ if face:
         if i!=22 and 'eneko' in args:continue
         if i==22:setupcam(-12,5,1.86,0,1.33,0)
         elif i==2 or i>=8:setupcam(-18,10,1.779,0,1.56,0)
-        objects=[B(*p[:8]) for p in parts]
+        objects=[euskaraz_pin(*p[:6]) if i==22 and p[6]=='1b308c' else B(*p[:8]) for p in parts]
         sc.render.filepath='/tmp/osarender/hero%d.png'%i
         bpy.ops.render.render(write_still=True)
         for obj in objects:bpy.data.objects.remove(obj,do_unlink=True)

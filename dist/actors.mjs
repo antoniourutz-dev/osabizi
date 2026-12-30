@@ -74,29 +74,8 @@ export function model(i){
    }
    b(0,1.028,.23,.184,.076,.022,pant,.009);
    b(0,1.081,.241,.205,.046,.017,skin,.007);
-   // Beste zerrenda zurian, euskararen «e» urdina bakarrik.
-   // Silueta marra horizontaletan ebakita, gorputzarekin batera mugi dadin.
-   const eMark=[
-     '0000111110000',
-     '0011111111100',
-     '0111111111110',
-     '0111100011110',
-     '1111000001111',
-     '1111111111111',
-     '1111111111111',
-     '1111111111110',
-     '1111000000000',
-     '0111100000110',
-     '0111111111110',
-     '0011111111100',
-     '0000111110000'
-   ];
-   eMark.forEach((row,n)=>{
-     for(const run of row.matchAll(/1+/g)){
-       const w=run[0].length;
-       b(-.125+(run.index+w/2-6.5)*.009,.89+(6-n)*.0106,.233,w*.009,.01065,.014,'192d89',0);
-     }
-   });
+   // User-supplied round Euskaraz pin, centred opposite the club crest.
+   b(-.125,.89,.234,.16,.16,.012,'1b308c',0);
    // Bularreko armarria, bloke txikiekin.
    const patch=(x,y,z,w,h,color)=>b(.151+x,.89+y,z,w,h,.012,color,.002);
    patch(0,.01,.23,.156,.136,pant);

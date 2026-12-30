@@ -1,3 +1,6 @@
+import {beds,canCare,bedIcon,bedsideCase,callList,bedsidePanel} from './oheak.mjs';
+import {dateKey,shift,taskFor,todaysSigns} from './txanda.mjs';
+import {practiceSession} from './praktika.mjs';
 import {editorial} from './berrikusi.mjs';
 import {sectorTexts} from './errotuluak.mjs';
 import {plans,sectorAt,sectors,linkTo,arrivalPoint,landing,apFloor} from './wings.mjs';
@@ -32,13 +35,146 @@ export function stroll(api,role,initial){
  const active=()=>offer||carry;
  const floors=new Map();
  let ambient=null,nextChat=0,sceneTime=0;
- const editor=editorial(api,()=>{markers();bar(true)},(t,done)=>{
+ let today=dateKey(),checkDayAt=0;
+ const clinic=()=>apFloor(floor||initial);
+ const daily=()=>shift(memory,role,clinic(),today);
+ const task=(round=0)=>taskFor(role,clinic(),daily().number,round);
+ const lab=practiceSession(api,w=>{unique.add(w);api.learn(w)},()=>{
+  const {record}=daily();record.practice=true;record.round=(record.round||0)+1;
+  api.save();bar(true)
+ });
+ const refreshDay=()=>{
+  const date=dateKey();
+  if(date===today)return;
+  today=date;pending.clear();bar(true)
+ };
+ function recordSign(t){
+  const {record}=daily();
+  if(record.signs.length<2&&!record.signs.includes(t.key)){
+   record.signs.push(t.key);api.save()
+  }
+  due=now+4;
+  markers();bar(true)
+ }
+ function askWorker(){
+  if(role!==22)return;
+  if(!reviewing()){
+   if(sheet.open)sheet.close();
+   if(visitor){meetNow();return}
+   halt()
+  }
+  if(!visitor)invite();
+  if(!visitor)notify('Orain ez dago lankiderik libre. Saiatu beste gune batean.');
+  bar(true)
+ }
+ let care=null;
+ const wardState=()=>shift(memory,role,false,today);
+ function finishCare(){
+  if(!care)return;
+  care=null;held.clear();resetStick();
+  $('game').classList.remove('bedside');pins.hidden=false;
+  due=now+28;markers();bar(true)
+ }
+ function respond(n){
+  const line=care?.lines[care.index];
+  if(!line||!line.choices[n]||care.miss.has(n))return;
+  if(line.choices[n]!==line.response)care.miss.add(n);
+  else{
+   care.miss.clear();
+   care.index++;
+   if(care.index===2){
+    const {day,record}=wardState();
+    record.beds??=[];
+    if(!record.beds.includes(care.bed.room)){
+     record.beds.push(care.bed.room);record.talks=min(2,record.talks+1)
+    }
+    if(care.word==='manta')day.covered=true;
+    (day.notes??={})[role+'-'+care.bed.room]=true;
+    unique.add(care.word);api.learn(care.word);api.save()
+   }
+  }
+  bedsidePanel(api,care)
+ }
+ function visitBed(room){
+  const bed=beds.find(b=>b.room===room);
+  if(!bed||!canCare(role))return;
+  if(sheet.open)sheet.close();
+  finishCare();halt();leaveContact();leaveEscort();carry=null;farewell=null;markers();
+  const beside=()=>{
+   updateRoom();focus();held.clear();resetStick();halt();
+   me.yaw=Math.atan2(bed.x-me.x,bed.z-.72-me.z);
+   care=bedsideCase(bed,role,wardState().number);
+   pins.hidden=true;$('game').classList.add('bedside');
+   $('overheard').hidden=true;ambient=null;bedsidePanel(api,care)
+  };
+  const walkToBed=()=>{
+   const options=[-2.17,-2.61,-1.69,-1.12,-.66].map(z=>[bed.x-1.64,z]);
+   const open=options.find(([x,z])=>walkable(x,z)&&onFloor(people).every(p=>p===me||hypot(x-p.x,z-p.z)>1.02))||options[0];
+   if(meAt(open)<.29)beside();
+   else navigate(floor,open,bed.name+' · '+bed.place,beside)
+  };
+  if(floor===bed.area.id)walkToBed();
+  else navigate(bed.area.id,[bed.x-2.31,2.52],bed.name+' · '+bed.place,walkToBed,true)
+ }
+ function bedsideView(dt,tick,quiet){
+  const bed=care.bed;
+  const [u,v]=project((me.x+bed.x)/2,1.10,(me.z+bed.z)/2);
+  const w=stage.w,h=stage.h,top=$('header').getBoundingClientRect().bottom+7;
+  const bottom=panel.getBoundingClientRect().top-9;
+  const s=min(w/5.9,max(100,bottom-top)/3.7,147);
+  stage.camera(u,v+(h-bottom-top)/2/s,s,quiet?1:1-Math.exp(-dt*9));
+  activity(people,dt,me,null,quiet);
+  stage.render(onFloor(people),role,tick,quiet,paint)
+ }
+ function shiftMenu(){
+  refreshDay();
+  const data=daily(),{record,count}=data,tech=role===22;
+  const rows=[];
+  const phase=(complete,title,detail,cmd)=>{
+   const num=rows.length+1,done=complete?ico('Check',18):num;
+   const next=!complete&&rows.every(r=>r.complete);
+   const html='<b>'+done+'</b><span><strong>'+title+'</strong><small>'+detail+'</small></span>'+(cmd?ico('ChevronRight',18):'');
+   const cls='shiftTask'+(complete?' complete':next?' next':'');
+   rows.push({complete,body:cmd?act(cmd,html,cls):'<div class="'+cls+'">'+html+'</div>'})
+  };
+  if(tech){
+   for(const t of todaysSigns(data,clinic())){
+    const done=record.signs.includes(t.key);
+    phase(done,t.type+' · '+t.room,plans[t.zone.id].name+' · '+t.zone.label,(done?'wread:':'wdraft:')+t.key)
+   }
+   phase(record.helped,'Lankide bati lagundu',visitor?'Lankidea zain duzu':record.helped?'Beste kontsulta bat eskatu':'Kontsulta bat eskatu','wask')
+  }else{
+   const hint=active()?roomTitle(active()[0]):zone.label+' · '+plans[floor].name;
+   phase(record.talks>=1,'Lehen elkarrizketa',record.talks?'Eginda':hint,record.talks?'':'wstep');
+   phase(record.talks>=2,carry?'Kasuarekin jarraitu':'Bigarren elkarrizketa',record.talks>=2?'Eginda':record.talks?hint:'Lehenengoaren ondoren',record.talks===1?'wstep':'');
+   const t=task(),where=atZone(t);
+   phase(record.practice,t.title,rooms[t.room][1]+' · '+plans[where.id].name+(record.practice?' · Berriz jokatu':''),'wpractice')
+  }
+  const note=tech?'Aukeratu bi testu desberdin. Berrikusi bitartean ez zaizu inor etorriko. Ondoren, gehienez lankide bat etorriko zaizu egunean. Nahi duzunean eska dezakezu beste kontsulta bat.':
+  'Hitz egin bi aldiz eta egin ariketa. Nahi baduzu, hasi ariketatik. Bidea erakutsiko dizugu.';
+  show(count===3?'Txanda osatuta!':'Gaurko txanda',
+   '<div class="shiftHeading">'+portrait(role)+'<span><strong>'+cast[role][0]+' · '+(clinic()?'Osasun-zentroa':'Ospitalea')+'</strong><small>'+today+'</small></span><b>'+count+' / 3</b></div>'+
+   '<p class="routeNote">'+(count===3?'Oso ondo! Jarraitu libre edo probatu beste pertsonaia bat. Bihar beste txanda bat izango duzu.':note)+'</p>'+
+   '<div class="shiftList">'+rows.map(r=>r.body).join('')+'</div>'+
+   (canCare(role)&&!clinic()?act('wcare',bedIcon+'Pazienteak artatu · '+(record.beds?.length||0)+' / 3','action wide'):'')+
+   act('close',ico('Footprints',18)+'Ibiltzen jarraitu','soft wide')+
+   '<p class="note">Eguneko aurrerapena gailu honetan gordetzen da, pertsonaiaren eta eraikinaren arabera.</p>','agenda')
+ }
+ function practice(){
+  if(role===22)return;
+  const t=task(daily().record.round||0),s=atZone(t);
+  const goal=targetPoint({room:t.room,people:[role]});
+  if(sheet.open)sheet.close();
+  halt();leaveContact();leaveEscort();carry=null;farewell=null;
+  markers();
+  const arrive=()=>{updateRoom();due=now+30;bar(true);lab.start(t)};
+  if(s.id===floor&&meAt(goal)<1.36)arrive();
+  else navigate(s.id,goal,rooms[t.room][1],arrive,true)
+ }
+ const editor=editorial(api,recordSign,(t,done)=>{
   halt();
   const z=t.zone;
-  if(visitor){
-   visitor.accepted=false;
-   if(z!==zone)leaveContact()
-  }
+  if(visitor)leaveContact()
   due=now+.65;
   const goal=z.key==='atarian'?(t.index?[3.28,-1.69]:[.38,1.88]):
    (!t.index&&['auzoa','ospitalea'].includes(z.key))?[z.x-2.95,3.24]:
@@ -63,7 +199,7 @@ export function stroll(api,role,initial){
  const reviewing=()=>role===22&&sheet.open&&sheet.dataset?.view==='proof'&&!!editor.item;
  function visitorStrip(){
   if(role!==22)return '';
-  if(!visitor)return '<div class="restCount">'+ico('ClipboardCheck',19)+'<span>'+(farewell?.text||'Enekoren koadernoa · '+editor.count()+' / 38')+'</span></div>';
+  if(!visitor)return '<div class="restCount">'+ico('ClipboardCheck',19)+'<span>'+(farewell?.text||'Koadernoa · '+editor.count()+' / 38')+'</span></div>'+act('wask','Kontsulta eskatu','putOff');
   const {p,ready}=visitor,[name,job]=cast[p.id];
   const subject=styles[offer[0].style]?.[0]||(offer[0].advice<0?'Euskara':'Ikastaroak');
   return portrait(p.id)+'<div class="visitText"><b>'+name+' · '+subject+'</b><small>'+(ready?'Eneko, baduzu tarterik?':'Zuregana dator…')+'</small></div>'+
@@ -103,6 +239,7 @@ export function stroll(api,role,initial){
   if(!approachPlayer(p,me,people)){due=now+2;return tech}
   if(retry)pending.delete(key);
   offer=script;farewell=null;lastRequest=now;
+  if(tech){daily().day.enekoCalled=true;api.save()}
   visitor={p,ready:false,since:now,settled:now+.46,accepted:false,aim:[me.x,me.z],updated:now,retry:!!retry};
   markers();syncStrip();
   return true
@@ -139,8 +276,12 @@ export function stroll(api,role,initial){
   }
   if(trip||me.steps.length||me.walk>=0||(!board&&now-stopped<.35))return;
   if(!visitor){
-   if(board&&answeredBoard===board.key)return;
-   if(now>=due)invite();
+   if(board||now<due)return;
+   if(role===22){
+    const {day,record}=daily();
+    if(day.enekoCalled||record.helped||record.signs.length<2)return
+   }
+   invite();
    return
   }
   const {p}=visitor;
@@ -188,7 +329,7 @@ export function stroll(api,role,initial){
   utilities.innerHTML=utility('wmap','Map','Planoa')+(role>0?utility('wstudy','GraduationCap','Euskara ikasi'):'')+act('wlog',ico('NotebookPen',20)+'<b>'+log.length+'</b>','utility stamp','aria-label="Egunkaria · '+log.length+'"')+utility('book','BookOpen','Hiztegia')+square('whelp','CircleHelp','Nola jokatu');
  }
  function bar(force=false){
-  if(!plan||reading||loading)return;
+  if(!plan||reading||loading||care)return;
   const entry=active()?.[0],s=entry&&atZone(entry);
   const key=[floor,zone.key,role,entry?.q,trip?.label,!!carry,log.length,visitor?.ready,visitor?.accepted].join();
   if(!force&&key===cardKey)return;
@@ -215,10 +356,18 @@ export function stroll(api,role,initial){
    who=portrait(id);
    control=act('wmeet',ico(carry?'Footprints':'MessageCircle',18)+(carry?'Joan':'Hitz egin'),'action speak')+square('wlater','X','Geroago','later');
   }else{
-   who=ico('Compass',24);caption=role===22?'Eneko, aukeratu kartela edo posterra eta berrikusi testua.':'Ukitu lurra ibiltzeko edo aukeratu gune bat.';
-   control=act('wmap',ico('Map',18)+'Planoa','roamStop');
+   const {record,count}=daily();
+   const ready=role!==22&&record.talks>=2&&!record.practice;
+   who=ico(ready?'BookOpen':'Compass',24);
+   caption=count===3?'Txanda osatuta! Jarraitu libre.':role===22?
+    (record.signs.length<2?'Aukeratu kartela edo posterra eta berrikusi testua.':'Lankide bati lagundu nahi? Ireki txanda.'):
+    ready?task().title:'Ukitu lurra ibiltzeko edo aukeratu gune bat.';
+   control=ready?act('wpractice',ico('Footprints',18)+'Joan','action speak'):act('wmap',ico('Map',18)+'Planoa','roamStop');
   }
-  panel.innerHTML='<section class="ramble">'+(role===22&&!trip?editor.strip(zone):'')+'<div class="cue"><div class="cueFace">'+who+'</div><div class="snippet"><small>'+label+'</small><p>'+caption+'</p></div>'+control+'</div><div class="wingbar">'+act('wmap','<b>'+plan.num+'</b>','floorTag','aria-label="Planoa · '+plan.name+'"')+row+entrance+'</div></section>';
+  const {count}=daily();
+  const chip=act('wday',ico(count===3?'CircleCheck':'ClipboardCheck',17)+'<span>Gaurko txanda</span><b>'+count+' / 3</b>'+ico('ChevronRight',16),'shiftButton','aria-label="Gaurko txanda · '+count+' / 3"');
+  const calls=canCare(role)&&!clinic()&&!trip?act('wcare',bedIcon+'<span>Deiak</span><b>'+(3-(daily().record.beds?.length||0))+'</b>','bedButton','aria-label="Oheko deiak · Pazienteak artatu"'):'';
+  panel.innerHTML='<section class="ramble"><div class="shiftBar">'+chip+calls+(role===22&&!trip?editor.strip(zone):'')+'</div><div class="cue"><div class="cueFace">'+who+'</div><div class="snippet"><small>'+label+'</small><p>'+caption+'</p></div>'+control+'</div><div class="wingbar">'+act('wmap','<b>'+plan.num+'</b>','floorTag','aria-label="Planoa · '+plan.name+'"')+row+entrance+'</div></section>';
  }
  function markers(){
   pins.replaceChildren();pinList=[];
@@ -242,6 +391,11 @@ export function stroll(api,role,initial){
    add(act('wdoor:'+d.key,ico(d.icon,16)+d.label,'portal'),()=>[d.pos[0],d.key==='lift'?1.06:floor==='atarian'?1.9:.08,d.pos[1]],d.key)
   }
   const z=zone;
+  if(canCare(role))for(const b of beds){
+   if(b.area.id!==floor)continue;
+   const done=daily().record.beds?.includes(b.room);
+   add(act('wbed:'+b.room,(done?ico('CircleCheck',17):bedIcon)+b.name,'portal bedPin'+(done?' helped':''),'aria-label="'+b.name+' · '+b.place+' · Artatu"'),()=>[b.x,2.57,b.z-.67],'patient')
+  }
   for(const t of sectorTexts(z.key)){
    if(role===22||editor.done(t)){
     const pos=z.key==='atarian'?(t.index?[5.97,2.52,-2.05]:[-4.71,2.78,-1.85]):
@@ -316,6 +470,7 @@ export function stroll(api,role,initial){
      }
     }
    }else if(person&&(autoTalk||trip||(parting?(!farewell||farewell.p.absent):!offer||people[offer[0].sides[role].to].opacity<.85)))hide=true;
+   if(key==='patient'&&(trip||x<18||x>w-18))hide=true;
    if(poster&&(trip||x< -6||x>w+6))hide=true;
    if(term&&(x<wide||x>w-wide||y<top+tall||y>h-tall))hide=true;
    x=clamp(x,wide+6,w-wide-6);
@@ -373,7 +528,7 @@ export function stroll(api,role,initial){
  }
  function spawn(){
   if(offer||carry||trip||loading||reading)return;
-  if(role===22){invite();return}
+  if(role===22){shiftMenu();return}
   const start=zone.key==='auzoa'||zone.key==='ospitalea';
   let nearRoom='';
   if(me.z<1.6&&abs(me.x-zone.x)>1.5)nearRoom=me.x<zone.x?zone.left:zone.right;
@@ -405,7 +560,7 @@ export function stroll(api,role,initial){
   navigate(s.id,arrivalPoint(key),s.label,()=>{updateRoom();due=floor==='atarian'?max(due,now+.2):now+.2;if(carry&&atZone(carry[0])===zone)activate(carry)})
  }
  function engage(){
-  if(!offer||reading||loading)return;
+  if(!offer||reading||loading||care)return;
   const e=offer[0],other=people[e.sides[role].to];
   halt();stop(other);facePair(me,other);
   reading=true;pinList=[];pins.replaceChildren();drift=[0,0];drive=[0,0];api.talk(e,people,role)
@@ -454,6 +609,10 @@ export function stroll(api,role,initial){
    farewell={p:visitor.p,text:ok?'Eskerrik asko!':'Gero arte!',until:now+2.55}
   }
   if(ok){
+   const {record}=daily();
+   if(role===22)record.helped=true;
+   else record.talks=min(2,record.talks+1);
+   api.save();
    log.push({e,role});
    if(continuation.length){
     carry=continuation;carry.continuation=true;
@@ -475,7 +634,7 @@ export function stroll(api,role,initial){
   }
   leaveContact();if(!carry)leaveEscort();
   reading=false;
-  due=now+(role===22?11+Math.random()*7:ok?5.4+Math.random()*3:6.5);lockUntil=now+1;
+  due=now+(role===22?11+Math.random()*7:ok?(daily().record.talks>=2?45:5.4+Math.random()*3):6.5);lockUntil=now+1;
   header();markers();bar(true);
   if(carry&&atZone(carry[0])===zone)activate(carry);
   if(backToProof){
@@ -488,7 +647,7 @@ export function stroll(api,role,initial){
  }
 
 
- async function enter(id,door=null,complete=null){
+ async function enter(id,door=null,complete=null,startAt=null){
   if(loading||!running)return;
   loading=true;
   const epoch=++journey;
@@ -519,7 +678,7 @@ export function stroll(api,role,initial){
   }
   floor=id;plan=plans[floor];setMap(floor);focus();jump=true;
   trail=[];
-  const point=landing(floor,door);
+  const point=startAt||landing(floor,door);
   people=floors.get(floor)||populate(floor,role,point);
   me=people[role];
   place(me,...freePosition(people,me,point));
@@ -544,7 +703,12 @@ export function stroll(api,role,initial){
   if(shuttle)due=shuttle+1.9;
   if(shuttle){
    trip={label:'Anbulantzia iristen ari da…'};afterArrival=complete
-  }else if(complete)complete();
+  }else if(complete){
+   if(startAt||api.startAgenda){
+    camera();stage.render(onFloor(people),role,sceneTime,reduced(),paint)
+   }
+   complete()
+  }
   bar(true)
  }
  function doorAction(d){
@@ -579,13 +743,20 @@ export function stroll(api,role,initial){
  function diary(end=false){
   const readyTexts=sectorTexts(zone.key).filter(editor.done);
   const approved=readyTexts.length?'<div class="overline">'+ico('BadgeCheck',16)+'Enekok berrikusita · '+zone.label+'</div><div class="reviewList">'+readyTexts.map(t=>act('wposted:'+t.key,ico('PanelTop',17)+t.room,'planStop present')).join('')+'</div>':'';
+  const handled=Object.keys(memory.shift?.notes||{}).map(k=>{
+   const [n,room]=k.split('-'),b=beds.find(b=>b.room===room);
+   if(!b||!canCare(+n))return '';
+   const c=bedsideCase(b,+n,daily().number);
+   return '<details class="trace"><summary>'+portrait(n)+'<span>'+b.name+' · '+b.place+'<small>'+cast[n][0]+' · '+c.title+'</small></span>'+ico('CircleCheck',19)+'</summary>'+c.lines.map(l=>'<p><b>'+b.name+'</b> · '+l.text+'</p><p><b>'+cast[n][0]+'</b> · '+l.response+'</p>').join('')+'</details>'
+  }).join('');
   const rows=log.slice().reverse().map(({e,role:i})=>'<details class="trace"><summary>'+portrait(i)+'<span>'+roomTitle(e)+'<small>'+cast[e.people[0]][0]+' · '+cast[e.people[1]][0]+'</small></span>'+ico('CircleCheck',19)+'</summary><p><b>'+cast[e.people[0]][0]+'</b> · '+e.q+'</p><p><b>'+cast[e.people[1]][0]+'</b> · '+e.a+'</p></details>').join('');
   show(end?'Ibilaldia amaitu?':'Ibilaldiko egunkaria','<div class="win">'+ico('Footprints',29)+'<div><h3>'+log.length+' elkarrizketa · '+unique.size+' hitz</h3><span>'+visited.size+' gune bisitatu dituzu</span></div></div>'+
    act('close',ico('Footprints',18)+'Ibiltzen jarraitu','action wide')+
    (role===22?act('wlist',ico('ClipboardCheck',18)+'Enekoren koadernoa · '+editor.count()+' / 38','soft wide')+act('wphrases',ico('MessagesSquare',18)+'Lankideen galderak · '+(memory.phrases?.length||0),'soft wide'):approved)+
    (end?act('wend',ico('House',19)+'Hasierara itzuli','soft wide'):'')+
    (unique.size?'<div class="collection roadWords">'+[...unique].map(w=>act('wterm:'+w,w,'word')).join('')+'</div>':'')+
-   (rows||'<p class="hintrow">Hitz egin pertsonaiekin. Hemen azalduko dira elkarrizketak.</p>')+
+   (handled?'<div class="overline">'+bedIcon+'Gaur artatutako pazienteak</div>'+handled:'')+
+   (rows||(!handled?'<p class="hintrow">Hitz egin pertsonaiekin. Hemen azalduko dira elkarrizketak.</p>':''))+
    '<p class="note">Ikasitako hitzak gailu honetako hiztegian gordetzen dira. Ibilaldia amaitzean egunkaria hustuko da. Egoerak fikziozkoak dira.</p>','journal')
  }
  function phrases(filter='all'){
@@ -619,7 +790,7 @@ export function stroll(api,role,initial){
  }
  function guide(){
   const item=(icon,t,copy)=>'<div class="guide">'+ico(icon)+'<div><h3>'+t+'</h3><p>'+copy+'</p></div></div>';
-  show('Nola ibili?',(role===22?item('ClipboardCheck','Euskara-teknikaria','Ukitu kartela edo posterra. Hautatu argitaratzeko testua eta azaldu zergatia. Zenbakiak sakatuta, Enekoren koadernoa irekiko duzu. Beste pertsonaiek ere irakur ditzakete onartutako testuak. Lankideak zuregana etorriko dira. Sakatu Hitz egin edo Geroago. Elkarrizketaren ondoren, kartelera itzuliko zara, utzitako urratsera. Kontsultatu erantzunak koadernoko Lankideen galderak atalean.'):'')+item('Footprints','Oinez','Ukitu lurra edo erabili geziak eta W, A, S, D teklak. Arrastatu mapa ingurua ikusteko. Mugikorrean, erabili beheko agintea ere.')+
+  show('Nola ibili?',item('ClipboardCheck','Gaurko txanda','Sakatu Gaurko txanda hiru zereginak ikusteko. Nahi duzunean ibil zaitezke libre.')+(canCare(role)?item('HandHeart','Oheko deiak','Ospitalean, sakatu Deiak. Joan ohe ondora eta erantzun pazienteari. Bi erantzunek elkarrizketa bat osatzen dute.'):'')+(role===22?item('ClipboardCheck','Euskara-teknikaria','Ukitu kartela edo posterra. Hautatu argitaratzeko testua eta azaldu zergatia. Zenbakiak sakatuta, Enekoren koadernoa irekiko duzu. Beste pertsonaiek ere irakur ditzakete onartutako testuak. Bi testu berrikusi ondoren, gehienez kontsulta bat jasoko duzu egunean. Zeuk ere eska dezakezu kontsulta bat. Sakatu Hitz egin edo Geroago. Elkarrizketaren ondoren, kartelera itzuliko zara, utzitako urratsera. Kontsultatu erantzunak koadernoko Lankideen galderak atalean.'):'')+item('Footprints','Oinez','Ukitu lurra edo erabili geziak eta W, A, S, D teklak. Arrastatu mapa ingurua ikusteko. Mugikorrean, erabili beheko agintea ere.')+
    item('Map','Aurkitu bidea','Beheko botoiek solairu bereko guneetara eramango zaituzte. Planoan beste solairu edo eraikin bat ere hauta dezakezu.')+
    item('MessageCircle','Solasean',role===22?'Zure lankideek esaldiak, errotuluak, txostenak eta mezuak euskaraz prestatzeko laguntza eskatuko dizute. Hautatu eredua eta irakurri azalpena.':'Gelditzean, pazienteak eta lankideak hurbilduko zaizkizu. Hitz egin edo aukeratu Geroago. Beste gela batean jarraitu behar baduzu, sakatu Joan.')+
    item('Repeat','Zure pertsonaia','Ukitu goiko erretratua beste lanbide bat probatzeko. Elkarrizketan, Aldatu rola botoiak beste aldea lantzeko aukera ematen dizu.')+
@@ -638,9 +809,20 @@ export function stroll(api,role,initial){
  }
  function command(op,key){
   if(loading||!running)return;
+  if(care&&!['wrespond','wterm','wbedend','wlog'].includes(op))finishCare();
   if((role===22||op==='wstudy'||op==='wposted')&&editor.command(op,key))return;
   const close=()=>{if(sheet.open)sheet.close()};
   switch(op){
+   case 'wcare':if(canCare(role))callList(api,wardState(),role,clinic());break;
+   case 'wbed':visitBed(key);break;
+   case 'wrespond':respond(+key);break;
+   case 'wbedend':finishCare();break;
+   case 'wday':shiftMenu();break;
+   case 'wstep':close();meetNow();break;
+   case 'wask':askWorker();break;
+   case 'wmore':case 'wpractice':practice();break;
+   case 'wanswer':lab.answer(+key);break;
+   case 'wnext':lab.next();break;
    case 'wroles':profiles();break;
    case 'wphrases':phrases(key||'all');break;
    case 'weneko':technician();break;
@@ -707,6 +889,12 @@ export function stroll(api,role,initial){
  function keyboard(e){
   if(loading||reading||sheet.open)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(care){
+   if(e.repeat)return;
+   if(k==='Escape'||(k==='Enter'&&care.index===2)){e.preventDefault();finishCare()}
+   else if(/^[123]$/.test(k))respond(+k-1);
+   return
+  }
   if(Object.hasOwn(keys,k)){e.preventDefault();held.add(k);return}
   if(e.repeat)return;
   if(k==='Escape'){if(trip||autoTalk||me.steps.length){halt();bar()}else diary(true)}
@@ -720,7 +908,13 @@ export function stroll(api,role,initial){
  }
  function click(x,y){
   if(loading||reading||sheet.open)return;
+  if(care)return;
   if(shuttle){shuttle=now||.001;return}
+  if(canCare(role))for(const b of beds){
+   if(floor!==b.area.id)continue;
+   const [u,v]=stage.point(b.x,1.36,b.z-.48);
+   if(hypot((u-x)/stage.scale,(v-y)/stage.scale)<.86){visitBed(b.room);return}
+  }
   const [a,b]=stage.floor(x,y);
   const target=onFloor(people).filter(p=>p.id!==role).map(p=>{
    const [u,v]=stage.point(p.x,p.size,p.z);
@@ -761,6 +955,9 @@ export function stroll(api,role,initial){
  }
  function paint(c){
   const s=stage.scale;
+  if(floor==='behea'||floor==='bigarrena'){
+   for(const bed of beds)if(floor===bed.area.id)stage.drawBed?.(bed,bed.index===0&&!!memory.shift?.covered,sceneTime,reduced())
+  }
   if(floor==='atarian'&&ambulance.naturalWidth){
     const shift=reduced()?0:max(0,(shuttle-now)/2.35);
     const vx=-4.95+shift*shift*14.5,[x,y]=stage.point(vx,0,0);
@@ -822,7 +1019,9 @@ export function stroll(api,role,initial){
  function draw(dt,tick){
   if(loading||reading||!plan||(sheet.open&&!reviewing()))return;
   now+=dt;sceneTime=tick;
+  if(now>checkDayAt){checkDayAt=now+12;refreshDay()}
   const quiet=reduced();
+  if(care){bedsideView(dt,tick,quiet);return}
   if(reviewing()){reviewScene(dt,tick,quiet);return}
   if(shuttle){
    if(shuttle>now&&!quiet&&!held.size&&!drive[0]&&!drive[1]){
@@ -839,6 +1038,7 @@ export function stroll(api,role,initial){
   const traveling=!!me.steps.length;
   easeWalk(me,dt,trip?4.7:4.15);
   if(loading||reading||sheet.open)return;
+  if(care){bedsideView(dt,tick,quiet);return}
   if(traveling)stopped=now;
   updateRoom();
   follow();
@@ -870,11 +1070,20 @@ export function stroll(api,role,initial){
  const resetStick=stick();
  const end=()=>{
   running=false;journey++;resetStick();halt();$('overheard').hidden=true;
-  $('game').classList.remove('outdoors','inChat','languageRole');
+  pins.hidden=false;$('game').classList.remove('outdoors','inChat','languageRole','bedside');
   $('loading').hidden=true
  };
  return {
-  start(){ $('game').classList.add('outdoors');enter(initial) },
+  start(){
+   $('game').classList.add('outdoors');
+   if(api.startBed&&canCare(role)){
+    const b=beds[0];
+    enter(b.area.id,null,()=>visitBed(b.room),[b.x-2.33,.46])
+   }else if(api.startPractice&&role!==22){
+    const t=task(daily().record.round||0);
+    enter(atZone(t).id,null,()=>{due=now+30;lab.start(t)},targetPoint({room:t.room,people:[role]}))
+   }else enter(initial,null,api.startAgenda?shiftMenu:null)
+  },
   draw,paint,command,keyboard,click,resume,end,visitorStrip,
   get reviewing(){return reviewing()},
   get waiting(){return !!visitor?.ready},
@@ -885,7 +1094,7 @@ export function stroll(api,role,initial){
   get location(){return offer?roomTitle(offer[0]):''},
   get ready(){return !loading&&!!plan},
   release(){held.clear();resetStick()},
-  pan(x,y){if(!loading){drift=[clamp(x,-12,12),clamp(y,-3.93,3.93)]}},
+  pan(x,y){if(!loading&&!care){drift=[clamp(x,-12,12),clamp(y,-3.93,3.93)]}},
   manualMode(){return held.size||drive[0]||drive[1]||me?.steps.length||visitor?.p.steps.length}
  }
 }

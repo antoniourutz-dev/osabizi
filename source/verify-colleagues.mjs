@@ -88,6 +88,8 @@ for(const t of Object.values(notices)){
  a.reply(t.reasons[1]);
  assert(a.txt.includes('disabled'));
  const original=a.txt;a.inner.scrollTop=102;
+ await a.step(80);assert(!a.walk.current);assert(a.walk.visitorStrip().includes('wask'));
+ a.cmd('wask');
  await a.wait(()=>!!a.walk.current,t.key+' request',120);
  const worker=a.partner,origin=[worker.x,worker.z];
  await a.wait(()=>a.walk.waiting,t.key+' arrival',180);
@@ -111,17 +113,20 @@ assert(walked>=34);
 for(const first of ['behea','auzoan']){
  const a=trial(first);
  await a.step(5);const origin=a.pos;
- await a.wait(()=>a.walk.waiting,'initial approach');
+ await a.step(125);assert(!a.walk.current);
+ a.cmd('wask');await a.wait(()=>a.walk.waiting,'initial approach');
  assert.deepEqual(a.pos,origin);
  const e=a.walk.current,p=a.partner;
  a.cmd('wlater');assert(!p.task&&!a.walk.current);
  await a.step(100);assert(!a.walk.current);
+ await a.step(180);assert(!a.walk.current);a.cmd('wask');
  await a.wait(()=>a.walk.waiting,'later approach');
  assert.notEqual(a.walk.current,e);
  a.cmd('wmeet');assert(a.speech);a.walk.resume(true);
  const memory=JSON.parse(JSON.stringify(a.memory));a.walk.end();
  const next=trial(first,memory,true);await next.step(4);
  next.cmd('wphrases');assert(next.txt.includes(a.speech.a));next.sheet.close();
+ await next.step(95);assert(!next.walk.current);next.cmd('wask');
  await next.wait(()=>next.walk.waiting,'reduced motion');
  next.cmd('wprofile','1');await next.step(25);
  assert.equal(next.walk.job,1);assert(!next.walk.reviewing);assert(!next.walk.visitorStrip().includes('wlisten'));
@@ -131,7 +136,7 @@ for(const first of ['behea','auzoan']){
 // follow the player into a different department.
 for(const [first,other] of [['behea','larrialdiak'],['auzoan','haurrak']]){
  const a=trial(first);
- await a.wait(()=>a.walk.current,'first visitor');
+ await a.step(3);a.cmd('wask');await a.wait(()=>a.walk.current,'first visitor');
  const person=a.partner;
  assert(person.task);
  a.cmd('wmeet');a.held.add('ArrowRight');await a.step(9);a.held.clear();
@@ -141,6 +146,8 @@ for(const [first,other] of [['behea','larrialdiak'],['auzoan','haurrak']]){
  assert(!a.speech);
  a.cmd('wgo',other);
  assert(!person.task);
+ await a.wait(()=>Math.hypot(...a.pos.map((v,i)=>v-arrivalPoint(other)[i]))<.01,'arrived');
+ assert(!a.walk.current);a.cmd('wask');
  await a.wait(()=>a.walk.waiting,'new area');
  assert.equal(a.walk.floor,sectors[other].id);assert.deepEqual(a.pos,arrivalPoint(other));
  const next=a.partner;
@@ -173,4 +180,4 @@ for(const [floor,rows] of Object.entries(errands)){
 }
 assert.equal(chats,15);
 console.log({proofWalks,walked,forms:format,staff:people.size,total:all.size,chats});
-console.log('Verified proof interruptions, no teleports, visitor return, deferral, job changes, reduced motion and cross-session notebook.');
+console.log('Verified opt-in consultations, no teleports, visitor return, deferral, job changes, reduced motion and cross-session notebook.');
