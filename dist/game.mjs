@@ -1,4 +1,4 @@
-import {guideStep,menuButton,guidedResult} from './gidatu.mjs';
+import {guideStep,menuButton,guidedResult,lobbyFrame} from './gidatu.mjs';
 import {jobsList} from './routine.mjs';
 import {styles} from './esaldiak.mjs';
 import {apFloor} from './wings.mjs';
@@ -529,12 +529,12 @@ function camera(dt){
   return
  }
  if(menu()){
-   const top=dock.getBoundingClientRect().top-23;
-   scale=max(w/34,min(w/23.35,(top-8)/11.98));
-   if(h>w*1.04){
-    scale=max(h/21.2,min((top-66)/10.38,w/9.45));
-    u=role===0?(local?-2.25:-3.01):clamp(playerPos[0]*.91,-5.27,5.27);v=-1.24+(h/2-(top+66)/2)/scale;
+   if(h>w*1.04||(w<=760&&h>=w)||(w<=630&&h>=531)){
+    const upper=$('header').getBoundingClientRect().bottom,lower=dock.querySelector('.district').getBoundingClientRect().top;
+    [u,v,scale]=lobbyFrame(w,h,stage.rise,upper,lower,project(me().x,0,me().z),role)
    }else{
+    const top=dock.getBoundingClientRect().top-23;
+    scale=max(w/34,min(w/23.35,(top-8)/11.98));
     u=-.13;v=-1.52+(h/2-(top+9)/2)/scale;
    }
  }else if(mode==='find'){

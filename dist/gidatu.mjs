@@ -50,6 +50,16 @@ export function beginGuide(memory,role,clinic,date){
  (memory.guideStart??={})[step.slot]=step.number;
  return step
 }
+// Keep the selected character, their halo and the greeting above the campus
+// tabs. The camera cannot scroll beyond the bottom of the rendered lobby.
+export function lobbyFrame(w,h,rise,upper,lower,[x,y],role){
+ const margin=.54,gap=11;
+ const minScale=(h-lower+gap)/(rise/2-y-margin);
+ const s=Math.max(minScale,h/21.2,Math.min((lower-upper)/10.38,w/9.45));
+ const feet=Math.min(lower-gap-margin*s,(upper+lower)/2+s*1.1+17);
+ const cx=role===0?x-w*.15/s:Math.max(-5.27,Math.min(5.27,x*.91));
+ return [cx,y+(h/2-feet)/s,s]
+}
 const burger='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
 export const menuButton=act=>act('options',burger+'Menua','utility calmMenu','aria-haspopup="dialog"');
 export function guideHeader({act,portrait,player,utilities},g){

@@ -1,10 +1,27 @@
 import {strict as assert} from 'node:assert';
 import {stroll} from '../dist/stroll.mjs';
-import {guideStep} from '../dist/gidatu.mjs';
+import {guideStep,lobbyFrame} from '../dist/gidatu.mjs';
 import {shift,dateKey,taskFor} from '../dist/txanda.mjs';
 import {icon} from '../dist/icons.mjs';
 import {jobsList} from '../dist/routine.mjs';
-import {walkable} from '../dist/map.mjs';
+import {walkable,newCast} from '../dist/map.mjs';
+import {Stage,project} from '../dist/stage.mjs';
+
+// Include the actual camera's crop limits and the space taken up by the controls.
+let framing=0;
+const actors=newCast();actors[22]={x:.68,z:3.35};
+for(const [w,h,top,bottom] of [[320,568,57,239],[360,640,57,309],[390,844,57,436],[430,932,59,513],[768,1024,74,819]]){
+ for(const role of jobsList){
+  const stage=Object.assign(Object.create(Stage.prototype),{w,h,cx:0,cy:0,scale:60,span:40,rise:24});
+  const {x,z}=actors[role];
+  stage.camera(...lobbyFrame(w,h,stage.rise,top,bottom,project(x,0,z),role));
+  const [footX,footY]=stage.point(x,0,z);
+  assert(footY+stage.scale*.54<=bottom-9,[w,h,role,'tab overlap',footY]);
+  assert(stage.point(x,role===2?2.78:2.56,z)[1]-42>=top,[w,h,role,'header overlap']);
+  assert(footX>69&&footX<w-69);
+  framing++
+ }
+}
 const date=dateKey();
 const today=Date.parse(date)/86400000;
 let seed=634;
@@ -78,5 +95,5 @@ for(const clinic of [false,true])for(const role of jobsList)for(let variant=0;va
  assert.equal(a.walk.guided.kind,'end');assert(a.panel.innerHTML.includes('wgfree'));
  a.cmd('wgfree');assert(!a.walk.guided);assert(a.panel.innerHTML.includes('wmap'));a.walk.end();rounds++
 }
-console.log({guidedShifts:rounds,steps,reloads});
+console.log({guidedShifts:rounds,steps,reloads,framing});
 
