@@ -56,10 +56,28 @@ function linked(site,role,round){
  const pick=site.clinic?site.seed:entrancePicks[site.seed][role];
  return pool[(pick+round)%pool.length]
 }
-function one(area,role,seed,local=false){
+const shared=new Map();
+function isShared(e,role){
+ if(!shared.has(role)){
+  const areas=new Map();
+  for(const key of Object.keys(sectors))for(const [s] of situations(key,role)){
+   const line=s.sides[role].line;areas.set(line,(areas.get(line)||new Set()).add(key))
+  }
+  shared.set(role,areas)
+ }
+ return shared.get(role).get(e.sides[role].line).size>1
+}
+function one(area,role,seed,local=false,taken=new Set()){
  const pool=situations(area,role).filter(([e],i,all)=>all[i].length===1&&Array.isArray(e.sides[role].replies));
  const specific=pool.filter(([e])=>e.encounter&&!e.reminder);
  const list=local&&specific.length?specific:pool;
+ // Never repeat a question within one route. Lines shared by several areas come
+ // last, because a smaller area may later have nothing else to offer.
+ const fresh=e=>!taken.has(e.sides[role].line);
+ for(const options of [list,pool])for(const allowed of [e=>fresh(e)&&!isShared(e,role),fresh]){
+  const usable=options.filter(([e])=>allowed(e));
+  if(usable.length)return usable[seed%usable.length][0]
+ }
  return list[seed%list.length][0]
 }
 function areaSet(site,style,role,round){
@@ -70,6 +88,27 @@ function areaSet(site,style,role,round){
   return [first,goal(pair[1]).key,sectors[rooms[taskFor(role,site.clinic,site.seed+round).room][0]].key]
  }
  return site.clinic?(style===1?['auzoa','gizartea','lorategia']:themes[site.seed]):hospital[site.seed][style-1]
+}
+// The conversation at each step of a route. Earlier and fixed ones are taken
+// first, so the free choices can avoid them.
+function conversation(site,role,round,n,taken=lines(site,role,round,n)){
+ const phase=Math.floor(n/3),part=n%3,style=order(site)[phase],seed=site.seed+round;
+ const area=areaSet(site,style,role,round)[part],communityDay=site.clinic&&style===1;
+ if(role===22?part<2:!style&&part===2)return null;
+ if(!style&&role!==22)return linked(site,role,round)[part];
+ if(communityDay&&part===0)return firstRoom(role);
+ if(site.code==='oz5'&&area==='haurrak'&&role===0&&round%2===0)
+  return exchange('kids',2,0,'Eskatu isilago hitz egiteko.','Kaixo, Ane.|Itxarongelan jende asko dago.|Hemen hitz egingo dugu?','Hobeto barruan, mesedez.','Korridoreko argia apurtuta dago.','Zatoz bihar txartelaren bila.','Eskatu leku lasaiago bat.','Noski. Goazen kontsulta barrura.','itxarongela');
+ return one(area,role,seed+part*2,communityDay&&role!==22&&(part===1||round===0),taken)
+}
+function lines(site,role,round,n){
+ const taken=new Set();
+ if(role!==22)for(const e of linked(site,role,round))taken.add(e.sides[role].line);
+ for(let i=0;i<n;i++){
+  const e=conversation(site,role,round,i,taken);
+  if(e)taken.add(e.sides[role].line)
+ }
+ return taken
 }
 export const routeId=(site,role)=>site.code+'-'+role;
 export const readRoute=(memory,site,role)=>memory.routes?.[routeId(site,role)]||{n:0,round:0,stars:[]};
@@ -89,14 +128,7 @@ export function courseStep(memory,site,role){
   const task=taskFor(role,site.clinic,seed);
   return {...base,kind:'practice',task,where:rooms[task.room][1],zone:sectors[rooms[task.room][0]],label:task.title,action:'Landu'}
  }
- const communityDay=site.clinic&&style===1;
- let e;
- if(!style&&role!==22)e=linked(site,role,round)[part];
- else if(communityDay&&part===0)e=firstRoom(role);
- else if(site.code==='oz5'&&area==='haurrak'&&role===0&&round%2===0){
-  e=exchange('kids',2,0,'Eskatu isilago hitz egiteko.','Kaixo, Ane.|Itxarongelan jende asko dago.|Hemen hitz egingo dugu?','Hobeto barruan, mesedez.','Korridoreko argia apurtuta dago.','Zatoz bihar txartelaren bila.','Eskatu leku lasaiago bat.','Noski. Goazen kontsulta barrura.','itxarongela')
- }
- else e=one(area,role,seed+part*2,communityDay&&role!==22&&(part===1||round===0));
+ const e=conversation(site,role,round,n);
  const who=e.sides[role].to,name=cast[who][0],where=rooms[e.room][1];
  return {...base,kind:role===22?'consult':'talk',e,who,name,where,zone:goal(e),label:name+' · '+where,action:'Hitz egin'}
 }

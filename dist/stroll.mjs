@@ -120,7 +120,8 @@ export function stroll(api,role,initial){
   if(site){if(!reading)leaveContact();leaveEscort();site=null;trailView=null;$('game').classList.remove('expedition')}
   lesson=null;resumeSheet=null;
   $('game').classList.remove('guided');
-  if(!reading){
+  // While a floor is loading, enter() draws the header and markers once it is ready.
+  if(!reading&&!loading&&floor){
    halt();due=now+3;header();markers();bar(true)
   }
  }

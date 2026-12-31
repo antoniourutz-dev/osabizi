@@ -27,7 +27,7 @@ const lists={
  home:['etxe','etxeko zainketak','txirrin','zaintzaile nagusia','atseden hartu','higiene pertsonal','zaindu','baimena eman','harremanetan jarri','ordubete'],
  hospitalHome:['etxeko ospitalizazioa','ospitaleratze','talde sanitario','alta-txosten','zainketa','etxe','baieztatu','txanda-aldaketa','harremanetan jarri'],
  kitchen:['sukaldari','janari','otordu','dieta','gosari','janari-orga','erretilu','elikagai','alergia','fruta','bazkaldu','mahai','arduradun'],
- linen:['odol-analisi','garbiketa','garbitu','izara','ohea egin','oheko baranda','ohe-zenbaki','identifikazio-eskumuturreko','oihal','langile','xaboi','eskuoihal','txanda-aldaketa','higiene pertsonal']
+ linen:['garbiketa','garbitu','izara','ohea egin','oheko baranda','ohe-zenbaki','identifikazio-eskumuturreko','oihal','langile','xaboi','eskuoihal','txanda-aldaketa','higiene pertsonal']
 };
 export const dept={},topics={};
 for(const [id,words] of Object.entries(lists)){
