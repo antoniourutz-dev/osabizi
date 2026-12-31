@@ -425,7 +425,7 @@ export function stroll(api,role,initial){
  // hospital to clinic must not change who said what in the diary.
  function rememberTalk(e){
   const [a,b]=e.people.map(id=>cast[id][0]);
-  log.push('<details class="trace" data-history><summary>'+portrait(role)+'<span>'+roomTitle(e)+'<small>'+a+' · '+b+'</small></span>'+ico('CircleCheck',19)+'</summary><p><b>'+a+'</b> · '+localNames(e.q)+'</p><p><b>'+b+'</b> · '+localNames(e.a)+'</p></details>')
+  log.push('<details class="trace" data-fixed-team><summary>'+portrait(role)+'<span>'+roomTitle(e)+'<small>'+a+' · '+b+'</small></span>'+ico('CircleCheck',19)+'</summary><p><b>'+a+'</b> · '+localNames(e.q)+'</p><p><b>'+b+'</b> · '+localNames(e.a)+'</p></details>')
  }
  const journalCount=()=>log.length+Object.keys(memory.shift?.notes||{}).length;
  function header(){
@@ -534,7 +534,7 @@ export function stroll(api,role,initial){
   if(origin!==zone||visitor||trip||reduced()||elapsed>6.2||[a,b].some(p=>p===me||p.task||p.absent||p.steps.length||p.leaving)){
    bubble.hidden=true;ambient=null;return
   }
-  const speaker=elapsed<3.1?a:b,text=elapsed<3.1?line:reply;
+  const speaker=elapsed<3.1?a:b,text=localNames(elapsed<3.1?line:reply);
   const [x,y]=stage.point(speaker.x,2.52,speaker.z);
   const half=Math.min(110,Math.max(58,text.length*4.6+13));
   if(x<half||x>w-half||y<top+62||y>h||blocked.some(([l,t,r,d])=>x+half>l&&x-half<r&&y>t&&y-61<d)){

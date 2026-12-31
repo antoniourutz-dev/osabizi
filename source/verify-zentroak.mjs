@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
-import {campuses,campusFor,outpatient} from '../dist/zentroak.mjs';
+import {campuses,campusFor,outpatient,centreMenu} from '../dist/zentroak.mjs';
 import {plans,arrangeBuildings,apFloor,landing,sectors,destinations} from '../dist/wings.mjs';
 import {rebuildMaps,setMap,walkable} from '../dist/map.mjs';
 import {populate} from '../dist/routine.mjs';
@@ -18,6 +18,23 @@ function part(key){
  assert.equal(bin.readUInt32BE(n+20),812,key);assert.equal(bin.readUInt32BE(n+24),580,key);
  return bin.toString('base64',16,150)
 }
+let compared=0;
+for(const current of campuses){
+ dress(current.index);
+ for(const role of [0,1,2,3,4,5,22]){
+  const choices=new Map();
+  const html=centreMenu((cmd,body)=>{choices.set(cmd,body);return body},()=>'',current,role,{});
+  assert(html.includes('class="centreMenu" data-fixed-team'));
+  assert.equal(choices.size,17);
+  for(const entry of campuses){
+   dress(entry.index);
+   assert(choices.get('campusPick:'+entry.code).includes(cast[role][0]+' · '+cast[role][1]));
+   compared++
+  }
+  dress(current.index)
+ }
+}
+dress(0);
 const eneko=JSON.stringify(model(22)),pin=buildPose(22,-3,-1,0,false,false,0).pixels;
 for(const s of campuses){
  const h=s.clinic?campusFor(false):s,c=s.clinic?s:campusFor(true);
@@ -78,4 +95,4 @@ for(let id=0;id<cast.length;id++)if(id!==22){
 }
 dress(2);const saved=JSON.stringify(model(2));dress(1);dress(2);
 assert.equal(JSON.stringify(model(2)),saved);assert.equal(cast[2][0],'Haizea');
-console.log({designs:distinct.size,routes:routes.size,primary:primary.size,roles:cast.length,posts,doors});
+console.log({compared,designs:distinct.size,routes:routes.size,primary:primary.size,roles:cast.length,posts,doors});

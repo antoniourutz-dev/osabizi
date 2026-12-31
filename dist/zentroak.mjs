@@ -75,5 +75,5 @@ export function centreMenu(act,ico,site,role,memory){
   const picture='<img src="art/eraikinak/'+s.code+'.webp" width="100" height="70" alt="" decoding="async">';
   return act('campusPick:'+s.code,picture+'<span>'+s.name+'<small>'+s.feature+'</small><small class="teamHint">'+who+(n?' · '+n+'/9':'')+'</small></span>'+(s===site?ico('Check',18):''),'campusCard','style="'+colors(s)+'" aria-pressed="'+(s===site)+'"')
  }).join('')+'</div>';
- return '<div class="centreMenu">'+group(site.clinic)+group(!site.clinic)+'</div><p class="note">Jokorako asmatutako espazioak eta egoerak dira. Ez erabili benetako zentroetan orientatzeko.</p>'
+ return '<div class="centreMenu" data-fixed-team>'+group(site.clinic)+group(!site.clinic)+'</div><p class="note">Jokorako asmatutako espazioak eta egoerak dira. Ez erabili benetako zentroetan orientatzeko.</p>'
 }

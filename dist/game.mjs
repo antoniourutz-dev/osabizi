@@ -69,7 +69,7 @@ function adapt(node){
     'Harreratik '+(order.indexOf('3')<order.indexOf('1')?'ezkerrera':'eskuinera')+' jo. Bilatu «Familia-medikuntza» kartela.')
   }
   if(next!==node.data)node.data=next;
- }else if(node.nodeType===1&&node.tagName!=='svg'&&!node.hasAttribute('data-history')){
+ }else if(node.nodeType===1&&node.tagName!=='svg'&&!node.hasAttribute('data-fixed-team')){
   for(const key of ['aria-label','title']){
    const s=node.getAttribute(key);
    if(s&&s!==localNames(s))node.setAttribute(key,localNames(s))
@@ -80,6 +80,8 @@ function adapt(node){
 new MutationObserver(changes=>{
  if(!teamIndex)return;
  for(const change of changes){
+  const target=change.target.nodeType===3?change.target.parentElement:change.target;
+  if(target?.closest('[data-fixed-team]'))continue;
   if(change.type==='childList'){
    for(const node of change.addedNodes)adapt(node)
   }else adapt(change.target)
@@ -157,7 +159,7 @@ function visitCards(site,draw){
  const previous=teamIndex;
  try{
   dress(visitSite(site).index);
-  return '<div class="visitCards" data-history>'+draw()+'</div>'
+  return '<div class="visitCards" data-fixed-team>'+draw()+'</div>'
  }finally{dress(previous)}
 }
 function areaVisits(id){
@@ -409,7 +411,7 @@ function choose(n,ep){
  actors[22]={...actors[0],id:22,x:.68,z:3.35,yaw:-.31};
  if(stage.site.hand<0){
   for(const a of actors)if(!a.absent){a.x=-a.x;a.yaw=-.4-a.yaw}
-  actors[7].x=2.06;actors[7].z=.05
+  actors[7].x=1.48;actors[7].z=.02
  }
  const cards=jobsList.map(i=>{
   const [name,label,,,,,tone]=cast[i];
