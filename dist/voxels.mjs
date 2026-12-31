@@ -1,4 +1,4 @@
-import {cast,model,setTeam,teamIndex} from './actors.mjs?v=14';
+import {cast,model,setTeam,teamIndex} from './actors.mjs?v=15';
 const {cos,sin,PI,abs,max,min,round,floor,atan2,hypot}=Math;
 export const clamp=(n,lo,hi)=>max(lo,min(hi,n));
 const a=-PI/8,p=31.5*PI/180,ca=cos(a),sa=sin(a),cp=cos(p),sp=sin(p),cot=cp/sp;
@@ -15,7 +15,9 @@ export function dress(index){
 export const density=102,rw=206,rh=328,originX=103,originY=266;
 // Each character has five independent joints. Project the three front-facing
 // sides of each voxel into a local z buffer. Cache quantised walk poses.
-export function buildPose(id,yaw,phase,turn,sitting,blink,greeting,rest=null){
+// fine: gorputz bera bereizmen handiagoan, pertsonaiaren fitxarako.
+export function buildPose(id,yaw,phase,turn,sitting,blink,greeting,rest=null,fine=1){
+ const density=102*fine,rw=206*fine,rh=328*fine,originX=103*fine,originY=266*fine;
  let left=rw,right=0,top=rh,bottom=0;
  const zbuf=new Float32Array(rw*rh).fill(-10),pixels=new Uint8ClampedArray(rw*rh*4);
  const parts=rest||bodies[id];

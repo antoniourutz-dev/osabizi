@@ -4,9 +4,10 @@ import {situations} from './rounds.mjs';
 import {exchange,rooms} from './visits.mjs';
 import {sectorTexts} from './errotuluak.mjs';
 import {taskFor} from './txanda.mjs';
-import {sectors,plans} from './wings.mjs';
+import {sectors} from './wings.mjs';
 import {cast} from './actors.mjs';
 import {menuButton} from './gidatu.mjs';
+import {floorMap} from './planoa.mjs';
 
 // Each destination has three chapters. A chapter can stay in progress for
 // several days. Revisiting a finished route rotates cases and visual exercises.
@@ -112,14 +113,14 @@ function lines(site,role,round,n){
 }
 export const routeId=(site,role)=>site.code+'-'+role;
 export const readRoute=(memory,site,role)=>memory.routes?.[routeId(site,role)]||{n:0,round:0,stars:[]};
-export function courseStep(memory,site,role){
- const record=readRoute(memory,site,role),{n,round}=record;
- const done=record.break||n===9;
- const phase=Math.floor((n-(done?1:0))/3),part=done?3:n%3;
- const style=order(site)[phase],seed=site.seed+round;
- const base={role,n,count:part,site,phase,part,round,chapter:chapterTitles(site)[phase],button:'Jarraitu'};
- if(done)return {...base,kind:'end',label:n===9?'Ibilbidea osatuta!':'Fasea osatuta!',button:'Amaitu'};
- const areas=areaSet(site,style,role,round),area=areas[part];
+// The nine tasks may be finished in any order: the daily shift picks them by
+// date, the walk takes them one after another. Older saves only hold a count.
+export const doneSteps=record=>record.done||Array.from({length:record.n},(_,i)=>i);
+export const doneIn=(record,phase)=>doneSteps(record).filter(i=>Math.floor(i/3)===phase).length;
+export function stepAt(site,role,round,index,n=index){
+ const phase=Math.floor(index/3),part=index%3,style=order(site)[phase],seed=site.seed+round;
+ const base={role,n,index,count:part,site,phase,part,round,chapter:chapterTitles(site)[phase],button:'Jarraitu'};
+ const area=areaSet(site,style,role,round)[part];
  if(role===22&&part<2){
   const item=sectorTexts(area)[(part+seed+phase)%2];
   return {...base,kind:'sign',item,zone:item.zone,where:item.room,label:item.type+' berrikusi',action:'Irakurri'}
@@ -128,20 +129,37 @@ export function courseStep(memory,site,role){
   const task=taskFor(role,site.clinic,seed);
   return {...base,kind:'practice',task,where:rooms[task.room][1],zone:sectors[rooms[task.room][0]],label:task.title,action:'Landu'}
  }
- const e=conversation(site,role,round,n);
+ const e=conversation(site,role,round,index);
  const who=e.sides[role].to,name=cast[who][0],where=rooms[e.room][1];
  return {...base,kind:role===22?'consult':'talk',e,who,name,where,zone:goal(e),label:name+' · '+where,action:'Hitz egin'}
 }
-export function earn(memory,step){
- const {site,role,n,round}=step;
+export function courseStep(memory,site,role){
+ const record=readRoute(memory,site,role),{n,round}=record,done=doneSteps(record);
+ if(record.break||n===9){
+  const last=done.at(-1)??0,phase=Math.floor(last/3);
+  return {role,n,index:last,site,phase,round,part:3,count:3,chapter:chapterTitles(site)[phase],kind:'end',label:n===9?'Ibilbidea osatuta!':'Fasea osatuta!',button:'Amaitu'}
+ }
+ let index=0;while(done.includes(index))index++;
+ return stepAt(site,role,round,index,n)
+}
+export function complete(memory,site,role,round,index){
  const record=(memory.routes??={})[routeId(site,role)]??={n:0,round:0,stars:[]};
- if(step.kind==='end'||record.n!==n||record.round!==round||record.break)return false;
- record.n++;record.break=record.n%3===0;
+ const done=doneSteps(record);
+ if(record.round!==round||done.includes(index)||index<0||index>8)return null;
+ record.done=[...done,index];record.n=record.done.length;
+ return record
+}
+export function earn(memory,step){
+ const {site,role,n,round,index}=step,record=readRoute(memory,site,role);
+ if(step.kind==='end'||record.n!==n||record.break)return false;
+ const saved=complete(memory,site,role,round,index);
+ if(!saved)return false;
+ saved.break=doneIn(saved,Math.floor(index/3))===3;
  return true
 }
 export function advance(memory,site,role){
  const record=readRoute(memory,site,role);
- if(record.n===9){record.n=0;record.round++;record.stars=[]}
+ if(record.n===9){record.n=0;record.done=[];record.round++;record.stars=[]}
  record.break=false
 }
 export function courseHeader({player,utilities,act,portrait},g){
@@ -153,16 +171,13 @@ export function courseHeader({player,utilities,act,portrait},g){
 export function courseMap({show,act,ico,memory},g,plan,zone){
  const record=readRoute(memory,g.site,g.role);
  const rows=chapterTitles(g.site).map((name,i)=>{
-  const count=Math.max(0,Math.min(3,record.n-3*i));
+  const count=doneIn(record,i);
   return '<li class="'+(i===g.phase?'present':'')+'"><i>'+(count===3?ico('Check',18):i+1)+'</i><span>'+name+'</span><b>'+count+'/3</b></li>'
  }).join('');
- const places=(g.site.clinic?['auzoan','auzob','auzoc']:['behea','atarian','lehena','bigarrena','hirugarrena']).map(id=>{
-  const p=plans[id];
-  return '<div class="mapFloor"><b>'+p.num+'</b>'+p.row.map(a=>'<span class="'+(zone===a?'mapHere ':'')+(a===g.zone?'mapDest':'')+'">'+(zone===a?ico('MapPin',14):'')+(a===g.zone?ico('Flag',14):'')+a.label+'</span>').join('')+'</div>'
- }).join('');
+ const places=floorMap({act,ico},{clinic:g.site.clinic,site:g.site,here:zone,target:g.zone});
  const words=record.stars.map(w=>'<details><summary>'+w+'</summary><p>'+dictionary[w].d+'</p></details>').join('');
  const trail=act('wtrail',ico('Footprints',18)+(memory.hideTrail?'Erakutsi puntu horiak':'Ezkutatu puntu horiak'),'pathToggle','aria-pressed="'+!memory.hideTrail+'"');
- show(g.site.name,'<div class="myPath" style="'+colors(g.site)+'"><ol>'+rows+'</ol><div class="mapLegend">'+ico('MapPin',17)+' Hemen zaude '+ico('Flag',17)+' Helmuga</div>'+places+trail+
+ show(g.site.name,'<div class="myPath" style="'+colors(g.site)+'"><ol>'+rows+'</ol>'+places+trail+
  '<p class="starList">'+ico('Star',17)+' Bildutako hitzak · '+record.stars.length+'</p><div class="routeWords">'+words+'</div><p class="note">Bilatu izar horiak eta hurbildu hitzak biltzeko. Plano hau jokorako asmatu dugu.</p></div>'+act('close','Jarraitu','action wide'),'route')
 }
 export function victory({act,ico,panel,memory},g){

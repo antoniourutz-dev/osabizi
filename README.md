@@ -100,12 +100,22 @@ Bi ospitale eta hamabost osasun-zentro daude. Atarien arkitektura, gelen kokapen
 Zentroen hautagailuan benetako joko-agertokiaren miniatura eta aukeratu duzun lanbideko pertsonaren izena ikus daitezke. Bisita gidatuen katalogoko AUOko Kanpo-kontsultek ere atari eta talde propioak dituzte. Bertara katalogotik bakarrik sar daiteke.
 
 
-## 14. bertsioa · Txanda laburra
+## 14. bertsioa · Leireren hamabi egoerak
 
-Osasun-langileentzako bost minutuko saioa. Aukeratu Txagorritxu eta Leire, eta sakatu **Hasi**. Zuzenean hasteko, erabili `?jokatu=leire&lana=laburra`. Jokalari berriei Leire agertuko zaie aukeratuta.
+`dist/laburra.mjs` fitxategiak hamabi egoera ditu. Bakoitzak hiru erantzun ditu: egokia, hizkuntza-akatsa duena (`hizk`) eta euskara zuzena baina tratu desegokia duena (`tratu`). 15. bertsiotik aurrera, ospitaleetako erizainaren txandetan agertzen dira. Zuzenean hasteko: `?jokatu=leire&lana=laburra`.
 
-- `dist/laburra.mjs` fitxategiak hamabi egoera ditu. Bakoitzak hiru erantzun ditu: egokia, hizkuntza-akatsa duena (`hizk`) eta euskara zuzena baina tratu desegokia duena (`tratu`). Akatsaren ondoren, solaskideak erreakzionatu egiten du.
-- Hiru maila daude. Lehenengoan bi aukera eta gaztelaniazko laguntza. Bigarrenean hiru aukera. Hirugarrenean esaldia zatika osatu behar da, eta bi zati sobera daude.
-- Huts egindakoak txandaren amaieran itzultzen dira, ahal denean beste solaskide batekin, eta hurrengo egunean berriro. Asmatutakoak 3, 7, 16 eta 35 egunera itzultzen dira. Dena gailuan bakarrik gordetzen da.
-- Egoera bat gehitzeko, errenkada bat idatzi eta exekutatu `node source/verify-laburra.mjs`. Probak luzera, zatiak, bideak eta memoria egiaztatzen ditu.
-- **Argitaratu aurretik**, euskara-teknikari batek eta erizain batek hamabi egoerak berrikusi behar dituzte.
+Egoera bat gehitzeko, errenkada bat idatzi eta exekutatu `node source/verify-laburra.mjs`. Euskara-teknikari batek eta erizain batek hamabi egoerak berrikusi behar dituzte.
+
+## 15. bertsioa · Eguneko txanda edozein zentrotan
+
+Fluxua: `Hasi` → zentroa → rola → pertsonaiaren fitxa → eguneko hiru zeregin → itxiera. Partida gordeta badago, `Jarraitu` ukitu bakarra da. Txandaren ondoren ez dago mugarik: beste txanda bat, libre ibili, beste zentro bat edo hitzak landu.
+
+- `dist/taldeak.mjs`: zentro × rol × izen taula bakarra. `dist/izenak.mjs` fitxategiak bertatik irakurtzen du, eta izenak behin bakarrik ordezkatzen ditu testu bakoitzean (lehen birritan egiten zen, eta «Oihanek» «Abelek» bihurtzen zen).
+- `dist/eguna.mjs`: motorra, DOMik gabe. Dataren, zentroaren eta rolaren arabera beti plan bera ematen du. Zereginen gakoak: `r:` ibilbideko zeregina, `s:` egoera, `l:` Leireren eszena, `d:` hitz baten errepasoa, `v:` bisita. Huts egindako hitzak 1, 3, 7 eta 16 egunera itzultzen dira.
+- `dist/hasiera.mjs`: hasiera, zentroak, rolak, fitxa, itxiera eta egunkaria. `dist/planoa.mjs`: plano grafikoa. `dist/itzulpenak.mjs`: gaztelaniazko itzulpen laburrak, hiztegian bakarrik erabiltzeko.
+- Zentro eta rol bakoitzaren bederatzi zereginak ez dira nahasten. Bederatziak osatuta, hurrengo egunean beste itzuli bat hasten da, eta fitxak ★ batekin gogoratzen ditu amaitutakoak.
+- Bisitak txanda extretan agertzen dira, eta zure rolak elkarrizketen erdian gutxienez parte hartzen duenean bakarrik.
+- Mailak: A2, bi aukera eta hitz lagungarria; B1, hiru aukera; B2, aukerarik gabe osatu behar da esaldia.
+- Datu guztiak `osabizi.1` gakoan gordetzen dira, `egun` atalean. 13. eta 14. bertsioetako partidek aurrera jarraitzen dute.
+
+`source/verify-eguna.mjs` fitxategiak 119 konbinazioak, izenen ordezkapena, berrogei eguneko simulazioa eta mailak egiaztatzen ditu.
