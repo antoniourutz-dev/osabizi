@@ -127,7 +127,7 @@ export function decorate(stage){
  if(cached?.site!==site)cached=kit(site);
  for(const sector of row){
   const [x,y]=stage.point(sector.x,3.66,-4.59);
-  if(x+10.5*s>=0&&x-10.5*s<w&&y+4*s>0&&y-4*s<h)c.drawImage(cached.roof,x-10.5*s,y-4*s,s*21,s*8);
+  if(!(stage.assembled&&(lobby||['auzoa','ospitalea'].includes(sector.key)))&&x+10.5*s>=0&&x-10.5*s<w&&y+4*s>0&&y-4*s<h)c.drawImage(cached.roof,x-10.5*s,y-4*s,s*21,s*8);
   if(!lobby){
    const [u,v]=stage.point(sector.x,0,4.633);
    if(u+10.5*s>=0&&u-10.5*s<w&&v+3*s>0&&v-3*s<h)c.drawImage(cached.mat,u-10.5*s,v-3*s,s*21,s*6)
@@ -143,7 +143,7 @@ function entrance(stage,edge){
  const [x,y]=stage.point(edge.pos[0],0,6.18);
  if(x< -4*s||x>stage.w+4*s||y>stage.h+s||y< -3*s)return;
  const left=edge.key==='auzob',side=left?-1:1;
- const front=stage.room==='auzoan';
+ const front=stage.assembled||stage.room==='auzoan';
  const width=left?2.36:3.26;
  const signX=side*(width*.5+1.24);
  function tile(a,b,w,h,color,r=.03){

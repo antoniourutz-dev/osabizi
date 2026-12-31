@@ -1,3 +1,4 @@
+import {roster,nameMap,wardNames} from './taldeak.mjs?v=13';
 // Local coordinates are in metres. +Y is up, +Z is the actor's front.
 export const cast=[
  ['Ane','Pazientea','ffc094','863c24','ffb621','4474a3','ffe5a0'],
@@ -31,15 +32,29 @@ export const cast=[
  ['Julen','Dentista','c88460','312b37','108cba','124b81','c3e3fb'],
  ['Alaia','Komunitateko erizaina','793e2a','34262c','20966a','266276','cff9cd']
 ];
+export const original=cast.map(a=>[...a]);
+export let teamIndex=0,localNames=s=>s,patients=wardNames[0];
+let people=[];
+export function setTeam(index){
+ if(teamIndex===index)return;
+ teamIndex=index;people=roster(index,original);
+ people.forEach((v,i)=>{
+  if(i===22)return;
+  cast[i]=v?[v.name,original[i][1],v.skin,v.hair,v.shirt,v.trouser,v.tone]:[...original[i]]
+ });
+ patients=wardNames[index===1?1:0];
+ localNames=nameMap(original,cast,index)
+}
 export function model(i){
+ const p=people[i];
  let [, ,skin,hair,shirt,pant]=cast[i],parts=[],joint='body';
  let b=(x,y,z,w,h,d,c,bevel=.016)=>parts.push([x,y,z,w,h,d,c,bevel,joint]);
  const ink='243245',sole='f8f6ea',black='2c1e2c',white='ffffff';
- let coat=[1,10,11,12].includes(i),nurse=i===2,worker=i===5,glasses=[1,4,6,12,16,20,24,27].includes(i);
+ let coat=[1,10,11,12].includes(i),nurse=i===2,worker=i===5,glasses=p?p.glasses:[1,4,6,12,16,20,24,27].includes(i);
  for(let k of [-1,1]){
   joint=k<0?'legL':'legR';
   b(k*.155,.32,0,.264,.51,.329,pant,.021);
-  b(k*.155,.111,.046,.289,.173,.427,i===0?'db5e44':(worker||i>5)?ink:'d3e8f6',.033);
+  b(k*.155,.111,.046,.289,.173,.427,i===0?(p?.edge||'db5e44'):(worker||i>5)?ink:'d3e8f6',.033);
   b(k*.155,.042,.046,.296,.074,.431,sole);
   joint=k<0?'armL':'armR';
   if(i===22){
@@ -49,16 +64,16 @@ export function model(i){
   }else b(k*.403,.875,0,.209,coat||worker||i===0||i>3?.418:.263,.32,shirt,.03);
   b(k*.405,.657,.01,.183,.309,.279,skin,.027);
   if(worker)b(k*.405,.757,0,.211,.075,.321,'fff2af');
-  if(i==0)b(k*.402,.694,0,.208,.089,.323,'f09718');
+  if(i==0)b(k*.402,.694,0,.208,.089,.323,p?.edge||'f09718');
  }
  joint='body';
  b(0,.791,0,.631,.622,.434,shirt,.041);
  b(0,1.116,0,.296,.214,.277,skin,.026);
  if(i===0||i===7||i===9){
-   b(0,1.044,-.089,.739,.184,.546,i===0?'f49024':'df4545',.062);
+   b(0,1.044,-.089,.739,.184,.546,p?.edge||(i===0?'f49024':'df4545'),.062);
    for(let k of [-1,1])b(k*.084,.95,.227,.03,.17,.036,sole);
-   b(0,.639,.211,.383,.172,.051,i===0?'ffa622':'ff827a');
-   if(i===0){b(0,.88,-.309,.53,.626,.305,'259790',.06);for(let k of [-1,1])b(k*.267,.925,.218,.088,.334,.061,'208984');}
+   b(0,.639,.211,.383,.172,.051,p?.detail?p.edge:(i===0?'ffa622':'ff827a'));
+   if(i===0){b(0,.88,-.309,.53,.626,.305,p?.edge||'259790',.06);for(let k of [-1,1])b(k*.267,.925,.218,.088,.334,.061,p?.edge||'208984');}
  }else if(i===6){
    b(0,.909,.204,.149,.369,.043,'fff2dc');b(0,.801,.228,.151,.078,.026,'427355');
  }else if(worker){
@@ -90,8 +105,8 @@ export function model(i){
    patch(-.036,.025,.248,.028,.023,'206644');
    for(let j=0;j<4;j++)patch(.035-j*.026,.057-j*.022,.255,.032,.011,pant);
  }else{
-   b(0,1.026,.218,.237,.148,.026,coat?'61bccd':white);
-   b(0,.923,.222,.1,.082,.021,coat?'419abf':white);
+   b(0,1.026,.218,.237,.148,.026,p?.edge||(coat?'61bccd':white));
+   b(0,.923,.222,.1,.082,.021,p?.edge||(coat?'419abf':white));
    if(coat){
      b(0,.582,0,.648,.302,.448,white);
      b(0,.728,.224,.036,.402,.018,'c4d2e3');
@@ -107,6 +122,24 @@ export function model(i){
      b(.149,.821,.25,.111,.02,.018,'8bb4ca');
    }
  }
+ if(p){
+  if(i===4||i===8||p.detail===2&&coat){
+   for(const k of [-1,1])b(k*.084,.918,.244,.041,.312,.034,p.clip);
+   b(0,.745,.264,.217,.151,.034,white);
+   b(0,.77,.293,.177,.034,.024,p.edge)
+  }
+  if(p.detail===1||nurse||worker){
+   for(const k of [-1,1]){
+    joint=k<0?'armL':'armR';
+    b(k*.401,.894,.004,.216,.047,.33,worker?'fff4ac':p.edge,.011)
+   }
+  }
+  joint='body';
+  if(i===3||nurse){
+   b(-.149,.681,.227,.181,.143,.029,p.detail?'e3f6f7':p.edge);
+   b(-.149,.752,.247,.181,.032,.018,p.edge)
+  }
+ }
  joint='head';
  b(0,1.511,0,.864,.803,.732,skin,.08);
  b(0,1.903,-.036,.947,.221,.803,hair,.054);
@@ -119,7 +152,7 @@ export function model(i){
    b(k*.294,1.403,.365,.122,.053,.019,i===2||i===5?'bf6249':'f58d78',.009);
    b(k*.208,1.68,.37,.147,.034,.023,hair,.006);
    if(glasses){
-     let x=k*.211,c=i===4?'783958':'2b3850';
+     let x=k*.211,c=p?.edge||(i===4?'783958':'2b3850');
      for(let j of [-1,1]){b(x+j*.16,1.526,.405,.031,.225,.037,c,.007);b(x,1.526+j*.1,.405,.311,.031,.037,c,.007)}
      b(k*.393,1.569,.242,.029,.036,.374,c);
    }
@@ -127,7 +160,67 @@ export function model(i){
  if(glasses)b(0,1.539,.406,.091,.032,.031,ink);
  b(0,1.322,.368,.114,.032,.023,'863d3d',.007);
  for(let k of [-1,1])b(k*.063,1.341,.369,.03,.031,.019,'813d39',.007);
- if([0,4,7,10,12,14,16,18,19,21,23,26,27,29].includes(i)){
+ if(p){
+  const style=p.style,tied=[5,13,15,17].includes(i);
+  if(!tied){
+   if(['bob','pony','braids','waves','side','part'].includes(style)){
+    const k=style==='part'?1:-1;
+    b(k*.167,1.845,.335,.593,.188,.181,hair,.039);
+    b(k*.377,1.751,.312,.191,.174,.179,hair,.035);
+    b(-k*.369,1.831,.337,.207,.196,.14,hair,.039)
+   }
+   if(style==='crop'||style==='fade'){
+    b(0,1.832,.33,.788,.127,.148,hair,.03);
+    if(style==='crop')for(let j=0;j<4;j++)b(-.311+.211*j,1.801+.048*(j%2),.357,.205,.135,.146,hair,.024)
+   }
+   if(style==='quiff'||style==='wave'){
+    b(-.096,1.932,.284,.814,.268,.369,hair,.058);
+    b(style==='wave'?-.222:.12,2.067,.14,.536,.169,.448,hair,.045);
+    b(.324,1.83,.322,.24,.191,.163,hair,.031)
+   }
+   if(style==='curls'||style==='waves'){
+    for(let j=0;j<5;j++){
+     const x=.206*(j-2),high=.074*((j+p.detail)%2);
+     b(x,1.874+high,.296,.243,.281,.342,hair,.069);
+     b(x,2.015-high,-.06,.273,.214,.615,hair,.059)
+    }
+   }
+   if(style==='bun'){
+    b(0,1.98,-.145,1.003,.267,.75,hair,.07);
+    b(.068,2.108,-.209,.524,.116,.519,p.clip,.054);
+    b(.068,2.235,-.242,.562,.282,.515,hair,.089)
+   }
+   if(p.woman&&i!==6&&style!=='bun')b(-.346,1.805,.443,.169,.057,.044,p.clip,.013)
+  }
+  if(style==='bob'||style==='waves'||style==='braids'||p.woman&&worker){
+   const braids=style==='braids';
+   b(0,1.415,-.297,1.009,braids?.46:.782,.394,hair,.067);
+   for(const k of [-1,1]){
+    b(k*.454,1.477,.059,.148,.591,.466,hair,.037);
+    if(braids||worker){
+     for(let j=0;j<3;j++)b(k*(.452+.021*(j%2)),1.395-j*.152,.185,.158,.185,.181,hair,.043);
+     b(k*.454,1.013,.185,.169,.057,.183,p.clip)
+    }
+   }
+  }
+  if(style==='pony'){
+   b(0,1.825,-.496,.38,.311,.267,p.clip,.051);
+   b(0,1.544,-.652,.553,.761,.332,hair,.073)
+  }
+  if(worker){
+   b(0,1.96,-.01,1.026,.321,.92,p.hat,.073);
+   b(0,1.819,.11,1.077,.108,1.204,p.hat,.043);
+   b(0,2.117,0,.162,.09,.856,p.hat,.031);
+   b(0,1.962,.458,.27,.112,.037,white,.019);
+   b(0,1.962,.482,.191,.052,.022,p.edge)
+  }
+  if(p.beard===1||i===6)b(0,1.4,.386,.261,.078,.045,hair,.017);
+  if(p.beard>1){
+   b(0,1.17,.23,.683,p.beard===2?.138:.185,.318,hair,.05);
+   for(const k of [-1,1])b(k*.376,1.304,.253,.107,.257,.231,hair,.025)
+  }
+  if(p.woman&&p.detail)for(const k of [-1,1])b(k*.465,1.364,.152,.073,.085,.077,p.clip,.017)
+ }else if([0,4,7,10,12,14,16,18,19,21,23,26,27,29].includes(i)){
    b(-.202,1.812,.341,.623,.172,.164,hair,.034);
    b(-.379,1.711,.33,.209,.191,.159,hair,.03);
    b(.383,1.807,.334,.227,.23,.145,hair,.031);
@@ -188,7 +281,7 @@ export function model(i){
    b(0,1.817,.034,1.067,.109,.89,'7ae6cc',.039);
    for(let k of [-1,1])b(k*.253,1.911,.413,.094,.051,.035,'b8fef3')
  }
- if(i===10||i===12||i===14){
+ if(!p&&(i===10||i===12||i===14)){
    b(0,1.767,-.434,.59,.429,.484,hair,.088);
    for(let k of [-1,1])b(k*.476,1.331,.307,.095,.086,.084,i===14?'9dfcea':'fcc54d');
    if(i===10)b(-.334,1.816,.445,.203,.09,.047,'ffd966');
@@ -217,8 +310,8 @@ export function model(i){
  }
  if([16,18,19,20,21].includes(i)){
    joint='head';
-   if(i===19||i===16)b(.13,2.077,-.169,.646,.46,.575,hair,.092);
-   if(i===21)for(let k of [-1,1])b(k*.403,1.885,-.32,.427,.438,.388,hair,.084);
+   if(!p&&(i===19||i===16))b(.13,2.077,-.169,.646,.46,.575,hair,.092);
+   if(!p&&i===21)for(let k of [-1,1])b(k*.403,1.885,-.32,.427,.438,.388,hair,.084);
    if(i===18)b(-.321,1.823,.373,.241,.124,.131,'f4eda5');
    joint='body';
    b(-.185,.77,.219,.095,.259,.067,white);b(-.184,.761,.238,.116,.127,.067,i===16?'ffbf4a':'5091c0');
@@ -235,8 +328,8 @@ export function model(i){
  }
  if([23,24,25,26,27,28,29].includes(i)){
    joint='head';
-   if(i===23||i===29)b(-.089,2.008,-.25,.601,.378,.478,hair,.077);
-   if(i===25||i===28)b(.117,1.951,.273,.678,.183,.342,hair,.029);
+   if(!p&&(i===23||i===29))b(-.089,2.008,-.25,.601,.378,.478,hair,.077);
+   if(!p&&(i===25||i===28))b(.117,1.951,.273,.678,.183,.342,hair,.029);
    joint='body';
    b(-.153,.88,.231,.117,.258,.049,'fff7db');
    b(-.153,.94,.266,.087,.054,.032,'ef8550')

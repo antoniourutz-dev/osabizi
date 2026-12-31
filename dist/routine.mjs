@@ -1,4 +1,4 @@
-import {plans,sectors,sectorAt} from './wings.mjs';
+import {plans,sectors,sectorAt,relocated} from './wings.mjs';
 import {rooms} from './visits.mjs';
 import {cast} from './actors.mjs';
 import {walkable,route,walk,face,easeWalk,move,canReach} from './map.mjs';
@@ -83,15 +83,16 @@ export function freePosition(all,a,[x,z]){
  }
  return [x,z]
 }
-export const deskPosition=(all,player,zone)=>freePosition(all,player,[zone.x-5.18,-.182]);
+export const deskPosition=(all,player,zone)=>freePosition(all,player,[zone.x-5.18*zone.hand,-.182]);
 export function populate(floor,role,start){
  const all=cast.map((_,id)=>({id,x:0,z:0,walk:-1,absent:true,steps:[],size:id===9?.741:1,floor}));
  place(all[role],...start);all[role].home=start;
- for(const [id,x,z,...stops] of posts[floor]){
+ for(const [id,X,Z,...route] of posts[floor]){
+  const [x,z]=relocated(floor,[X,Z]),stops=route.map(p=>relocated(floor,p));
   const a=all[id];a.home=[x,z];a.calls=stops;a.index=0;a.delay=id===22?24:1.5+Math.random()*7;
   const errand=errands[floor]?.find(row=>row[0]===id);
   if(errand){
-   a.errand=errand;a.calls=[errand[2]];a.delay=5+Math.random()*9
+   a.errand=errand;a.calls=[relocated(floor,errand[2])];a.delay=5+Math.random()*9
   }
   if(role===id)continue;
   place(a,...freePosition(all,a,[x,z]));
@@ -123,18 +124,18 @@ const atZone=e=>sectors[rooms[e.room][0]];
 export const inHall=e=>['kitchen','linen','workshop','surgery','lab'].includes(e.room)&&e.people.some(n=>[0,6,7,9].includes(n));
 export function targetPoint(e){
  const s=atZone(e);
- if(inHall(e))return [s.x+(s.left===e.room?-4.76:4.76),2.88];
+ if(inHall(e))return [s.x+s.hand*(s.left===e.room?-4.76:4.76),2.88];
  if(s.key==='atarian')return e.room==='transfer'?[4.52,-1.18]:[.07,.08];
  if(s.key==='ospitalea'||s.key==='auzoa'){
   const pos={desk:[-4.34,-.16],localDesk:[-4.34,-.16],passage:[.6,.38],localPassage:[.44,.65],localWait:[-4.31,2.78],wait:[-4.31,2.78],lift:[1.23,-1.88],chair:[4.23,1.94],localForms:[4.81,-.42]};
-  const [x,z]=pos[e.room]||[3.4,.53];return [s.x+x,z]
+  const [x,z]=pos[e.room]||[3.4,.53];return [s.x+x*s.hand,z]
  }
- const [x,z]=rooms[e.room][3];return [s.x+x,z]
+ const [x,z]=rooms[e.room][3];return [s.x+x*s.hand,z]
 }
 export function stationPerson(all,id,e,me){
  const a=all[id],[x,z]=targetPoint(e),s=atZone(e);
  const desk=id===4&&['desk','localDesk'].includes(e.room);
- const dest=desk?[s.x-5.58,-2.62]:e.room==='bay'&&id===6?[2.05,-.42]:e.room==='bay'&&id===15?[-.25,.8]:[x,z];
+ const dest=desk?[s.x-5.58*s.hand,-2.62]:e.room==='bay'&&id===6?[2.05,-.42]:e.room==='bay'&&id===15?[-.25,.8]:[x,z];
  if(a.absent)entrance(all,a,dest);
  stop(a);a.leaving=a.returning=false;a.task=true;
  const target=freePosition(all,a,dest);

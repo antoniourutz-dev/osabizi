@@ -1221,3 +1221,13 @@ button.shiftTask:hover{border-color:#098878}
 .routeWords details[open]{width:100%}
 .routeWords summary{color:var(--site);cursor:pointer}
 .routeWords details p{font-weight:500;line-height:1.35;margin-top:3px}
+
+/* Erretratuaren azpian izena eta lanbidea beti batera. */
+.picker .role:not(.technician) .photo{margin-bottom:0}
+.roleName{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.07;gap:3px;max-width:100%}
+.roleName b{font-size:1.04em}
+.roleName small{font-size:.865em;color:#3b6170;font-weight:800;-webkit-text-stroke:0;letter-spacing:-.02em}
+.role[aria-pressed=true] .roleName small{color:#00675e}
+.picker .role:not(.technician) .badge{top:8px;bottom:auto}
+@media (max-width:760px){.roleName b{font-size:.99em}.roleName small{font-size:.82em}.roleName{gap:2px}}
+@media (max-height:530px) and (orientation:landscape){.roleName{gap:1px}.roleName b,.roleName small{font-size:.94em}}

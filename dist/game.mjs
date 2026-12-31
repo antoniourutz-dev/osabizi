@@ -6,7 +6,8 @@ import {styles} from './esaldiak.mjs';
 import {apFloor} from './wings.mjs';
 import {stroll} from './stroll.mjs';
 import {areas,collections as baseCollections,practice,firstActor,objects} from './areas.mjs';
-import {cast} from './actors.mjs';
+import {cast,original,teamIndex,localNames} from './actors.mjs';
+import {buildPose,rw,rh} from './voxels.mjs?v=13';
 import {Stage,project,clamp} from './stage.mjs';
 import {rooms,draw,catalogue} from './visits.mjs';
 import {units,hospitals,centre,sources,rules,compatible} from './centres.mjs';
@@ -40,7 +41,45 @@ try{const read=JSON.parse(localStorage.getItem(KEY));if(read?.done&&Array.isArra
 const seen=new Set(prefs.seen.filter(w=>Object.hasOwn(words,w)));
 const visit=()=>live||routes[role][episode],story=()=>visit().story,step=()=>live?node().sides[role]:story()[index],me=()=>actors[role],currentTarget=()=>target(step().to);
 const target=k=>typeof k==='number'?actors[k]:places[k];
-const portraitUrl=id=>'art/p'+id+'.webp'+(id===22?'?v=12':'');
+// A portrait is taken from the very same voxel body as the walking actor.
+// Keep Eneko's original studio portrait in every centre.
+const faces=new Map();
+function portraitUrl(id){
+ if(!teamIndex||id===22)return 'art/p'+id+'.webp'+(id===22?'?v=13':'');
+ const key=teamIndex+':'+id;
+ if(faces.has(key))return faces.get(key);
+ const pose=buildPose(id,-4,-1,0,false,false,0);
+ const frame=document.createElement('canvas'),size=154;
+ frame.width=frame.height=size;
+ frame.getContext('2d').putImageData(new ImageData(pose.pixels,rw,rh),-(rw-size)/2,8-pose.top);
+ const url=frame.toDataURL('image/webp',.94);
+ if(faces.size>=48)faces.delete(faces.keys().next().value);
+ faces.set(key,url);return url
+}
+
+// Dialogue text is shared by the walking, bedside, quiz and visit modes.
+// Process new text nodes only. Never change command identifiers, URLs,
+// answer indices, saved progress or the word being used as a dictionary key.
+function adapt(node){
+ if(node.nodeType===3){
+  const next=localNames(node.data);
+  if(next!==node.data)node.data=next;
+ }else if(node.nodeType===1&&node.tagName!=='svg'){
+  for(const key of ['aria-label','title']){
+   const s=node.getAttribute(key);
+   if(s&&s!==localNames(s))node.setAttribute(key,localNames(s))
+  }
+  for(const child of node.childNodes)adapt(child)
+ }
+}
+new MutationObserver(changes=>{
+ if(!teamIndex)return;
+ for(const change of changes){
+  if(change.type==='childList'){
+   for(const node of change.addedNodes)adapt(node)
+  }else adapt(change.target)
+ }
+}).observe($('game'),{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['aria-label','title']});
 const portrait=(id,cl='avatar')=>'<img class="'+cl+'" alt="" src="'+portraitUrl(id)+'" style="--tone:#'+cast[id][6]+'">';
 const act=(cmd,body,cl='action',att='')=>'<button class="'+cl+'" data-cmd="'+cmd+'" '+att+'>'+body+'</button>';
 const square=(cmd,icon,name,extr='')=>act(cmd,ico(icon,24),'round '+extr,'aria-label="'+name+'" title="'+name+'"');
@@ -163,7 +202,7 @@ function startLive(id){
  sheet.close();
  const v=draw(baseRole===22?0:baseRole,prefs.bag||{},id,id?chosenSite:null,local?'ap':'hospital');
  local=v.centre.kind==='ap';
- resetBoard();live=v;role=baseRole=v.start;index=0;dock.hidden=true;chosenSite=v.centre.key;
+ resetBoard();stage.team(campusFor(local,v.centre.key).index);live=v;role=baseRole=v.start;index=0;dock.hidden=true;chosenSite=v.centre.key;
  prefs.bag??={};prefs.bag[role]=[...(prefs.bag[role]||[]).filter(k=>k!==v.id),v.id];prefs.last=role;
  prefs.lastAP=v.centre.kind==='ap'?v.centre.key:prefs.lastAP;save();role=v.first;
  goRoom(true)
@@ -178,7 +217,7 @@ async function goRoom(first=false){
  }
  learn(jobs[role]);
  const together=prior&&prior.room===e.room&&prior.people.every(p=>e.people.includes(p))&&!e.privacy;
- const freshMap=stage.room!==zone;
+ const freshMap=stage.room!==zone||stage.assembled;
  pausedWorld=true;
  if(freshMap){
   $('loading').querySelector('strong').textContent=label+'…';
@@ -312,7 +351,7 @@ function liveQuest(){
 }
 
 function resetBoard(){
- stage.site=null;
+ stage.showcase=false;stage.site=null;
  held.clear();arrivalAt=0;actors=newCast();payload='';liftState='';following=null;score=0;assists=0;
  walking=false;pan.x=pan.y=0;zFactor=1;panel.innerHTML='';$('tip').hidden=true;
 }
@@ -332,16 +371,31 @@ function choose(n,ep){
  const lobby=local?'auzoa':'ospitalea';
  chosenSite=activeSite().key;
  const epoch=renderEpoch;
- stage.setRoom(lobby).catch(()=>{if(epoch===renderEpoch&&local){local=false;choose(n,ep);notify('Ezin izan da osasun-zentroa kargatu.')}});setMap(lobby);cameraJump=true;
+ resetBoard();stage.showcase=true;stage.site=activeSite();stage.team(stage.site.index);
+ const changing=stage.loadedId!==stage.site.code+':'+lobby;
+ if(changing){
+  $('loading').querySelector('strong').textContent=stage.site.name+'…';
+  $('loading').hidden=false;pausedWorld=true
+ }
+ stage.setRoom(lobby).then(()=>{
+  if(epoch!==renderEpoch)return;
+  pausedWorld=false;$('loading').hidden=true;cameraJump=true
+ }).catch(()=>{
+  if(epoch!==renderEpoch)return;
+  $('loading').hidden=true;pausedWorld=false;
+  show('Ezin izan da zentroa kargatu',act('roles',ico('RotateCcw',17)+'Saiatu berriro','action wide')+act('centres',ico('MapPin',17)+'Aldatu zentroa','soft wide'),'retryload')
+ });
+ setMap(lobby);cameraJump=true;
  $('brand').querySelector('p').textContent=local?'Osasuna euskaraz':'Ospitalean euskaraz';
- resetBoard();stage.site=activeSite();mode='menu';role=n;episode=ep??prefs.episodes[n]??0;index=0;
+ mode='menu';role=n;episode=ep??prefs.episodes[n]??0;index=0;
  header();dock.hidden=false;
  while(actors.length<22)actors.push({id:actors.length,absent:true,steps:[],walk:-1});
  actors[22]={...actors[0],id:22,x:.68,z:3.35,yaw:-.31};
+ if(stage.site.hand<0)for(const a of actors)if(!a.absent){a.x=-a.x;a.yaw=-.4-a.yaw}
  const cards=jobsList.map(i=>{
   const [name,label,,,,,tone]=cast[i];
   let completed=i===22?Object.keys(prefs.walkBag?.audited||{}).length:Number(catalogue.some(v=>v.start.includes(i)&&prefs.done['v:'+v.id]))+Number(!!prefs.done[i+':0'])+Number(!!prefs.done[i+':1']);
-  return act('pick:'+i,'<span class="photo" style="--tone:#'+tone+'"><img alt="" src="'+portraitUrl(i)+'"></span>'+(i===22?'<span class="techLabel"><b>'+name+'</b><small>Euskara-<wbr>teknikaria</small></span>':label)+(i===role?'<span class="selectmark">'+ico('Check',18)+'</span>':'')+(completed?'<span class="badge">'+ico('Star',14)+'</span>':''),'role'+(i===22?' technician':''),'aria-label="'+label+', '+name+'" aria-pressed="'+(i===role)+'"')
+  return act('pick:'+i,'<span class="photo" style="--tone:#'+tone+'"><img alt="" src="'+portraitUrl(i)+'"></span>'+(i===22?'<span class="techLabel"><b>'+name+'</b><small>Euskara-<wbr>teknikaria</small></span>':'<span class="roleName"><b>'+name+'</b><small>'+label+'</small></span>')+(i===role?'<span class="selectmark">'+ico('Check',18)+'</span>':'')+(completed?'<span class="badge">'+ico('Star',14)+'</span>':''),'role'+(i===22?' technician':''),'aria-label="'+label+', '+name+'" aria-pressed="'+(i===role)+'"')
  }).join('');
  const site=activeSite(),first=courseStep(prefs.walkBag||{},site,role);
  const swap='<div class="startHint" aria-live="polite"><small>'+cast[role][0]+' · '+(first.phase+1)+'. fasea'+'</small><strong>'+first.label+'</strong></div>';
@@ -355,7 +409,7 @@ function startWalk(start=live?baseRole:role,task=''){
  ++renderEpoch;resetBoard();live=null;role=baseRole=start;mode='roam';pausedWorld=false;
  prefs.walkBag??={};prefs.last=start;prefs.lastClinic=local;save();index=0;
  dock.hidden=true;$('brand').hidden=true;pins.hidden=false;pinInfo=[];pins.replaceChildren();
- stage.site=activeSite();
+ stage.site=activeSite();stage.team(stage.site.index);
  tour=stroll({look:activeSite,site:task==='bidea'?activeSite():null,stage,act,ico,portrait,square,utility,player,panel,utilities,pins,sheet,show,notify,held,reduced,ambulance,
    memory:prefs.walkBag,learn,save,seen,options,word:wordView,startGuided:task==='gidatua',startPractice:task==='praktika',startAgenda:task==='txanda',startBed:task==='ohea',
    changed(n){role=baseRole=n;prefs.last=n;learn(jobs[n]);save()},
@@ -396,7 +450,7 @@ function resumeWalk(ok){
 }
 function begin(free=false){
  if(live)choose(baseRole);
- stage.setRoom('ospitalea');setMap('ospitalea');cameraJump=true;
+ stage.showcase=false;stage.setRoom('ospitalea');setMap('ospitalea');cameraJump=true;
  resetBoard();mode=free?'free':'map';index=0;dock.hidden=true;
  prefs.last=role;prefs.episodes[role]=episode;save();learn(jobs[role]);
  if(!free&&role===5&&!episode)liftState='broken';
@@ -417,7 +471,7 @@ function quest(){
 let missions=[],at=0,markers=[],miss=false,solved=0,feedback='';
 function beginFind(){
  if(live)choose(baseRole);
- stage.setRoom('ospitalea');setMap('ospitalea');cameraJump=true;
+ stage.showcase=false;stage.setRoom('ospitalea');setMap('ospitalea');cameraJump=true;
  sheet.close();resetBoard();mode='find';index=0;at=0;solved=0;
  missions=shuffle(errands.filter(r=>r[0]!==role)).filter(([id],i,list)=>list.findIndex(r=>r[0]===id)===i).slice(0,3);
  dock.hidden=true;header();findTask()
@@ -1128,18 +1182,18 @@ function frame(stamp){
 }
 window.addEventListener('resize',()=>{stage.resize();cameraJump=true});
 try{
- await Promise.all([stage.load(),document.fonts.ready]);
  const params=new URLSearchParams(location.search);
  const name=params.get('jokatu')?.toLowerCase();
- const direct=[0,1,2,3,4,5,22].find(id=>cast[id][0].toLowerCase()===name);
  const launch=campuses.find(s=>s.code===params.get('zentroa'));
  if(launch)selectSite(launch);
+ else local=params.has('lekua')?params.get('lekua')==='auzoa':!!prefs.lastClinic;
+ stage.site=activeSite();stage.showcase=true;stage.team(stage.site.index);
+ await Promise.all([stage.load(),document.fonts.ready]);
+ const direct=jobsList.find(id=>[cast[id][0],original[id][0]].some(n=>n.toLowerCase()===name));
  if(direct!==undefined){
-  if(!launch)local=params.get('lekua')==='auzoa';
   startWalk(direct,params.get('lana')||'bidea')
  }else{
   const prior=jobsList.includes(prefs.last)?prefs.last:0;
-  local=!!prefs.lastClinic;
   choose(prior);camera(1);stage.render(onFloor(actors),role,0,true,effects);refreshPins();$('loading').hidden=true
  }
  ready=true;requestAnimationFrame(animate);

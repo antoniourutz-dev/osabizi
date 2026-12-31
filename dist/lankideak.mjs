@@ -20,7 +20,7 @@ export function localCaller(e,actors,me,zone){
  if(e.people[1]!==me.id||id===9||!canVisit(actors[id],zone))return false;
  if(publicVoice(id)){
   if(me.z<1.46&&['zerbitzuak','kirurgia','solairua','farmazia'].includes(zone.key)&&
-   (inHall(e)||['kitchen','linen','surgery','workshop','lab'].includes(me.x<zone.x?zone.left:zone.right)))return false;
+   (inHall(e)||['kitchen','linen','surgery','workshop','lab'].includes((me.x-zone.x)*zone.hand<0?zone.left:zone.right)))return false;
  }
  return true
 }
@@ -81,7 +81,7 @@ export function rememberArrival(zone,script,memory,role=22){
 function behindDesk(me){
  if(me.id!==4||me.z> -2.22)return false;
  const s=sectorAt(me.floor,me.x);
- return ['ospitalea','auzoa'].includes(s.key)&&me.x-s.x< -3&&me.x-s.x> -8.3
+ return ['ospitalea','auzoa'].includes(s.key)&&(me.x-s.x)*s.hand< -3&&(me.x-s.x)*s.hand> -8.3
 }
 function deskSpot(me,others){
  for(const dx of [0,.92,-.92,1.3,-1.3]){

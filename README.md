@@ -87,3 +87,12 @@ Aukeratu lehenengo txartela, **Eneko · Euskara-teknikaria**, eta sakatu **Menua
 - Erradiografiak, Mikael Häggström, Wikimedia Commons, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). [Eskua](https://commons.wikimedia.org/wiki/File:X-ray_of_normal_hand_by_dorsoplantar_projection.jpg), [ukondoa](https://commons.wikimedia.org/wiki/File:X-ray_of_normal_elbow_by_anteroposterior_projection.jpg), [belauna aurretik](https://commons.wikimedia.org/wiki/File:X-ray_of_a_normal_knee_by_anteroposterior_projection.jpg) eta [belauna albotik](https://commons.wikimedia.org/wiki/File:X-ray_of_a_normal_knee_by_lateral_projection.jpg). Irudiak WebP formatura bihurtu dira. Zirkulua aparte marrazten da.
 - `npm test` aginduak proba guztiak exekutatzen ditu. `source/verify-txanda.mjs` probak zereginak, deiak, egutegia eta gorde eta berreskuratzeko aukera egiaztatzen ditu.
 
+
+## 13. bertsioa · Zentro bakoitzak bere taldea
+
+Bi ospitale eta hamabost osasun-zentro daude. Atarien arkitektura, gelen kokapena eta pertsonaien izenak fikziozkoak dira. Ez dira benetako eraikinen planoak edo langileen zerrendak. Zentro batetik bestera joateko, sakatu hautatutako zentroaren izena hasierako pantailan. Olarizu zuzenean ikusteko, erabili `?zentroa=oz10` eta Salburua ikusteko, `?zentroa=oz11`. Zentro eta lanbide bakoitzak bere aurrerapena gordetzen du.
+
+- `zentroak.mjs` fitxategiak harreraren diseinua, erakusmahaiaren aldea eta gelen ordena lotzen ditu. `wings.mjs` eta `map.mjs` moduluek ateak, langileen postuak, oheak eta oztopoak egokitzen dituzte.
+- `source/harrerak.py` eta `source/modules.py` fitxategiek atariak eta gainerako moduluak sortzen dituzte. `bash source/render-modules.sh oz11` aginduak Salburuko ataria bakarrik sortzen du. Modulu bakoitzak kolorea eta sakonera gordetzen ditu .obz fitxategi berean. `eraikinak.mjs` moduluak uneko solairua muntatzen du.
+- `taldeak.mjs` eta `actors.mjs` fitxategiek zentroko pertsonaiak, jantziak eta izenen deklinabidea definitzen dituzte. Eneko bera da beti. `npm test` aginduak oinarrizko probak egiten ditu. `ALL_COURSES=1 node source/verify-bidea.mjs` aginduak 119 ibilbideak egiaztatzen ditu.
+

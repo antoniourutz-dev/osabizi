@@ -1,4 +1,4 @@
-import {cast,model} from './actors.mjs?v=12';
+import {cast,model,setTeam,teamIndex} from './actors.mjs?v=13';
 const {cos,sin,PI,abs,max,min,round,floor,atan2,hypot}=Math;
 export const clamp=(n,lo,hi)=>max(lo,min(hi,n));
 const a=-PI/8,p=31.5*PI/180,ca=cos(a),sa=sin(a),cp=cos(p),sp=sin(p),cot=cp/sp;
@@ -7,7 +7,11 @@ export {ca,sa,sp,cot};
 export function project(x,y,z){return [ca*x-sa*z,(sa*x+ca*z)*sp-y*cp,(sa*x+ca*z)*cp+y*sp]}
 let badge;
 export function setBadge(texture){badge=texture}
-const bodies=cast.map((_,i)=>model(i));
+let bodies=cast.map((_,i)=>model(i));
+export function dress(index){
+ if(index===teamIndex)return;
+ setTeam(index);bodies=cast.map((_,i)=>model(i))
+}
 export const density=102,rw=206,rh=328,originX=103,originY=266;
 // Each character has five independent joints. Project the three front-facing
 // sides of each voxel into a local z buffer. Cache quantised walk poses.
@@ -81,9 +85,11 @@ export function buildPose(id,yaw,phase,turn,sitting,blink,greeting,rest=null){
 // Bed dimensions match rooms.py. The head has its own pitch and the blanket
 // follows the body, above the mattress and behind the footboard.
 export function bedPose(index,covered,blink){
- const [id,skin,hair,gown]=[
+ const [id,skin,hair,gown]=(teamIndex===1?[
+  [6,'c5865c','b7b1a2','b8d5f7'],[7,'efac7b','894329','cde9d2'],[19,'9a6242','35283a','e7cbf3']
+ ]:[
   [3,'f2b189','e0d9ce','adeadd'],[7,'bb7351','352436','ffded8'],[8,'f4b77a','855737','b5e3ef']
- ][index];
+ ])[index];
  const parts=[];
  for(const [x,y,z,w,h,d,c,b,g] of bodies[id]){
   if(g!=='head')continue;

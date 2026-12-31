@@ -1,7 +1,8 @@
+import {assemble} from './eraikinak.mjs';
 import {decorate} from './itxura.mjs';
 import {plans} from './wings.mjs';
 import {cast} from './actors.mjs';
-import {setBadge,project,clamp,ca,sa,sp,cot,buildPose,bedPose,density,rw,rh,originX,originY} from './voxels.mjs?v=12';
+import {dress,setBadge,project,clamp,ca,sa,sp,cot,buildPose,bedPose,density,rw,rh,originX,originY} from './voxels.mjs?v=13';
 export {project,clamp};
 const {cos,sin,PI,abs,max,min,round,floor,atan2}=Math;
 const units=40,fieldHeight=24;
@@ -17,10 +18,11 @@ export class Stage{
   // Never send positions or camera state to the worker. They always use this frame.
   if(typeof Worker!=='undefined'){
    try{
-    const w=new Worker(new URL('./pose-worker.mjs?v=12',import.meta.url),{type:'module'});
+    const w=new Worker(new URL('./pose-worker.mjs?v=13',import.meta.url),{type:'module'});
     this.worker=w;
     w.onmessage=({data})=>{
      const {key,id,pose}=data;
+     if(!key.startsWith((this.teamIndex??0)+':')){this.busy=null;this.pump();return}
      this.keepPose(key,pose);
      const view=this.views[id];
      if(view.needsPose)view.latest=pose;
@@ -29,6 +31,14 @@ export class Stage{
     w.onerror=()=>{w.terminate();this.worker=null;this.busy=null;this.queue.clear()}
    }catch{this.worker=null}
   }
+ }
+ team(index){
+  if(this.teamIndex===index)return;
+  this.teamIndex=index;
+  dress(index);
+  this.worker?.postMessage({team:index});
+  this.cache?.clear();this.queue?.clear();this.patients?.clear();
+  for(const view of this.views||[]){view.prev=view.latest=view.angle=null;view.needsPose=false}
  }
  keepPose(key,pose){
   if(this.cache.size>=52)this.cache.delete(this.cache.keys().next().value);
@@ -42,7 +52,7 @@ export class Stage{
   this.worker.postMessage(job)
  }
  pose(view,id,yaw,step,turn,sitting,blink,greeting){
-  const key=[id,yaw,step,turn,+!!sitting,+!!blink,greeting].join(':');
+  const key=[this.teamIndex??0,id,yaw,step,turn,+!!sitting,+!!blink,greeting].join(':');
   const hit=this.cache.get(key);
   if(hit){
    this.queue.delete(id);view.needsPose=false;view.latest=null;
@@ -71,7 +81,7 @@ export class Stage{
    const texture=tex.getImageData(0,0,64,64).data;
    setBadge(texture);this.worker?.postMessage({texture})
   });
-  await Promise.all([this.setRoom('ospitalea'),pin]);this.resize()
+  await Promise.all([this.setRoom(this.site?.clinic?'auzoa':'ospitalea'),pin]);this.resize()
  }
  async prepare(key){
   if(plans[key]?.row.length>1){
@@ -107,11 +117,14 @@ export class Stage{
  }
  async setRoom(key){
   const revision=this.turn=(this.turn||0)+1;
-  if(this.room===key)return;
-  const scene=await this.prepare(key);
+  const custom=this.site&&(plans[key]?.row.length>1||this.showcase&&['ospitalea','auzoa'].includes(key));
+  const id=custom?this.site.code+':'+key:key;
+  if(this.room===key&&id===this.loadedId)return;
+  const scene=await (custom?assemble(key,this.site):this.prepare(key));
   if(this.turn!==revision)return;
   if(plans[this.room]?.row.length>1)this.rooms.delete(this.room);
-  Object.assign(this,scene);this.room=key;
+  if(this.assembled&&this.base!==scene.base)this.base.width=1;
+  Object.assign(this,scene);this.room=key;this.loadedId=id;this.assembled=!!scene.assembled;
   this.queue.clear();
   for(const v of this.views){v.prev=v.latest=v.angle=null;v.needsPose=false}
  }
@@ -158,7 +171,7 @@ export class Stage{
   this.c.drawImage(frame,x-originX*rate,y-originY*rate,rw*rate,rh*rate)
  }
  shadow(actor,active,tick){
-  if(actor.sitting||((this.room==="ospitalea"||this.room==="auzoa")&&actor.x< -3&&actor.z<-1.95&&actor.x> -8.7))return;
+  if(actor.sitting||((this.room==="ospitalea"||this.room==="auzoa")&&actor.x*(this.site?.hand||1)< -3&&actor.z<-1.95&&actor.x*(this.site?.hand||1)> -8.7))return;
   const c=this.c,[x,y]=this.point(actor.x,0,actor.z),s=this.scale*actor.size;
   c.save();c.translate(x,y);c.scale(s,s*.53);
   if(active){

@@ -6,13 +6,14 @@ import {dateKey,shift,taskFor,todaysSigns} from './txanda.mjs';
 import {practiceSession} from './praktika.mjs';
 import {editorial} from './berrikusi.mjs';
 import {sectorTexts} from './errotuluak.mjs';
-import {plans,sectorAt,sectors,linkTo,arrivalPoint,landing,apFloor} from './wings.mjs';
+import {campusFor} from './zentroak.mjs';
+import {arrangeBuildings,plans,sectorAt,sectors,linkTo,arrivalPoint,landing,apFloor} from './wings.mjs';
 import {project,clamp} from './stage.mjs';
 import {rooms} from './visits.mjs';
 import {cast} from './actors.mjs';
 import {jobs} from './stories.mjs';
 import {objects} from './areas.mjs';
-import {setMap,walkable,face,approach,route,walk,easeWalk,canReach} from './map.mjs';
+import {rebuildMaps,setMap,walkable,face,approach,route,walk,easeWalk,canReach} from './map.mjs';
 import {onFloor} from './life.mjs';
 import {deal,availableIn,situations} from './rounds.mjs';
 import {styles} from './esaldiak.mjs';
@@ -28,6 +29,8 @@ const facePair=(a,b)=>{
  const dx=a.x<b.x?1:-1;a.yaw=-PI/8+dx*.92;b.yaw=-PI/8-dx*.92
 };
 export function stroll(api,role,initial){
+ const siteFor=ap=>api.look?.(ap)||(api.site?.clinic===ap?api.site:campusFor(ap));
+ if(arrangeBuildings(siteFor(false),siteFor(true)))rebuildMaps();
  const {stage,act,ico,portrait,square,utility,player,panel,utilities,pins,sheet,show,notify,held,reduced,ambulance}=api;
  const $=s=>document.getElementById(s);
  let floor,plan,zone,me,people=[],offer=null,carry=null,trip=null,reading=false,loading=false;
@@ -271,8 +274,8 @@ export function stroll(api,role,initial){
   if(visitor)leaveContact()
   due=now+.65;
   const goal=z.key==='atarian'?(t.index?[3.28,-1.69]:[.38,1.88]):
-   (!t.index&&['auzoa','ospitalea'].includes(z.key))?[z.x-2.95,3.24]:
-   [z.x+(t.index?4.51:-4.46),2.64];
+   (!t.index&&['auzoa','ospitalea'].includes(z.key))?[z.x-2.95*z.hand,3.24]:
+   [z.x+z.hand*(t.index?4.51:-4.46),2.64];
   const read=()=>{
    updateRoom();me.yaw=t.index?1.26:-1.71;due=now+.65;lockUntil=now+1;
    if(visitor&&visitor.ready){
@@ -500,13 +503,13 @@ export function stroll(api,role,initial){
   for(const t of sectorTexts(z.key)){
    if(role===22||editor.done(t)){
     const pos=z.key==='atarian'?(t.index?[5.97,2.52,-2.05]:[-4.71,2.78,-1.85]):
-     [z.x+(t.index?7.46:-7.38),2.23,-1.88];
+     [z.x+z.hand*(t.index?7.46:-7.38),2.23,-1.88];
     add(editor.tile(t,role!==22),()=>pos,'notice')
    }
   }
   for(const code of (role===22?[]:[z.left,z.right])){
    for(const [x,y,t,word] of objects[code]||[]){
-    add(act('collect:'+word,ico('BookOpen',15),'spotWord','aria-label="Hiztegia · '+word+'" data-seen="'+api.seen.has(word)+'"'),()=>[z.x+x,y,t],'term')
+    add(act('collect:'+word,ico('BookOpen',15),'spotWord','aria-label="Hiztegia · '+word+'" data-seen="'+api.seen.has(word)+'"'),()=>[z.x+x*z.hand,y,t],'term')
    }
   }
   if(offer&&atZone(offer[0]).key===zone.key&&!api.seen.has(jobs[role]))api.learn(jobs[role]);
@@ -637,7 +640,7 @@ export function stroll(api,role,initial){
   if(role===22){shiftMenu();return}
   const start=zone.key==='auzoa'||zone.key==='ospitalea';
   let nearRoom='';
-  if(me.z<1.6&&abs(me.x-zone.x)>1.5)nearRoom=me.x<zone.x?zone.left:zone.right;
+  if(me.z<1.6&&abs(me.x-zone.x)>1.5)nearRoom=(me.x-zone.x)*zone.hand<0?zone.left:zone.right;
   const first=!initials.has(contactKey());
   const opening=first&&(start||zone.key==='atarian');
   initials.add(contactKey());
@@ -731,7 +734,7 @@ export function stroll(api,role,initial){
      escort=id;
      if(farewell)farewell.text='Goazen!'
     }else if(e.travel==='ahead'&&dest.id===floor){
-     const p=people[id],x=dest.x+(carry[0].room===dest.left?-4.21:4.21);
+     const p=people[id],x=dest.x+dest.hand*(carry[0].room===dest.left?-4.21:4.21);
      const way=route(p,freePosition(people,p,[x,2.52]),onFloor(people));
      if(way.length){
       ahead=id;walk(p,way,()=>{p.yaw=-.29});
@@ -771,9 +774,11 @@ export function stroll(api,role,initial){
     await ambulance.decode();
     if(!running||epoch!==journey)return
    }
+   stage.site=siteFor(apFloor(id));
    await stage.setRoom(id)
   }catch{
    if(!running||epoch!==journey)return;
+   if(floor)stage.site=siteFor(apFloor(floor));
    loading=false;$('loading').hidden=true;
    if(!floor){api.exit(role,initial);notify('Ezin izan da planoa kargatu. Saiatu berriro.');return}
    halt();markers();bar(true);
@@ -787,7 +792,7 @@ export function stroll(api,role,initial){
    if(escort!==null)release(people,people[escort]);
    floors.set(floor,people)
   }
-  floor=id;plan=plans[floor];if(api.look)stage.site=api.look(apFloor(floor));setMap(floor);focus();jump=true;
+  floor=id;plan=plans[floor];stage.team?.(stage.site.index);setMap(floor);focus();jump=true;
   trail=[];
   const point=startAt||landing(floor,door);
   people=floors.get(floor)||populate(floor,role,point);
@@ -972,7 +977,7 @@ export function stroll(api,role,initial){
   // unattended call from the other side of the hallway.
   if(!trip&&!autoTalk&&me.z<.86&&abs(me.x-zone.x)>1.82&&
     !['ospitalea','auzoa','atarian'].includes(zone.key)){
-   const here=me.x<zone.x?zone.left:zone.right;
+   const here=(me.x-zone.x)*zone.hand<0?zone.left:zone.right;
    if(here!==enteredRoom&&offer&&!offer.continuation&&here!==offer[0].room&&availableIn(zone.key,role,here,memory)){
     leaveContact();due=now-.1
    }
@@ -1236,7 +1241,8 @@ export function stroll(api,role,initial){
     $('game').classList.add('guided','expedition');enter(initial)
    }else if(lesson){
     $('game').classList.add('guided');api.save();
-    const desk=role===4&&lesson.part===0?[sectors[clinic()?'auzoa':'ospitalea'].x-5.58,-2.62]:null;
+    const lobby=sectors[clinic()?'auzoa':'ospitalea'];
+    const desk=role===4&&lesson.part===0?[lobby.x-5.58*lobby.hand,-2.62]:null;
     enter(initial,null,runLesson,desk)
    }else if(api.startBed&&canCare(role)){
     const b=beds[0];

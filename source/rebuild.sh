@@ -20,3 +20,5 @@ node source/verify-visits.mjs
 
 node source/verify-stroll.mjs
 node source/verify-language.mjs
+bash source/render-modules.sh parkea odola haurrak familia arreta larrialdiak igogailua hezurrak kontsultak bihotza zerbitzuak solairua kirurgia farmazia errehab hizkuntza ama ahoa gizartea lorategia tx sa oz{1..15}
+node source/verify-zentroak.mjs

@@ -28,18 +28,21 @@ const floors={
  auzoa:foyer,familia:common,odola:common,etxean:common,zerbitzuak:common,
  atarian:[[-8.37,-1.38,-1.32,1.39],[-10,-5,10,-3.35],[-10,2.7,-7,4.7],[7,2.7,10,4.7]],
  haurrak:common,hezurrak:common,bihotza:common,kirurgia:common,ospitalea:foyer,zentroa:foyer,arreta:common.concat([[6.1,-.19,7.011,.38],[.74,-.05,2.03,.22]]),solairua:common,kontsultak:common,larrialdiak:common};
-for(const plan of Object.values(plans)){
+export function rebuildMaps(){
+ maps.clear();activeFloor=null;
+ for(const plan of Object.values(plans)){
  if(plan.row.length<2)continue;
  const full=[];
- for(const {x,key} of plan.row){
+ for(const {x,key,hand} of plan.row){
   for(const [a,b,c,d] of floors[key]){
    if(key==='auzoa'&&a===1.997)continue;
-   full.push([x+a,b,x+c,d])
+   full.push(hand<0?[x-c,b,x-a,d]:[x+a,b,x+c,d])
   }
   for(const dx of [-10.2,10.2])full.push([x+dx-.25,-5,x+dx+.25,2.52]);
  }
  if(['lehena','bigarrena','hirugarrena'].includes(plan.id))full.push([-13.28,-4.8,-7.12,-3.47]);
  floors[plan.id]=full
+ }
 }
 let radius=9.49,front=4.7;
 export function walkable(x,z){
@@ -94,7 +97,7 @@ export function setMap(id){
  }
  maps.set(id,valid)
 }
-setMap("ospitalea");
+rebuildMaps();setMap("ospitalea");
 function closest([x,z]){
  let best=1e5,ret=0,inside=walkable(x,z);
  const nearest=(round(z*5)+22)*cols+half+round(x*5);

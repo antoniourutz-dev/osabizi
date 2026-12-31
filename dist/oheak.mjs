@@ -1,3 +1,4 @@
+import {patients} from './actors.mjs';
 import {sectors} from './wings.mjs';
 import {rooms} from './visits.mjs';
 
@@ -6,7 +7,7 @@ export const beds=[
  ['ward','Joxe','204. gela'],['recovery','Ainara','Susperraldia'],['box','Rosa','Larrialdiak · Boxa']
 ].map(([room,name,place],index)=>{
  const area=sectors[rooms[room][0]];
- return {room,name,place,index,area,x:area.x+6.958,z:-1.971}
+ return {room,get name(){return patients[index]||name},place,index,area,get x(){return area.x+6.958},z:-1.971}
 });
 export const canCare=role=>role>=1&&role<=3;
 export const bedIcon='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5v15m0-4h20v4m0-4v-3a4 4 0 0 0-4-4h-7v7M2 13h9"/><circle cx="6.5" cy="9" r="2"/></svg>';

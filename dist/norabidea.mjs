@@ -23,13 +23,13 @@ function goalFor(g,floor,me,npc,crowd){
  if(npc){
   const [x,z]=npc.steps.at(-1)||[npc.x,npc.z];
   desk=npc.id===4&&['desk','localDesk'].includes(g.e.room);
-  pos=desk?[g.zone.x-4.67,-.08]:approach(me,{x,z,id:npc.id},crowd);
+  pos=desk?[g.zone.x-4.67*g.zone.hand,-.08]:approach(me,{x,z,id:npc.id},crowd);
   if(!desk&&(!walkable(...pos)||!canReach(point(pos),{x,z})))pos=[x,z]
  }else if(g.kind==='sign'){
   const z=g.zone;
   pos=z.key==='atarian'?(g.item.index?[3.28,-1.69]:[.38,1.88]):
-   (!g.item.index&&['auzoa','ospitalea'].includes(z.key))?[z.x-2.78,1.88]:
-   [z.x+(g.item.index?4.51:-4.46),2.64]
+   (!g.item.index&&['auzoa','ospitalea'].includes(z.key))?[z.x-2.78*z.hand,1.88]:
+   [z.x+z.hand*(g.item.index?4.51:-4.46),2.64]
  }else pos=targetPoint({room:g.task.room,people:[g.role]});
  if(!walkable(...pos))pos=route(me,pos).at(-1)||pos;
  if(!npc)pos=freePosition(crowd,me,pos);

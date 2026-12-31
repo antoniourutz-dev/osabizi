@@ -22,9 +22,33 @@ const places=[
 const list=[
  ['Txagorritxu',-1,'116786','61dbca','cross','Lehen txanda'],
  ['Santiago',-2,'8b4534','ffbc5d','arch','Hiriguneko txanda'],...places];
+// The first four digits place care, reception, sampling and family medicine
+// from west to east. The last two select the direction of wings B and C.
+// Negative hand places reception on the right, with readable lettering.
+const designs=[
+ ['tx','Argi-ataria', 1,'0123',0,0,'glass'],
+ ['sa','Harrizko arkupeduna',-1,'2103',1,1,'arcade'],
+ ['oz10','Negutegia',1,'0123',0,0,'greenhouse'],
+ ['oz11','Hezeguneko begiratokia',-1,'3210',1,0,'wetland'],
+ ['oz14','Eguzkiaren plaza',1,'1302',0,1,'sundial'],
+ ['oz2','Adreiluzko patioa',-1,'2013',1,1,'brick'],
+ ['oz9','Art déco ataria',1,'3120',1,0,'deco'],
+ ['oz1','Zurezko aterpea',-1,'1032',0,1,'timber'],
+ ['oz3','Irakurketa-txokoa',-1,'2103',0,0,'library'],
+ ['oz4','Itsas leihoak',1,'0312',1,1,'portholes'],
+ ['oz5','Erlauntza',1,'1203',1,0,'honeycomb'],
+ ['oz6','Lorategi tropikala',-1,'0231',0,1,'palm'],
+ ['oz7','Kristalezko galeria',-1,'3012',1,0,'gallery'],
+ ['oz8','Mendiko aterpea',1,'2130',0,1,'mountain'],
+ ['oz12','Geltokiko erlojua',-1,'1320',0,0,'clock'],
+ ['oz13','Baso barrua',1,'3201',1,1,'forest'],
+ ['oz15','Lantegi zaharra',1,'1023',1,1,'factory']
+];
 export const campuses=list.map(([name,i,ink,accent,motif,title],index)=>{
  const c=i<0?hospitals[-1-i]:units[i];
- return {name,key:c.key,clinic:i>=0,code:i<0?c.key:'oz'+(i+1),ink:'#'+ink,accent:'#'+accent,motif,title,seed:i<0?index:index-2}
+ const [code,feature,hand,order,flipB,flipC,design]=designs[index];
+ if(code!==(i<0?c.key:'oz'+(i+1)))throw Error('Centre layout mismatch');
+ return {feature,hand,order,flipB,flipC,design,index,name,key:c.key,clinic:i>=0,code:i<0?c.key:'oz'+(i+1),ink:'#'+ink,accent:'#'+accent,motif,title,seed:i<0?index:index-2}
 });
 export function campusFor(ap,code){
  return campuses.find(s=>s.clinic===ap&&(s.code===code||s.key===code))||campuses[ap?2:0]
@@ -43,7 +67,7 @@ export const emblem=site=>'<svg width="23" height="23" viewBox="0 0 24 24" aria-
 export function centreMenu(act,ico,site,role,memory){
  const group=ap=>'<h3>'+ (ap?'Osasun-zentroak':'Ospitaleak')+'</h3><div class="centreGrid">'+campuses.filter(s=>s.clinic===ap).map(s=>{
   const n=memory?.routes?.[s.code+'-'+role]?.n||0;
-  return act('campusPick:'+s.code,'<i>'+emblem(s)+'</i><span>'+s.name+'<small>'+(n?Math.floor(n/3)+' / 3 fase · '+n+' / 9':s.title)+'</small></span>'+(s===site?ico('Check',18):''),'campusCard','style="'+colors(s)+'" aria-pressed="'+(s===site)+'"')
+  return act('campusPick:'+s.code,'<i>'+emblem(s)+'</i><span>'+s.name+'<small>'+(n?Math.floor(n/3)+' / 3 fase · '+n+' / 9':s.feature)+'</small></span>'+(s===site?ico('Check',18):''),'campusCard','style="'+colors(s)+'" aria-pressed="'+(s===site)+'"')
  }).join('')+'</div>';
  return '<div class="centreMenu">'+group(site.clinic)+group(!site.clinic)+'</div><p class="note">Jokorako asmatutako espazioak eta egoerak dira. Ez erabili benetako zentroetan orientatzeko.</p>'
 }
