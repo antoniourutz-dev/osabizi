@@ -4,6 +4,7 @@ import {beds,canCare,bedIcon,bedsideCase,callList,bedsidePanel} from './oheak.mj
 import {guideStep,beginGuide,guideHeader,guideCard,guidedResult} from './gidatu.mjs';
 import {dateKey,shift,taskFor,todaysSigns} from './txanda.mjs';
 import {practiceSession} from './praktika.mjs';
+import {floorMap} from './planoa.mjs';
 import {editorial} from './berrikusi.mjs';
 import {sectorTexts} from './errotuluak.mjs';
 import {campusFor} from './zentroak.mjs';
@@ -36,7 +37,7 @@ export function stroll(api,role,initial){
  let floor,plan,zone,me,people=[],offer=null,carry=null,trip=null,reading=false,loading=false;
  let running=true,zoom=1,now=0,due=1.25,jump=true,arm=0,stopped=0,refreshAt=0,drift=[0,0],journey=0;
  let ahead=null,drive=[0,0],lockUntil=0,shuttle=0,afterArrival=null,autoTalk=false,escort=null,pinList=[],cardKey='';
- const log=[],unique=new Set(),visited=new Set(),memory=api.memory,initials=new Set();
+ const told=new Set(),log=[],unique=new Set(),visited=new Set(),memory=api.memory,initials=new Set();
  const meAt=pt=>hypot(me.x-pt[0],me.z-pt[1]);
  const active=()=>offer||carry;
  const floors=new Map();
@@ -220,6 +221,8 @@ export function stroll(api,role,initial){
   stage.render(onFloor(people),role,tick,quiet,paint)
  }
  function shiftMenu(){
+  // Eguneko txanda bakarra dago: fitxakoa.
+  if(api.agenda){if(sheet.open)sheet.close();api.agenda(role,floor);return}
   refreshDay();
   const data=daily(),{record,count}=data,tech=role===22;
   const rows=[];
@@ -425,6 +428,8 @@ export function stroll(api,role,initial){
  // Freeze both speakers at the time of the encounter. Crossing from
  // hospital to clinic must not change who said what in the diary.
  function rememberTalk(e){
+  // Elkarrizketa bera berriz eginda ere, behin bakarrik agertzen da egunkarian.
+  if(told.has(e.q))return;told.add(e.q);
   const [a,b]=e.people.map(id=>cast[id][0]);
   log.push('<details class="trace" data-fixed-team><summary>'+portrait(role)+'<span>'+roomTitle(e)+'<small>'+a+' · '+b+'</small></span>'+ico('CircleCheck',19)+'</summary><p><b>'+a+'</b> · '+localNames(e.q)+'</p><p><b>'+b+'</b> · '+localNames(e.a)+'</p></details>')
  }
@@ -467,14 +472,14 @@ export function stroll(api,role,initial){
    control=act('wmeet',ico(carry?'Footprints':'MessageCircle',18)+(carry?'Joan':'Hitz egin'),'action speak')+square('wlater','X','Geroago','later');
   }else{
    const {record,count}=daily();
-   const ready=role!==22&&record.talks>=2&&!record.practice;
+   const ready=!api.count&&role!==22&&record.talks>=2&&!record.practice;
    who=ico(ready?'BookOpen':'Compass',24);
-   caption=count===3?'Txanda osatuta! Jarraitu libre.':role===22?
+   caption=api.count&&role!==22?'Ukitu lurra ibiltzeko edo aukeratu gune bat.':count===3&&!api.count?'Txanda osatuta! Jarraitu libre.':role===22?
     (record.signs.length<2?'Aukeratu kartela edo posterra eta berrikusi testua.':'Lankide bati lagundu nahi? Ireki txanda.'):
     ready?task().title:'Ukitu lurra ibiltzeko edo aukeratu gune bat.';
    control=ready?act('wpractice',ico('Footprints',18)+'Joan','action speak'):act('wmap',ico('Map',18)+'Planoa','roamStop');
   }
-  const {count}=daily();
+  const count=api.count?api.count(role,clinic()):daily().count;
   const chip=act('wday',ico(count===3?'CircleCheck':'ClipboardCheck',17)+'<span>Gaurko txanda</span><b>'+count+' / 3</b>'+ico('ChevronRight',16),'shiftButton','aria-label="Gaurko txanda · '+count+' / 3"');
   const calls=canCare(role)&&!clinic()&&!trip?act('wcare',bedIcon+'<span>Deiak</span><b>'+(3-(daily().record.beds?.length||0))+'</b>','bedButton','aria-label="Oheko deiak · Pazienteak artatu"'):'';
   panel.innerHTML='<section class="ramble"><div class="shiftBar">'+chip+calls+(role===22&&!trip?editor.strip(zone):'')+'</div><div class="cue"><div class="cueFace">'+who+'</div><div class="snippet"><small>'+label+'</small><p>'+caption+'</p></div>'+control+'</div><div class="wingbar">'+act('wmap','<b>'+plan.num+'</b>','floorTag','aria-label="Planoa · '+plan.name+'"')+row+entrance+'</div></section>';
@@ -519,7 +524,6 @@ export function stroll(api,role,initial){
     add(act('collect:'+word,ico('BookOpen',15),'spotWord','aria-label="Hiztegia · '+word+'" data-seen="'+api.seen.has(word)+'"'),()=>[z.x+x*z.hand,y,t],'term')
    }
   }
-  if(offer&&atZone(offer[0]).key===zone.key&&!api.seen.has(jobs[role]))api.learn(jobs[role]);
   bar()
  }
  function greetAtWork(a,b,line,reply){
@@ -857,11 +861,13 @@ export function stroll(api,role,initial){
    if(liftOnly)return act('wlift:'+p.id,'<b>'+p.num+'</b><span><strong>'+p.name+'</strong><small>'+p.row.map(s=>s.label).join(' · ')+'</small></span>','liftStop'+(here?' present':''),'aria-pressed="'+here+'"');
    return '<div class="planLine"><div class="planHead"><b>'+p.num+'</b>'+p.name+(here?'<em>Hemen zaude</em>':'')+'</div><div class="planStops">'+rooms+'</div></div>'
   };
-  const hospital=['behea','atarian','lehena','bigarrena','hirugarrena'],clinic=['auzoan','auzob','auzoc'];
-  const names=liftOnly?['hirugarrena','bigarrena','lehena','behea']:apFloor(floor)?[...clinic,...hospital]:[...hospital,...clinic];
-  show(liftOnly?'Igogailua':'Planoa','<p class="routeNote">'+(liftOnly?'Aukeratu solairua.':'Ukitu gune bat. Pertsonaia oinez joango da eta, behar izanez gero, igogailua hartuko du.')+'</p>'+
-   (!liftOnly&&role!==22?act('weneko',portrait(22)+'<span><strong>Eneko · Euskara-teknikaria</strong><small>Pertsonaia aldatu edo euskara-ikastaroak kontsultatu</small></span>'+ico('ChevronRight',18),'episode techEntry'):'')+
-   names.map(id=>draw(plans[id])).join('')+'<p class="note">Jokorako asmatutako planoa. Ez da benetako eraikinen gida.</p>',liftOnly?'liftChoice':'atlas')
+  const names=['hirugarrena','bigarrena','lehena','behea'];
+  if(liftOnly){show('Igogailua','<p class="routeNote">Aukeratu solairua.</p>'+names.map(id=>draw(plans[id])).join(''),'liftChoice');return}
+  const target=active()?atZone(active()[0]):null,own=clinic();
+  const map=ap=>'<h3 class="refHead">'+siteFor(ap).name+'</h3>'+floorMap({act,ico},{clinic:ap,site:siteFor(ap),here:zone,target:target&&apFloor(target.id)===ap?target:null,visited,go:'wgo:'});
+  show('Planoa','<p class="routeNote">Ukitu gune bat hara joateko.</p>'+map(own)+
+   (role!==22?act('weneko',portrait(22)+'<span><strong>Eneko · Euskara-teknikaria</strong><small>Pertsonaia aldatu edo euskara-ikastaroak kontsultatu</small></span>'+ico('ChevronRight',18),'episode techEntry'):'')+
+   '<details class="plOther"><summary>'+(own?'Ospitalea':'Osasun-zentroa')+' ere bai</summary>'+map(!own)+'</details><p class="note">Jokorako asmatutako planoa. Ez da benetako eraikinen gida.</p>','atlas')
  }
  function diary(end=false){
   const readyTexts=sectorTexts(zone.key).filter(editor.done);
@@ -880,7 +886,7 @@ export function stroll(api,role,initial){
    (unique.size?'<div class="collection roadWords">'+[...unique].map(w=>act('wterm:'+w,w,'word')).join('')+'</div>':'')+
    (handled?'<div class="overline">'+bedIcon+'Gaur artatutako pazienteak</div>'+handled:'')+
    (rows||(!handled?'<p class="hintrow">Hitz egin pertsonaiekin. Hemen azalduko dira elkarrizketak.</p>':''))+
-   '<p class="note">Ikasitako hitzak gailu honetako hiztegian gordetzen dira. Ibilaldiko solasaldiak amaieran ezabatzen dira. Oheko deiak egun osoan gordetzen dira. Egoerak fikziozkoak dira.</p>','journal')
+   '<p class="note">Ikasitako hitzak gailu honetako hiztegian gordetzen dira. Ibilaldiko solasaldiak amaieran ezabatzen dira. Gaur artatutako pazienteen zerrenda bihar ezabatuko da. Egoerak fikziozkoak dira.</p>','journal')
  }
  function phrases(filter='all'){
   const catalog=new Map();
@@ -918,7 +924,7 @@ export function stroll(api,role,initial){
    item('MessageCircle','Solasean',role===22?'Zure lankideek esaldiak, errotuluak, txostenak eta mezuak euskaraz prestatzeko laguntza eskatuko dizute. Hautatu eredua eta irakurri azalpena.':'Gelditzean, pazienteak eta lankideak hurbilduko zaizkizu. Hitz egin edo aukeratu Geroago. Beste gela batean jarraitu behar baduzu, sakatu Joan.')+
    item('Repeat','Zure pertsonaia','Ukitu goiko erretratua beste lanbide bat probatzeko. Elkarrizketan, Aldatu rola botoiak beste aldea lantzeko aukera ematen dizu.')+
    (role===22?'':item('ClipboardCheck','Enekok berrikusita','Enekok onartutako testuak geletan eta egunkarian irakur ditzakezu. Ukitu kartel bat Enekoren azalpena ikusteko.'))+
-   item('Keyboard','Lasterbideak','M · planoa. R · pertsonaia. Sartu · hitz egin. Esc · geratu edo irten.')+
+   item('Keyboard','Lasterbideak','M · planoa. R · pertsonaia. E edo Sartu · hitz egin edo ate batetik pasatu. Esc · geratu edo irten.')+
    act('wmotion',ico('Eye',18)+(reduced()?'Mugimendu gutxi':'Mugimendua murriztu'),'soft wide')+
    '<p class="note">Euskara praktikatzeko simulazioa. Eszenak, eraikinak eta pertsonaiak asmatuak dira.</p>','walkGuide')
  }
@@ -1052,7 +1058,7 @@ export function stroll(api,role,initial){
   if(k==='Escape'){if(trip||autoTalk||me.steps.length){halt();bar()}else diary(true)}
   if(k==='m')atlas();
   if(k==='r')profiles();
-  if((k==='Enter'||k===' ')&&document.activeElement?.tagName!=='BUTTON'){
+  if(k==='e'||(k==='Enter'||k===' ')&&document.activeElement?.tagName!=='BUTTON'){
    e.preventDefault();
    const door=plan.edges.find(d=>meAt(d.pos)<1.34);
    if(door)doorAction(door);else meetNow()

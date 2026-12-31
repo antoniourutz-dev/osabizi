@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#165062">
 <title>OsaBizi · Osasuna euskaraz</title>
-<meta name="description" content="Ibili libre osasun-zentroan eta ospitalean. Hitz egin bidean topatzen dituzun pertsonekin. Aldatu pertsonaia bisita berean. 3D jokoa euskaraz, Osahitzen hiztegiarekin.">
+<meta name="description" content="Osasun-arloko euskara, jolasean. Aukeratu zentroa eta rola, eta egin eguneko hiru zereginak bost minutu baino gutxiagoan. 3D jokoa, Osahitzen hiztegiarekin.">
 <link rel="preload" href="fonts/nunito-700Bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="art/eraikinak/parkea.webp" as="image">
-<link rel="stylesheet" href="game.css?v=14">
+<link rel="stylesheet" href="game.css?v=15">
 <link rel="icon" href="art/mark.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="art/icon-192.png">
@@ -35,7 +35,8 @@
  <div id="pins"></div>
  <div id="tip" role="status" hidden></div>
  <div id="pad" aria-hidden="true"><i></i></div>
- <div id="dock"></div>
+ <div id="dock" hidden></div>
+ <section id="screen" hidden aria-live="off"></section>
  <div id="panel" aria-live="polite"></div>
  <div id="loading"><img src="art/mark.svg" alt=""><strong>Ospitalea prestatzen…</strong><span></span></div>
  <dialog id="sheet" aria-labelledby="modalHeading"></dialog>
@@ -43,41 +44,46 @@
 <script type="importmap">
 {
   "imports": {
-    "./eraikinak.mjs": "./eraikinak.mjs?v=14",
-    "./bidea.mjs": "./bidea.mjs?v=14",
-    "./norabidea.mjs": "./norabidea.mjs?v=14",
-    "./zentroak.mjs": "./zentroak.mjs?v=14",
-    "./itxura.mjs": "./itxura.mjs?v=14",
-    "./actors.mjs": "./actors.mjs?v=14",
-    "./aholkularitza.mjs": "./aholkularitza.mjs?v=14",
-    "./laburra.mjs": "./laburra.mjs?v=14",
-    "./areas.mjs": "./areas.mjs?v=14",
-    "./berrikusi.mjs": "./berrikusi.mjs?v=14",
-    "./centres.mjs": "./centres.mjs?v=14",
-    "./esaldiak.mjs": "./esaldiak.mjs?v=14",
-    "./lankideak.mjs": "./lankideak.mjs?v=14",
-    "./errotuluak.mjs": "./errotuluak.mjs?v=14",
-    "./examples.mjs": "./examples.mjs?v=14",
-    "./icons.mjs": "./icons.mjs?v=14",
-    "./life.mjs": "./life.mjs?v=14",
-    "./map.mjs": "./map.mjs?v=14",
-    "./gidatu.mjs": "./gidatu.mjs?v=14",
-    "./oheak.mjs": "./oheak.mjs?v=14",
-    "./txanda.mjs": "./txanda.mjs?v=14",
-    "./tresnak.mjs": "./tresnak.mjs?v=14",
-    "./praktika.mjs": "./praktika.mjs?v=14",
-    "./topaketak.mjs": "./topaketak.mjs?v=14",
-    "./rounds.mjs": "./rounds.mjs?v=14",
-    "./routine.mjs": "./routine.mjs?v=14",
-    "./stage.mjs": "./stage.mjs?v=14",
-    "./stories.mjs": "./stories.mjs?v=14",
-    "./stroll.mjs": "./stroll.mjs?v=14",
-    "./visits.mjs": "./visits.mjs?v=14",
-    "./wings.mjs": "./wings.mjs?v=14",
-    "./words.mjs": "./words.mjs?v=14",
-    "./workdays.mjs": "./workdays.mjs?v=14"
+    "./eraikinak.mjs": "./eraikinak.mjs?v=15",
+    "./bidea.mjs": "./bidea.mjs?v=15",
+    "./norabidea.mjs": "./norabidea.mjs?v=15",
+    "./zentroak.mjs": "./zentroak.mjs?v=15",
+    "./itxura.mjs": "./itxura.mjs?v=15",
+    "./actors.mjs": "./actors.mjs?v=15",
+    "./aholkularitza.mjs": "./aholkularitza.mjs?v=15",
+    "./eguna.mjs": "./eguna.mjs?v=15",
+    "./hasiera.mjs": "./hasiera.mjs?v=15",
+    "./izenak.mjs": "./izenak.mjs?v=15",
+    "./itzulpenak.mjs": "./itzulpenak.mjs?v=15",
+    "./planoa.mjs": "./planoa.mjs?v=15",
+    "./laburra.mjs": "./laburra.mjs?v=15",
+    "./areas.mjs": "./areas.mjs?v=15",
+    "./berrikusi.mjs": "./berrikusi.mjs?v=15",
+    "./centres.mjs": "./centres.mjs?v=15",
+    "./esaldiak.mjs": "./esaldiak.mjs?v=15",
+    "./lankideak.mjs": "./lankideak.mjs?v=15",
+    "./errotuluak.mjs": "./errotuluak.mjs?v=15",
+    "./examples.mjs": "./examples.mjs?v=15",
+    "./icons.mjs": "./icons.mjs?v=15",
+    "./life.mjs": "./life.mjs?v=15",
+    "./map.mjs": "./map.mjs?v=15",
+    "./gidatu.mjs": "./gidatu.mjs?v=15",
+    "./oheak.mjs": "./oheak.mjs?v=15",
+    "./txanda.mjs": "./txanda.mjs?v=15",
+    "./tresnak.mjs": "./tresnak.mjs?v=15",
+    "./praktika.mjs": "./praktika.mjs?v=15",
+    "./topaketak.mjs": "./topaketak.mjs?v=15",
+    "./rounds.mjs": "./rounds.mjs?v=15",
+    "./routine.mjs": "./routine.mjs?v=15",
+    "./stage.mjs": "./stage.mjs?v=15",
+    "./stories.mjs": "./stories.mjs?v=15",
+    "./stroll.mjs": "./stroll.mjs?v=15",
+    "./visits.mjs": "./visits.mjs?v=15",
+    "./wings.mjs": "./wings.mjs?v=15",
+    "./words.mjs": "./words.mjs?v=15",
+    "./workdays.mjs": "./workdays.mjs?v=15"
   }
 }
 </script>
-<script type="module" src="game.mjs?v=14"></script>
+<script type="module" src="game.mjs?v=15"></script>
 </body></html>

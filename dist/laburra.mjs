@@ -1,16 +1,11 @@
-import {exchange,rooms} from './visits.mjs';
+import {exchange} from './visits.mjs';
 
-// Txanda laburra. Bost minutuko txanda bat Leirerekin, Txagorritxuko taldean.
+// Erizainaren hamabi egoera, ospitaleko eguneko txandetan jokatzen direnak (eguna.mjs).
 // Egoera bakoitzak bi akats mota bereizten ditu. `hizk`: hizkuntza-akatsa.
 // `tratu`: euskara zuzena, baina pazienteari ez dio laguntzen.
 // Pertsonaren erreakzioak akatsaren ondorioa erakusten du.
-// `zati` eta `amu`: hirugarren mailan esaldia osatzeko zatiak eta sobera daudenak.
+// `zati` eta `amu`: B2 mailan esaldia osatzeko zatiak eta sobera daudenak.
 export const NURSE=2;
-export const levels=[
- ['Hasten naiz','Me lanzo · dos opciones y ayuda en castellano'],
- ['Moldatzen naiz','Me defiendo · tres opciones, también de trato'],
- ['Euskaraz lan egiten dut','Trabajo en euskera · construyes tú la frase']
-];
 const s=(id,room,who,word,goal,line,es,good,goodEs,hizk,tratu,reply,phrase,zati,amu)=>({id,room,who,word,goal,line,es,good,goodEs,hizk,tratu,reply,phrase,zati:zati.split('|'),amu});
 // hizk / tratu: [esaldia, erreakzioa, azalpena, explicación]
 export const scenes=[
@@ -101,89 +96,8 @@ export const scenes=[
 ];
 export const sceneById=Object.fromEntries(scenes.map(x=>[x.id,x]));
 
-// Aurrerapena: egoera bakoitzak bere kutxa eta hurrengo eguna ditu.
-export const gaps=[1,3,7,16,35];
-export const dayNumber=date=>Math.floor(Date.parse(date)/86400000);
-export function readShift(saved){
- const m=saved&&typeof saved==='object'?saved:{};
- const items={};
- for(const [id,r] of Object.entries(m.items||{}))if(sceneById[id]&&Number.isFinite(r?.due))items[id]={box:Math.min(gaps.length-1,Math.max(0,r.box|0)),due:r.due,miss:Math.max(0,r.miss|0)};
- return {level:[0,1,2].includes(m.level)?m.level:null,es:typeof m.es==='boolean'?m.es:null,items,phrases:(Array.isArray(m.phrases)?m.phrases:[]).filter((id,i,a)=>sceneById[id]&&a.indexOf(id)===i),shifts:Math.max(0,m.shifts|0)}
-}
-export const dueScenes=(memory,today)=>scenes.filter(x=>memory.items[x.id]?.due<=today);
-const zone=x=>rooms[x.room][0];
-// Lehenik errepasoak, gero berriak, azkenik hurrengoak. Gela bereko egoerak elkarren ondoan.
-export function pickShift(memory,today,size=3){
- const due=dueScenes(memory,today).sort((a,b)=>memory.items[a.id].box-memory.items[b.id].box||memory.items[a.id].due-memory.items[b.id].due);
- const fresh=scenes.filter(x=>!memory.items[x.id]);
- const later=scenes.filter(x=>memory.items[x.id]?.due>today).sort((a,b)=>memory.items[a.id].due-memory.items[b.id].due);
- const chosen=[...due,...fresh,...later].slice(0,size),zones=[...new Set(chosen.map(zone))];
- return chosen.sort((a,b)=>zones.indexOf(zone(a))-zones.indexOf(zone(b)))
-}
-export function grade(memory,id,clean,today){
- const old=memory.items[id];
- // Garaia baino lehen berriz jokatzeak ez du tartea luzatzen.
- const early=old&&old.due>today;
- const box=clean?(old?Math.min(gaps.length-1,old.box+(early?0:1)):1):0;
- memory.items[id]={box,due:clean&&early?old.due:today+gaps[box],miss:(old?.miss||0)+Number(!clean)};
- memory.phrases=[id,...memory.phrases.filter(k=>k!==id)]
-}
-export function asEntry(x,level,again=false){
- const who=again?x.who[1]:x.who[0];
- const e=exchange(x.room,who,NURSE,x.goal,x.line,x.good,x.hizk[0],x.tratu[0],x.goal,x.reply,x.word);
- e.short={scene:x,level,again,misses:0,last:null};
+export function asEntry(x){
+ const e=exchange(x.room,x.who[0],NURSE,x.goal,x.line,x.good,x.hizk[0],x.tratu[0],x.goal,x.reply,x.word);
+ e.short={scene:x};
  return e
 }
-export const pool=x=>[...x.zati,...x.amu];
-export const optionsFor=level=>level===0?[0,1]:[0,1,2];
-
-export function shiftPanel({act,ico,portrait,name},e,{order,selection,tried,es}){
- const {scene:x,level,again,last,misses}=e.short,who=e.people[0];
- const sub=text=>es?'<small class="lbEs" lang="es">'+text+'</small>':'';
- const speech='<div class="speech">'+portrait(who)+'<div><strong>'+name(who)+'</strong>'+
-  (last!==null?'<p>'+(last==='zati'?'Barkatu, ez dizut ondo ulertu.':x[last][1])+'</p>':'<p>'+x.line+'</p>'+sub(x.es))+'</div></div>';
- const why=last===null?'':'<div class="explain" role="status">'+ico('Lightbulb',19)+'<div>'+(last==='zati'?x.hizk[2]:x[last][2])+sub(last==='zati'?x.hizk[3]:x[last][3])+(last==='zati'&&misses>1?'<br><b>Eredua</b> · '+x.zati.join(' '):'')+'</div></div>';
- const intent=level===1?'':'<p class="lbIntent"><b>Esan nahi duzu</b> <span lang="es">'+spokenEs(x,level)+'</span></p>';
- let body;
- if(level===2){
-  const parts=pool(x);
-  body='<div class="build">'+selection.map((n,j)=>act('pop:'+j,parts[n],'chip')).join('')+x.zati.slice(selection.length).map(()=>'<i></i>').join('')+(selection.length?act('undo',ico('Undo2',22),'undo','aria-label="Azken zatia kendu"'):'')+'</div>'+
-   '<div class="chunks">'+order.filter(i=>!selection.includes(i)).map(i=>act('push:'+i,parts[i],'chip',selection.length>=x.zati.length?'disabled':'')).join('')+'</div>'+
-   (selection.length===x.zati.length?'<div class="foot">'+act('clear',ico('RotateCcw',17)+'Berriro','soft')+act('check',ico('Check',18)+'Egiaztatu')+'</div>':'')
- }else{
-  const lines=[x.good,x.hizk[0],x.tratu[0]];
-  body='<div class="answers">'+order.map((n,j)=>act('say:'+n,'<span>'+(j+1)+'</span>'+lines[n],'opt'+(tried.includes(n)?' tried':''),tried.includes(n)?'disabled':'')).join('')+'</div>'
- }
- const ask=last!==null?'Nola zuzenduko duzu?':level===2?'Osatu esaldia. Bi zati sobera daude.':'Zer esango duzu?';
- return speech+why+intent+'<div class="question"><span>'+ask+'</span>'+act('lbes','Gaztelaniaz','help-btn','aria-pressed="'+es+'"')+'</div>'+body+
-  (again?'<p class="lbAgain">'+ico('Repeat',15)+'Lehen huts egindakoa, berriro.</p>':'')
-}
-// Hirugarren mailan zatiek osatzen duten esaldia bakarrik itzultzen da.
-const spokenEs=(x,level)=>level===2?(partial[x.id]||x.goodEs):x.goodEs;
-export const partial={
- ulertu:'¿Qué no has entendido? Lo veremos entre los dos.',
- ikasten:'Estoy aprendiendo. ¿Hablarás despacio?',
- etxera:'¿Me dices con tus palabras qué tienes que hacer?'
-};
-export const spoken=e=>e.short.level===2?e.short.scene.zati.join(' '):e.short.scene.good;
-
-const phraseCard=(x,extra='')=>'<li><strong>'+x.phrase[0]+'</strong><span lang="es">'+x.phrase[1]+'</span>'+extra+'</li>';
-export function chooserHtml({act,ico,portrait},memory,today,route){
- const level=memory.level??0,due=dueScenes(memory,today).length;
- return '<div class="lbHero">'+portrait(NURSE)+'<p>Leire zara, Txagorritxuko erizaina. Hiru egoera, bost minutu inguru.<small lang="es">Eres Leire, enfermera. Tres situaciones, unos cinco minutos.</small></p></div>'+
-  '<div class="lbLevels" role="group" aria-label="Maila">'+levels.map(([a,b],i)=>act('lblevel:'+i,'<b>'+(i+1)+'</b><span><strong>'+a+'</strong><small lang="es">'+b+'</small></span>','lbLevel','aria-pressed="'+(i===level)+'"')).join('')+'</div>'+
-  (due?'<p class="lbDue">'+ico('Repeat',17)+(due===1?'Egoera bat duzu':due+' egoera dituzu')+' gaur errepasatzeko.</p>':'')+
-  act('lbstart',ico('Play',20)+'Hasi txanda','action wide')+
-  (memory.phrases.length?act('lbphrases',ico('MessageCircle',18)+'Nire esaldiak · '+memory.phrases.length,'soft wide'):'')+
-  act('lbroute',ico('Footprints',18)+'Ibilbide osoa · '+route,'soft wide')+
-  '<p class="note">Euskara eta tratua lantzeko fikziozko egoerak dira. Ez dira protokolo klinikoak. Aurrerapena gailu honetan bakarrik gordetzen da.</p>'
-}
-export function endHtml({act,ico},memory,results){
- const clean=results.filter(r=>r.clean).length,level=memory.level??0;
- const cards=results.map(({x,clean})=>phraseCard(x,clean?'':'<em>'+ico('Repeat',14)+'Bihar berriro</em>')).join('');
- return '<div class="win">'+ico('Trophy',34)+'<div><h3>'+clean+' / '+results.length+' lehen saiakeran</h3><span>'+(clean===results.length?'Primeran! Egun batzuk barru itzuliko dira.':'Huts egindakoak bihar itzuliko dira.')+'</span></div></div>'+
-  '<h3 class="refHead">Gaur eramateko esaldiak</h3><ul class="lbPhrases">'+cards+'</ul>'+
-  (clean===results.length&&level<2?act('lbup',ico('Star',18)+'Probatu hurrengo maila','action wide')+act('lbstart',ico('Play',18)+'Beste txanda bat','soft wide'):act('lbstart',ico('Play',18)+'Beste txanda bat','action wide'))+
-  act('lbphrases',ico('MessageCircle',18)+'Nire esaldiak · '+memory.phrases.length,'soft wide')+act('roles',ico('House',18)+'Hasierara','soft wide')
-}
-export const phrasesHtml=({act},memory)=>'<ul class="lbPhrases">'+memory.phrases.map(id=>phraseCard(sceneById[id])).join('')+'</ul>'+act('lbback','Itzuli','action wide');

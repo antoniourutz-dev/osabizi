@@ -46,7 +46,7 @@ export function practiceSession(api,add,completed){
    right=true;if(!miss.size)clean++;
    add(item[0]);
    if(index===2)completed()
-  }else miss.add(i);
+  }else{miss.add(i);api.missed?.(item[0])}
   render()
  }
  function next(){

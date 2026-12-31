@@ -1,9 +1,9 @@
 {
   "name": "osabizi",
   "private": true,
-  "version": "14.0.0",
+  "version": "15.0.0",
   "description": "Euskara osasungintzan lantzeko simulagailua",
   "scripts": {
-    "test": "node source/verify.mjs && node source/verify-visits.mjs && node source/verify-stroll.mjs && node source/verify-language.mjs && node source/verify-colleagues.mjs && node source/verify-encounters.mjs && node source/verify-motion.mjs && node source/verify-txanda.mjs && node source/verify-guide.mjs && node source/verify-zentroak.mjs && node source/verify-bidea.mjs && node source/verify-laburra.mjs"
+    "test": "node source/verify.mjs && node source/verify-visits.mjs && node source/verify-stroll.mjs && node source/verify-language.mjs && node source/verify-colleagues.mjs && node source/verify-encounters.mjs && node source/verify-motion.mjs && node source/verify-txanda.mjs && node source/verify-guide.mjs && node source/verify-zentroak.mjs && node source/verify-bidea.mjs && node source/verify-laburra.mjs && node source/verify-eguna.mjs"
   }
 }
