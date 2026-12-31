@@ -128,3 +128,4 @@ Fluxua: `Hasi` → zentroa → rola → pertsonaiaren fitxa → eguneko hiru zer
 - Bisitak ez dira txandetan sartzen, gelaz gela jauzi egiten dutelako. **Menua → Bisita aukeratu** atalean jarraitzen dute.
 - `dist/agertokia.mjs`: pertsonaien aurkezpena. Korrika sartzen dira, salto egin eta agurtu. Arrastatuz biratzen dira. Koloreak eta leloak `dist/hasiera.mjs` fitxategiko `themes` taulan daude.
 - `source/verify-oinez.mjs`: 119 konbinazioen txandak oinez egiten ditu, solairu eta ate guztiekin. `ALL_DAYS=1` aukerarekin, zortzi egunez.
+- Berrikuspen linguistikoa: `node source/testuak.mjs testuak.json` aginduak jokoko testu guztiak biltzen ditu, eta `node source/testuak-docx.cjs testuak.json .` aginduak taula bihurtzen ditu. `source/berrikusketa-kodeak.json` fitxategiak dio kode bakoitza (D-014, H-120…) zein testuri dagokion.
