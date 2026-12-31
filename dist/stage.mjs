@@ -2,7 +2,7 @@ import {assemble} from './eraikinak.mjs';
 import {decorate} from './itxura.mjs';
 import {plans} from './wings.mjs';
 import {cast} from './actors.mjs';
-import {dress,setBadge,project,clamp,ca,sa,sp,cot,buildPose,bedPose,density,rw,rh,originX,originY} from './voxels.mjs?v=15';
+import {dress,setBadge,project,clamp,ca,sa,sp,cot,buildPose,bedPose,density,rw,rh,originX,originY} from './voxels.mjs?v=16';
 export {project,clamp};
 const {cos,sin,PI,abs,max,min,round,floor,atan2}=Math;
 const tiled=new Set(['farmazia','errehab','hizkuntza','ama','ahoa','gizartea','lorategia']);
@@ -19,7 +19,7 @@ export class Stage{
   // Never send positions or camera state to the worker. They always use this frame.
   if(typeof Worker!=='undefined'){
    try{
-    const w=new Worker(new URL('./pose-worker.mjs?v=15',import.meta.url),{type:'module'});
+    const w=new Worker(new URL('./pose-worker.mjs?v=16',import.meta.url),{type:'module'});
     this.worker=w;
     w.onmessage=({data})=>{
      const {key,id,pose}=data;
@@ -200,20 +200,6 @@ export class Stage{
   if(view.angle==null||gap>.12||gap<0||quiet)view.angle=yaw;
   else view.angle+=clamp(turn,-gap*11,gap*11);
   view.tick=tick;
-  if(this.hero===id&&walk<0){
-   // Fitxako pertsonaia handia: zutik, hiru aldiz xeheago.
-   const fine=3,blink=!quiet&&(time%5.1)<.116,key=[this.site?.code,id,round(view.angle*20/PI),blink].join();
-   this.heroes??=new Map();
-   let frame=this.heroes.get(key);
-   if(!frame){
-    const p=buildPose(id,round(view.angle*20/PI),-1,0,false,blink,0,null,fine),t=canvas(rw*fine,rh*fine);
-    t.putImageData(new ImageData(p.pixels,rw*fine,rh*fine),0,0);frame=t.canvas;
-    if(this.heroes.size>5)this.heroes.clear();
-    this.heroes.set(key,frame)
-   }
-   const rate=s/density,bob=quiet?1:1+.008*sin(time*3.1);
-   this.c.drawImage(frame,sx-originX*rate,sy-originY*rate*bob,rw*rate,rh*rate*bob);return
-  }
   const angle=round(view.angle*20/PI);
   const yawStep=((angle%40)+40)%40, step=walk<0?-1:floor(walk*10)%10;
   // A brief, one-handed greeting from the actual shoulder joint.

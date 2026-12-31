@@ -47,10 +47,12 @@ export function stroll(api,role,initial){
  const daily=()=>shift(memory,role,clinic(),today);
  const task=(round=0)=>taskFor(role,clinic(),daily().number,round);
  let site=api.site||null,trailView=null;
- let lesson=site?courseStep(memory,site,role):api.startGuided?beginGuide(memory,role,clinic(),today):null;
+ // Gaurko txanda (`quest`) ibilbidearen bide bera da: gezia, bandera, izarrak eta ateak.
+ const quest=site&&api.quest,course=()=>quest?quest.step():courseStep(memory,site,role);
+ let lesson=site?course():api.startGuided?beginGuide(memory,role,clinic(),today):null;
  let resumeSheet=null,credited=false;
- function award(){if(site&&earn(memory,lesson))api.save()}
- const nextLesson=()=>site?courseStep(memory,site,role):guideStep(memory,role,clinic(),today);
+ function award(){if(quest&&site)quest.advance(lesson);else if(site&&earn(memory,lesson))api.save()}
+ const nextLesson=()=>site?course():guideStep(memory,role,clinic(),today);
  const teaching={...api,isGuided:()=>!!lesson,advanceGuide:()=>{resumeSheet=null;runLesson()},guideNext:()=>lesson?guidedResult(api,nextLesson(),'wgcontinue'):''};
  function credit(){
   if(!credited&&offer&&reading){
@@ -67,6 +69,7 @@ export function stroll(api,role,initial){
   if(sheet.open)sheet.close();
   if(resumeSheet){resumeSheet();return}
   lesson=nextLesson();
+  if(quest&&site&&lesson.kind==='end'){halt();quest.finish();return}
   if(site){halt();header();assignRoute();return}
   header();bar(true);
   if(lesson.kind==='end')return;
@@ -99,13 +102,16 @@ export function stroll(api,role,initial){
   if(onSite&&!offer){
    offer=[lesson.e];credited=false;
    if(escort===lesson.who){escort=null;trail=[]}
-   stationPerson(people,lesson.who,lesson.e,me)
+   const p=stationPerson(people,lesson.who,lesson.e,me);
+   // Solaskidea ez da atzean geratu behar: jokalariaren aldi berean iristen da.
+   const long=(a,to)=>{let n=0,[x,z]=[a.x,a.z];for(const [u,v] of to){n+=hypot(u-x,v-z);[x,z]=[u,v]}return n};
+   if(p.steps.length)p.hurry=clamp(5*long(p,p.steps)/max(3.5,long(me,route(me,p.steps.at(-1)))-1.6),1.88,5.2)
   }
   trailView=trailGuide(api,lesson,floor,me,onSite?people[lesson.who]:null,onFloor(people));
   trailView.update(now,true)
  }
  function interact(){
-  if(!site||!trailView?.near||loading||reading||sheet.open||shuttle)return;
+  if(!site||!trailView?.near||me.steps.length&&me.arrive===engage||loading||reading||sheet.open||shuttle)return;
   halt();
   const link=trailView.target.passage;
   if(link){enter(link.next,link.back);return}
@@ -114,6 +120,9 @@ export function stroll(api,role,initial){
   if(lesson.kind==='practice'){
    resumeSheet=()=>lab.resume();lab.start(lesson.task);return
   }
+  // Azken pausoa: solaskidearen ondoan jarri, aurrez aurre, inor estali gabe.
+  const {pos,npc,desk}=trailView.target,close=route(me,pos);
+  if(quest&&npc&&!desk&&meAt(pos)>.32&&close.length&&close.length<6){walk(me,close,engage);return}
   engage()
  }
  function free(){
@@ -436,6 +445,7 @@ export function stroll(api,role,initial){
  const journalCount=()=>log.length+Object.keys(memory.shift?.notes||{}).length;
  function header(){
   $('game').classList[role===22?'add':'remove']('languageRole');
+  if(quest&&site){quest.header();return}
   if(site){courseHeader(api,lesson);return}
   if(lesson){guideHeader(api,lesson);return}
   player.innerHTML=square('whome','House','Ibilaldia amaitu')+act('wroles',portrait(role)+'<span><strong>'+cast[role][0]+'</strong><small>'+cast[role][1]+'</small></span>'+ico('Repeat',17),'player-id profile','aria-label="Aldatu pertsonaia · '+cast[role][0]+' · '+cast[role][1]+'"');
@@ -727,7 +737,7 @@ export function stroll(api,role,initial){
   if(site){
    if(ok){
     credit();unique.add(e.word);rememberTalk(e);
-    if(e.travel==='together'&&lesson.count===0)escort=e.sides[role].to;
+    if(!quest&&e.travel==='together'&&lesson.count===0)escort=e.sides[role].to;
     else leaveEscort()
    }
    leaveContact();carry=null;reading=false;runLesson();return
@@ -946,7 +956,7 @@ export function stroll(api,role,initial){
    case 'wtarget':interact();break;
    case 'wedge':if(site&&trailView?.edge&&!reading&&!sheet.open)doorAction(trailView.edge);break;
    case 'wtrail':if(site){memory.hideTrail=!memory.hideTrail;api.save();close();bar(true)}break;
-   case 'wroute':if(site)courseMap(api,lesson,plan,zone);break;
+   case 'wroute':if(quest&&site)quest.map(lesson,zone);else if(site)courseMap(api,lesson,plan,zone);break;
    case 'wphase':if(site&&lesson.kind==='end'){advance(memory,site,role);api.save();runLesson()}break;
    case 'wgcontinue':resumeSheet=null;runLesson();break;
    case 'wguide':runLesson();break;
@@ -964,7 +974,7 @@ export function stroll(api,role,initial){
    case 'wroles':profiles();break;
    case 'wphrases':phrases(key||'all');break;
    case 'weneko':technician();break;
-   case 'wprofile':setJob(+key);break;
+   case 'wprofile':if(!quest||!site)setJob(+key);break;
    case 'wmap':atlas();break;
    case 'whelp':guide();break;
    case 'wmotion':api.motion();guide();break;
@@ -1015,7 +1025,7 @@ export function stroll(api,role,initial){
   if(trip||autoTalk||me.steps.length){trip=null;autoTalk=false;stop(me);bar()}
   drift=[0,0];
   const r=-PI/8,dx=(x*cos(r)+y*sin(r))/d,dz=(y*cos(r)-x*sin(r))/d;
-  const speed=4.05*min(1,d);
+  const speed=(quest?5:4.05)*min(1,d);
   const nx=me.x+dx*dt*speed,nz=me.z+dz*dt*speed;
   if(walkable(nx,me.z))me.x=nx;
   if(walkable(me.x,nz))me.z=nz;
@@ -1032,8 +1042,8 @@ export function stroll(api,role,initial){
    if(Object.hasOwn(keys,k)){e.preventDefault();held.add(k);return}
    if(e.repeat)return;
    if(k==='Escape'){if(me.steps.length)halt();else api.options?.()}
-   if(k==='r')profiles();
-   if(k==='m')courseMap(api,lesson,plan,zone);
+   if(k==='r'&&!quest)profiles();
+   if(k==='m'){if(quest)quest.map(lesson,zone);else courseMap(api,lesson,plan,zone)}
    if(k==='e'||(k==='Enter'||k===' ')&&document.activeElement?.tagName!=='BUTTON'){
     e.preventDefault();if(!trailView?.near&&trailView?.edge)doorAction(trailView.edge);else interact()
    }
@@ -1209,7 +1219,7 @@ export function stroll(api,role,initial){
   manual(min(dt,.083));
   if(loading||sheet.open)return;
   const traveling=!!me.steps.length;
-  easeWalk(me,dt,trip?4.7:4.15);
+  easeWalk(me,dt,quest?5.1:trip?4.7:4.15);
   if(loading||reading||sheet.open)return;
   if(care){bedsideView(dt,tick,quiet);return}
   if(traveling)stopped=now;
@@ -1268,16 +1278,23 @@ export function stroll(api,role,initial){
   draw,paint,command,keyboard,click,resume,end,visitorStrip,credit,free,
   get guided(){return lesson},
   get objective(){return trailView},
-  guideHeader(){if(site)courseHeader(api,lesson);else if(lesson)guideHeader(api,lesson)},
+  guideHeader(){if(quest&&site)quest.header();else if(site)courseHeader(api,lesson);else if(lesson)guideHeader(api,lesson)},
   get reviewing(){return reviewing()},
   get waiting(){return !!visitor?.ready},
   get drift(){return drift},
   get job(){return role},
   get floor(){return floor},
+  get zone(){return zone},
   get current(){return offer?.[0]},
   get location(){return offer?roomTitle(offer[0]):''},
   get ready(){return !loading&&!!plan},
   release(){held.clear();resetStick()},
+  // Hatza sakatuta: harantz ibili. Hutsik deituta, gelditu.
+  lead(x,y){
+   if(x===undefined||loading||reading||sheet.open||shuttle){drive=[0,0];return}
+   const [u,v]=stage.point(me.x,0,me.z),dx=(x-u)/stage.scale,dy=(y-v)/stage.scale/.53,d=hypot(dx,dy);
+   drive=d<.45?[0,0]:[dx/d*min(1,d),dy/d*min(1,d)]
+  },
   pan(x,y){if(!loading&&!care&&!lesson){drift=[clamp(x,-12,12),clamp(y,-3.93,3.93)]}},
   manualMode(){return !loading&&!reading&&(held.size||drive[0]||drive[1]||me?.steps.length||visitor?.p.steps.length||shuttle>now)}
  }

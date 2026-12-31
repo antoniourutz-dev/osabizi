@@ -55,11 +55,10 @@ for(const s of campuses)for(const role of roles){
  assert.deepEqual(again,p);
  assert.deepEqual(E.todayPlan(E.readState(),{},s,role,today),p,'Same seed, same shift');
  daily.set(routeId(s,role),keys(p).join()+'@'+s.code);
- for(const level of [0,1,2]){
-  const fresh=E.readState();E.setLevel(fresh,s,role,level);
-  const q=E.todayPlan(fresh,{},s,role,today),secs=q.tasks.reduce((n,t)=>n+E.estimate(s,role,{},t,level),0);
+ {
+  const q=E.todayPlan(E.readState(),{},s,role,today),secs=q.tasks.reduce((n,t)=>n+E.estimate(s,role,{},t),0);
   shortest=Math.min(shortest,secs);longest=Math.max(longest,secs);sum+=secs;shifts++;
-  assert(secs>=170&&secs<=305,[s.code,role,level,Math.round(secs)].join())
+  assert(secs>=170&&secs<=305,[s.code,role,Math.round(secs)].join())
  }
 }
 // Different centre or role, different tasks. Compare what is asked, not the key.
@@ -75,7 +74,7 @@ for(let day=today;day<today+30;day++){
 assert.equal(clashes,0);
 
 // 4. Forty days: progress, failed words, streak, extra shifts.
-let extras=0,recycled=0,visits=0;
+let extras=0,recycled=0;
 for(const [c,role] of [['oz6',1],['tx',2],['sa',2],['oz4',4],['oz13',0],['tx',5],['oz10',22],['oz1',3]]){
  const s=site(c);let state=E.readState(),memory={},yesterday=[],failed=null;
  for(let day=today;day<today+40;day++){
@@ -100,8 +99,7 @@ for(const [c,role] of [['oz6',1],['tx',2],['sa',2],['oz4',4],['oz13',0],['tx',5]
    every(q).forEach(k=>before.add(k));
    const undone=9-readRoute(memory,s,role).n;
    if(undone>=3)assert(keys(q).every(k=>k[0]==='r'),'The nine tasks come first');
-   else if(E.visitsFor(s,role).length>4)assert(keys(q).some(k=>k[0]==='v'),c+role+' '+keys(q));
-   q.tasks.forEach(t=>{if(t.k[0]==='v')visits++;E.finishTask(state,memory,s,role,q,t,{secs:50})});extras++
+   q.tasks.forEach(t=>{assert.notEqual(t.k[0],'v');E.finishTask(state,memory,s,role,q,t,{secs:50})});extras++
   }
   state=E.readState(JSON.parse(JSON.stringify(state)));memory=JSON.parse(JSON.stringify(memory))
  }
@@ -119,20 +117,19 @@ for(const [c,role] of [['oz6',1],['tx',2],['sa',2],['oz4',4],['oz13',0],['tx',5]
 }
 for(const bad of [null,3,'x',{combos:{'tx-9':{},'tx-2':{plan:{day:1,tasks:[]},miss:{zz:{due:1},min:{due:'a'}}}},days:['a',-1],log:[1]}]){const s=E.readState(bad);E.todayPlan(s,{},site('tx'),2,today)}
 
-// 5. Levels change what the player has to do.
+// 5. A turn is either answered or built, with plausible spare pieces.
 let built=0;
 for(const s of [site('tx'),site('oz6')])for(const role of roles)for(const b of E.bank(s,role).values()){
- const t=level=>E.turnFor(b.e,role,E.aids(level,0),Math.random);
+ const t=build=>E.turnFor(b.e,role,E.aids(0,build),Math.random);
  const pick=Array.isArray(b.e.sides[role].replies);
- assert.equal(t(0).options.length,pick?2:0);assert.equal(t(1).options.length,pick?3:0);
- if(!pick)assert.equal(t(0).beat,'build');
- const last=t(2);if(last.beat==='build'){
+ assert.equal(t(false).options.length,pick?3:0);assert.equal(t(false).beat,pick?'pick':'build');
+ const last=t(true);if(last.beat==='build'){
   built++;assert(last.parts.length>=last.own.length);
   last.placed=last.own.map((_,i)=>i);assert.equal(E.check(last),'ok');
   last.placed.reverse();assert(['order','ok'].includes(E.check(last)));
   if(last.parts.length>last.own.length){last.placed=[...last.own.keys()].slice(1).concat(last.own.length);assert.equal(E.check(last),'wrong')}
  }
 }
-assert.equal(E.aids(0,1).options,3);assert.equal(E.aids(0,1).word,false);assert(E.aids(1,1).explain>E.aids(1,0).explain);
+assert(E.aids(1).explain>E.aids(0).explain&&E.aids(1).decoys>E.aids(0).decoys);
 for(const role of roles){const s=E.strengths(role);assert.equal(s.length,3);assert(s.every(x=>x.words.length>=3),role+' '+s.map(x=>x.words.length))}
-console.log({combinations:daily.size,texts,seconds:[Math.round(shortest),Math.round(sum/shifts),Math.round(longest)],extras,recycled,visits,built,ambiguous:twice.size});assert(twice.size>0,'The ambiguous names that need the localizer are gone')
+console.log({combinations:daily.size,texts,seconds:[Math.round(shortest),Math.round(sum/shifts),Math.round(longest)],extras,recycled,built,ambiguous:twice.size});assert(twice.size>0,'The ambiguous names that need the localizer are gone')
