@@ -98,3 +98,14 @@ Bi ospitale eta hamabost osasun-zentro daude. Atarien arkitektura, gelen kokapen
 
 
 Zentroen hautagailuan benetako joko-agertokiaren miniatura eta aukeratu duzun lanbideko pertsonaren izena ikus daitezke. Bisita gidatuen katalogoko AUOko Kanpo-kontsultek ere atari eta talde propioak dituzte. Bertara katalogotik bakarrik sar daiteke.
+
+
+## 14. bertsioa · Txanda laburra
+
+Osasun-langileentzako bost minutuko saioa. Aukeratu Txagorritxu eta Leire, eta sakatu **Hasi**. Zuzenean hasteko, erabili `?jokatu=leire&lana=laburra`. Jokalari berriei Leire agertuko zaie aukeratuta.
+
+- `dist/laburra.mjs` fitxategiak hamabi egoera ditu. Bakoitzak hiru erantzun ditu: egokia, hizkuntza-akatsa duena (`hizk`) eta euskara zuzena baina tratu desegokia duena (`tratu`). Akatsaren ondoren, solaskideak erreakzionatu egiten du.
+- Hiru maila daude. Lehenengoan bi aukera eta gaztelaniazko laguntza. Bigarrenean hiru aukera. Hirugarrenean esaldia zatika osatu behar da, eta bi zati sobera daude.
+- Huts egindakoak txandaren amaieran itzultzen dira, ahal denean beste solaskide batekin, eta hurrengo egunean berriro. Asmatutakoak 3, 7, 16 eta 35 egunera itzultzen dira. Dena gailuan bakarrik gordetzen da.
+- Egoera bat gehitzeko, errenkada bat idatzi eta exekutatu `node source/verify-laburra.mjs`. Probak luzera, zatiak, bideak eta memoria egiaztatzen ditu.
+- **Argitaratu aurretik**, euskara-teknikari batek eta erizain batek hamabi egoerak berrikusi behar dituzte.

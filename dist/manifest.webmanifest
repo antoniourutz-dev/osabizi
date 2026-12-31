@@ -1,0 +1,28 @@
+{
+ "name": "OsaBizi · Osasuna euskaraz",
+ "short_name": "OsaBizi",
+ "lang": "eu",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#acdedd",
+ "theme_color": "#165062",
+ "icons": [
+  {
+   "src": "art/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "art/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "art/icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

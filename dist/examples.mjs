@@ -173,3 +173,9 @@ Object.assign(samples,{
  "zainketa": "Zainketei buruzko azalpena errepikatuko didazu?",
  "zaintzaile nagusia": "Nor da etxean zure zaintzaile nagusia?"
 });
+
+// A clue must not contain its own answer. Match on the stem, as the examples decline it.
+export function hideWord(sample,word){
+ const stems=word.toLocaleLowerCase('eu').split(/[\s-]+/).map(w=>w.length>4?w.slice(0,-1).slice(0,Math.max(4,w.length-2)):w);
+ return sample.replace(/\p{L}+(?:-\p{L}+)*/gu,token=>token.split('-').some(t=>stems.some(s=>t.toLocaleLowerCase('eu').startsWith(s)))?'_____':token)
+}

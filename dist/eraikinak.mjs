@@ -1,5 +1,5 @@
 import {plans} from './wings.mjs';
-import {project} from './voxels.mjs?v=13';
+import {project} from './voxels.mjs?v=14';
 
 // A room travels as a matched colour and depth pass. Compose only the
 // current floor. Walking still costs one viewport crop per frame.

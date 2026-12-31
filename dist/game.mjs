@@ -7,7 +7,7 @@ import {apFloor} from './wings.mjs';
 import {stroll} from './stroll.mjs';
 import {areas,collections as baseCollections,practice,firstActor,objects} from './areas.mjs';
 import {cast,original,teamIndex,localNames} from './actors.mjs';
-import {buildPose,rw,rh,dress} from './voxels.mjs?v=13';
+import {buildPose,rw,rh,dress} from './voxels.mjs?v=14';
 import {Stage,project,clamp} from './stage.mjs';
 import {rooms,draw,catalogue} from './visits.mjs';
 import {units,hospitals,centre,sources,rules,compatible} from './centres.mjs';
@@ -15,7 +15,8 @@ import {onFloor,layout,activity,meet} from './life.mjs';
 import {setMap,newCast,walkable,approach,route,walk,move,easeWalk,face} from './map.mjs';
 import {routes,places,jobs,errands} from './stories.mjs';
 import {dictionary} from './words.mjs';
-import {extraWords,trays,films} from './txanda.mjs';
+import {extraWords,trays,films,dateKey} from './txanda.mjs';
+import {NURSE,readShift,pickShift,grade,asEntry,pool as chunkPool,optionsFor,shiftPanel,spoken,chooserHtml,endHtml,phrasesHtml,dayNumber} from './laburra.mjs';
 const collections={...baseCollections};
 for(const [id,extra] of Object.entries({
  xray:films.flatMap(f=>f[3].map(row=>row[0])),
@@ -35,7 +36,7 @@ const {min,max,abs,cos,sin,hypot,PI}=Math;
 const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const reduced=()=>quiet||still;
 let still=false,ready=false,actors=newCast(),role=0,mode='menu',episode=0,index=0,walking=false,cameraJump=true,time=0,following=null,payload='',liftState='',held=new Set(),attempts=0,assists=0,usedHelp=false,score=0;
-let prefs={done:{},seen:[],last:0,episodes:{}},pinInfo=[],selection=[],answerOrder=[],tried=[],showTip=false,invalid=false,lookup='',zFactor=1,pan={x:0,y:0};
+let prefs={done:{},seen:[],last:NURSE,episodes:{}},pinInfo=[],selection=[],answerOrder=[],tried=[],showTip=false,invalid=false,lookup='',zFactor=1,pan={x:0,y:0};
 const KEY='osabizi.1';
 try{const read=JSON.parse(localStorage.getItem(KEY));if(read?.done&&Array.isArray(read.seen))prefs={...prefs,...read}}catch{}
 const seen=new Set(prefs.seen.filter(w=>Object.hasOwn(words,w)));
@@ -45,7 +46,7 @@ const target=k=>typeof k==='number'?actors[k]:places[k];
 // Keep Eneko's original studio portrait in every centre.
 const faces=new Map();
 function portraitUrl(id,card=false){
- if(!teamIndex||id===22)return 'art/p'+id+'.webp'+(id===22?'?v=13':'');
+ if(!teamIndex||id===22)return 'art/p'+id+'.webp'+(id===22?'?v=14':'');
  const key=teamIndex+':'+id+':'+Number(card);
  if(faces.has(key))return faces.get(key);
  const pose=buildPose(id,-4,-1,0,false,false,0);
@@ -102,7 +103,7 @@ const talk=()=>mode==='talk'||mode==='success'||mode==='paper';
 const photo=(i)=>'<div class="info-line">'+portrait(i)+'<div><h3>'+cast[i][0]+'</h3><p>'+cast[i][1]+'</p></div></div>';
 const games=routes.flat(1).length;
 const allWords=Object.keys(words).sort((a,b)=>a.localeCompare(b,'eu'));
-import {samples as baseSamples} from './examples.mjs';
+import {samples as baseSamples,hideWord} from './examples.mjs';
 const samples={...baseSamples,...Object.fromEntries(Object.entries(extraWords).map(([key,v])=>[key,v.sample]))};
 let timer;
 function notify(s){clearTimeout(timer);$('tip').textContent=s;$('tip').hidden=false;timer=setTimeout(()=>$('tip').hidden=true,2400)}
@@ -274,9 +275,9 @@ function contextBar(){
  }
  return act('log',ico('MapPin',15)+'<span>'+live.centre.name+'<i> · </i><b>'+roomInfo()[1]+'</b></span><strong>'+(index+1)+'/'+story().length+'</strong>','locationRow','title="Bisitaren egunkaria"')
 }
-function introBar(){return tour?.guided?'':live?contextBar()+pairBar():''}
+function introBar(){return tour?.guided||live?.short?'':live?contextBar()+pairBar():''}
 function flip(){
- if(tour?.guided)return;
+ if(tour?.guided||live?.short)return;
  if(!live||pausedWorld||mode==='end')return;
  if(mode==='talk')sideCache[role]={selection,answerOrder,tried,attempts,showTip,invalid};
  const partner=step().to;
@@ -293,7 +294,50 @@ function flip(){
  else if(mode==='success')receipt()
 }
 function answerLine(i,text){return '<div class="speech">'+portrait(i)+'<div><strong>'+cast[i][0]+' · '+occupation(i)+'</strong><p>'+text+'</p></div></div>'}
+// Txanda laburra. The visit engine moves the people; laburra.mjs holds the content.
+const today=()=>dayNumber(dateKey());
+const shortMemory=()=>prefs.short=readShift(prefs.short);
+const spanish=()=>prefs.short.es??(prefs.short.level??0)===0;
+const kit={act,ico,portrait,name:id=>cast[id][0]+' · '+occupation(id)};
+const shortHere=()=>role===NURSE&&!local&&activeSite().code==='tx';
+function shortMenu(){
+ const memory=shortMemory(),{n}=courseStep(prefs.walkBag||{},activeSite(),NURSE);
+ show('Txanda laburra',chooserHtml(kit,memory,today(),n+'/9'),'short')
+}
+function openShort(){
+ if(sheet.open)sheet.close();
+ selectSite(campuses.find(s=>s.code==='tx'));choose(NURSE);shortMenu()
+}
+function startShort(){
+ if(sheet.open)sheet.close();
+ const memory=shortMemory();memory.level??=0;
+ const site=campuses.find(s=>s.code==='tx');
+ resetBoard();selectSite(site);stage.site=site;stage.showcase=true;stage.team(site.index);
+ const story=pickShift(memory,today()).map(x=>asEntry(x,memory.level));
+ live={id:'laburra',name:'Txanda laburra',short:true,centre:centre('tx'),story,refs:new Set(),guide:new Set(),log:[],decisions:[],changes:0,prefer:NURSE,start:NURSE,first:NURSE};
+ role=baseRole=NURSE;index=0;dock.hidden=true;prefs.last=NURSE;save();goRoom(true)
+}
+function shortTalk(){
+ panel.innerHTML='<section class="board talk live lbTalk">'+shiftPanel(kit,node(),{order:answerOrder,selection,tried,es:spanish()})+'</section>';
+ if(tried.length||node().short.last)panel.firstChild.scrollTop=0
+}
+function shortMiss(kind){
+ const s=node().short;s.misses++;s.last=kind;selection=[];shortTalk()
+}
+function shortReceipt(){
+ const e=node(),x=e.short.scene,es=spanish();
+ panel.innerHTML='<section class="board talk live lbTalk"><div class="correct">'+ico('CircleCheck',22)+'<span>'+spoken(e)+'</span></div>'+answerLine(e.people[0],x.reply)+
+  '<div class="lbTake">'+ico('MessageCircle',18)+'<div><small>Eramateko esaldia</small><strong>'+x.phrase[0]+'</strong>'+(es?'<span lang="es">'+x.phrase[1]+'</span>':'')+'</div></div>'+
+  '<div class="foot">'+act('word:'+x.word,ico('BookOpen',18)+x.word,'word')+act('next','Jarraitu')+'</div></section>'
+}
+function finishShort(){
+ mode='end';panel.innerHTML='';pins.replaceChildren();pinInfo=[];
+ const memory=prefs.short;memory.shifts++;save();
+ live.results=live.story.filter(e=>!e.short.again).map(e=>({x:e.short.scene,clean:!e.short.misses}));
+ show('Txanda osatuta!',endHtml(kit,memory,live.results),'shortEnd')
+}
 function receipt(){
+ if(live.short)return shortReceipt();
  const e=node(),w=e.word,last=index===live.story.length-1,more=e.fork;
  const other=e.people[0]===role?e.a:e.sides[role].answer;
  const mine=e.people[0]===role?e.q:e.a;
@@ -335,6 +379,11 @@ function paperAnswer(n){
  paperView()
 }
 function proceedLive(){
+ if(live.short&&index===live.story.length-1&&!live.reviewed){
+  live.reviewed=true;
+  live.story.push(...live.story.filter(e=>e.short.misses).map(e=>asEntry(e.short.scene,e.short.level,true)))
+ }
+ if(live.short&&index===live.story.length-1){finishShort();return}
  if(index===live.story.length-1){
    mode='end';panel.innerHTML='';pins.replaceChildren();pinInfo=[];
    prefs.done['v:'+live.id]=true;save();journal(true);return
@@ -358,6 +407,12 @@ function liveHeader(){
  if(tour){
   player.innerHTML=act('walkaway',ico('Footprints',20)+'Ibiltzen jarraitu','utility goBack');
   utilities.innerHTML=(tour.job===22?utility('wstudy','GraduationCap','Euskara ikasi'):'')+utility('book','BookOpen','Hiztegia')+square('help','CircleHelp','Nola jokatu');
+  return
+ }
+ if(live.short){
+  const n=Math.min(index+1,live.story.length);
+  player.innerHTML=square('home','House','Hasierara')+'<div class="player-id">'+portrait(role)+'<div><strong>'+cast[role][0]+'</strong><small>'+(node().short.again?'Errepasoa':'Txanda laburra')+' · '+n+'/'+live.story.length+'</small></div></div>';
+  utilities.innerHTML=(playing()?square('zoom',zFactor===1?'Plus':'Minus',zFactor===1?'Hurbildu':'Urrundu'):'')+utility('book','BookOpen','Hiztegia');
   return
  }
  player.innerHTML=square('home','House','Hasierara')+act('log',ico('NotebookPen',20)+'<span>Bisita</span>','utility log','aria-label="Bisitaren egunkaria"');
@@ -419,8 +474,8 @@ function choose(n,ep){
   return act('pick:'+i,'<span class="photo" style="--tone:#'+tone+'"><img alt="" src="'+portraitUrl(i,true)+'"></span>'+(i===22?'<span class="techLabel"><b>'+name+'</b><small>Euskara-<wbr>teknikaria</small></span>':'<span class="roleName"><b>'+name+'</b><small>'+label+'</small></span>')+(i===role?'<span class="selectmark">'+ico('Check',18)+'</span>':'')+(completed?'<span class="badge">'+ico('Star',14)+'</span>':''),'role'+(i===22?' technician':''),'aria-label="'+label+', '+name+'" aria-pressed="'+(i===role)+'"')
  }).join('');
  const site=activeSite(),first=courseStep(prefs.walkBag||{},site,role);
- const swap='<div class="startHint" aria-live="polite"><small>'+cast[role][0]+' · '+(first.phase+1)+'. fasea'+'</small><strong>'+first.label+'</strong></div>';
- const startLabel=first.n?'Jarraitu':'Hasi';
+ const swap='<div class="startHint" aria-live="polite"><small>'+cast[role][0]+' · '+(shortHere()?'5 minutu':(first.phase+1)+'. fasea')+'</small><strong>'+(shortHere()?'Txanda laburra':first.label)+'</strong></div>';
+ const startLabel=first.n&&!shortHere()?'Jarraitu':'Hasi';
  const campus=(key,icon,title,selected)=>act(selected?'centres':'campus:'+key,ico(icon,18)+'<span>'+(selected?site.name:title)+'</span>'+(selected?ico('ChevronRight',15):''),'campus','aria-pressed="'+selected+'"'+(selected?' aria-haspopup="dialog" aria-label="'+title+' · '+site.name+' · Aldatu zentroa" style="'+colors(site)+'"':''));
  dock.innerHTML='<section class="picker"><h2 class="district" aria-label="Aukeratu lekua">'+campus('h','Hospital','Ospitalea',!local)+campus('ap','House','Osasun-zentroa',local)+'</h2><div class="roles" role="group" aria-label="Aukeratu pertsonaia">'+cards+'</div><div class="startBox">'+swap+act('start',ico(first.kind==='end'?'Footprints':'Play',23)+startLabel,'go roamPrimary')+'</div></section>';
  buildPins();
@@ -457,7 +512,7 @@ function options(){
  const browsing=menu(),guided=!!tour?.guided;
  if(!browsing&&!guided)return;
  const items=browsing?
-  tile('wander','Footprints','Libre ibili')+tile('catalog','MapPin','Bisita aukeratu')+
+  tile('short','Play','Txanda laburra · 5 minutu')+tile('wander','Footprints','Libre ibili')+tile('catalog','MapPin','Bisita aukeratu')+
   tile('areas','Stethoscope','Espezialitateak')+tile('featured',local?'HandHeart':'Hospital',local?'Odol-ateratzeak':'Anbulantzia')+
   tile('admin','HandHeart','Pazientearen arreta'):
   tile('toFree','Footprints','Libre ibili')+(!live&&tour.guided.site?tile('wroles','Users','Aldatu pertsonaia')+tile('roles','House','Hasierara'):tile('roles','Users','Pertsonaiak'));
@@ -692,6 +747,11 @@ function travel(){
 }
 function beginTalk(){
  mode='talk';held.clear();pins.replaceChildren();pinInfo=[];header();
+ if(live?.short){
+  const {scene,level}=node().short;
+  answerOrder=shuffle(level===2?chunkPool(scene).map((_,i)=>i):optionsFor(level));
+  selection=[];shortTalk();return
+ }
  const prompt=step().replies;
  const ids=(Array.isArray(prompt)?prompt:prompt.split('|')).map((_,i)=>i);
  answerOrder=shuffle(tour?.guided&&tour.guided.count===0&&Array.isArray(prompt)?[0,1]:ids);
@@ -703,6 +763,7 @@ function speech(text){
  const k=step().to;return '<div class="speech">'+(typeof k==='number'?portrait(k):'<span class="word">'+ico(k==='paper'?'ClipboardCheck':k==='wheel'?'PersonStanding':k==='lift'?'Wrench':'Boxes',31)+'</span>')+'<div><strong>'+(typeof k==='number'?cast[k][0]+' · '+cast[k][1]:places[k].name)+'</strong><p>'+text+'</p></div></div>'
 }
 function renderTalk(){
+ if(live?.short)return shortTalk();
  const {line,replies,hint}=step(),multi=Array.isArray(replies);
  const prompt=live&&role===22&&styles[node().style]?.[2];
  if(tour?.guided&&multi){
@@ -738,6 +799,11 @@ function accept(){
  const s=step(),w=s.word,said=Array.isArray(s.replies)?s.replies[0]:s.replies.split('|').join(' ');
  learn(w);const last=index===story().length-1;
  if(live){
+   if(live.short){
+    const {scene,again,misses}=node().short;
+    if(!again)grade(prefs.short,scene.id,!misses,today());
+    save()
+   }
    live.log.push({entry:node(),player:role,docs:[]});return receipt()
  }
  if(s.move==='sign')liftState='sign';
@@ -869,11 +935,12 @@ function answerQuiz(n,el){
    for(let b of sheet.querySelectorAll('.opt'))b.disabled=true;
    el.style.background='#94f3d9';el.style.opacity=1;
    $('quizFeed').innerHTML='<p class="use">Oso ondo! '+(samples[w]?'«'+samples[w]+'»':'')+'</p>'+act('qnext','Jarraitu','action wide')
- }else{qMiss=true;el.disabled=true;el.classList.add('tried');$('quizFeed').innerHTML='<div class="explain">Saiatu berriro. '+(samples[w]?'«'+samples[w]+'»':'')+'</div>'}
+ }else{qMiss=true;el.disabled=true;el.classList.add('tried');$('quizFeed').innerHTML='<div class="explain">Saiatu berriro. '+(samples[w]?'«'+hideWord(samples[w],w)+'»':'')+'</div>'}
  const feedback=$('quizFeed');
  feedback.scrollIntoView({block:'nearest'});
  feedback.querySelector('button')?.focus({preventScroll:true})
 }
+const levelOk=n=>[0,1,2].includes(n);
 function doCmd(cmd,el){
  const [op,key]=cmd.split(':'),n=Number(key);
  if(tour&&op==='walkaway'){resumeWalk(mode==='success');return}
@@ -888,7 +955,15 @@ function doCmd(cmd,el){
  case 'campus':local=key==='ap';choose(baseRole);break;
  case 'featured':areaVisits(local?'blood':'bay');break;
  case 'pick':choose(n);break;
- case 'start':mainStart();break;
+ case 'start':if(shortHere())shortMenu();else mainStart();break;
+ case 'short':openShort();break;
+ case 'lbroute':sheet.close();mainStart();break;
+ case 'lblevel':if(levelOk(n)){shortMemory().level=n;prefs.short.es=null;save();shortMenu();sheet.querySelector('[data-cmd="lblevel:'+n+'"]')?.focus({preventScroll:true})}break;
+ case 'lbup':prefs.short.level=Math.min(2,(prefs.short.level??0)+1);prefs.short.es=null;save();startShort();break;
+ case 'lbstart':startShort();break;
+ case 'lbes':prefs.short.es=!spanish();save();shortTalk();break;
+ case 'lbphrases':show('Nire esaldiak',phrasesHtml(kit,prefs.short),'phrases');break;
+ case 'lbback':if(live?.results)show('Txanda osatuta!',endHtml(kit,prefs.short,live.results),'shortEnd');else shortMenu();break;
  case 'options':options();break;
  case 'toFree':
   sheet.close();
@@ -951,13 +1026,19 @@ function doCmd(cmd,el){
  case 'zoom':zFactor=zFactor===1?1.57:1;pan.x=pan.y=0;header();break;
  case 'go':travel();break;
  case 'object':discover(key);break;
- case 'say':if(!n)accept();else{tried.push(n);wrong()}break;
+ case 'say':if(live?.short){if(!n)accept();else if(!tried.includes(n)){tried.push(n);shortMiss(n===1?'hizk':'tratu')}break}
+   if(!n)accept();else{tried.push(n);wrong()}break;
  case 'hint':showTip=!showTip;usedHelp=true;renderTalk();break;
  case 'push':if(!selection.includes(n))selection.push(n);invalid=false;renderTalk();break;
  case 'pop':selection.splice(n,1);invalid=false;renderTalk();break;
  case 'clear':selection=[];invalid=false;renderTalk();break;
  case 'undo':selection.pop();invalid=false;renderTalk();break;
  case 'check':{
+   if(live?.short){
+    const {scene}=node().short,parts=chunkPool(scene);
+    if(selection.map(i=>parts[i]).join(' ')===scene.zati.join(' '))accept();else shortMiss('zati');
+    break
+   }
    const a=step().replies.split('|');
    if(selection.length===a.length&&selection.every((v,i)=>a[v]===a[i]))accept();
    else wrong();
@@ -1086,7 +1167,7 @@ window.addEventListener('keydown',e=>{
   const el=panel.querySelectorAll('.opt,.chunks .chip')[+key-1];el?.click();return
  }
  if(key==='Enter'&&document.activeElement?.tagName!=='BUTTON'){
-   if(menu())mainStart();else if(mode==='map')travel();else if(mode==='success')next();else if(mode==='talk')panel.querySelector('[data-cmd=check]')?.click()
+   if(menu())doCmd('start');else if(mode==='map')travel();else if(mode==='success')next();else if(mode==='talk')panel.querySelector('[data-cmd=check]')?.click()
  }
 });
 window.addEventListener('keyup',e=>held.delete(e.key.length===1?e.key.toLowerCase():e.key));
@@ -1211,10 +1292,13 @@ try{
  stage.site=activeSite();stage.showcase=true;stage.team(stage.site.index);
  await Promise.all([stage.load(),document.fonts.ready]);
  const direct=jobsList.find(id=>[cast[id][0],original[id][0]].some(n=>n.toLowerCase()===name));
- if(direct!==undefined){
+ if(direct===NURSE&&params.get('lana')==='laburra'){
+  selectSite(campuses.find(s=>s.code==='tx'));choose(NURSE);
+  camera(1);stage.render(onFloor(actors),role,0,true,effects);refreshPins();$('loading').hidden=true;shortMenu()
+ }else if(direct!==undefined){
   startWalk(direct,params.get('lana')||'bidea')
  }else{
-  const prior=jobsList.includes(prefs.last)?prefs.last:0;
+  const prior=jobsList.includes(prefs.last)?prefs.last:NURSE;
   choose(prior);camera(1);stage.render(onFloor(actors),role,0,true,effects);refreshPins();$('loading').hidden=true
  }
  ready=true;requestAnimationFrame(animate);
