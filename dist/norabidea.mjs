@@ -91,7 +91,7 @@ export function trailGuide(api,g,floor,me,npc,crowd=[]){
   const hint=waiting?g.name+' bidean da…':passage?(passage.door.key==='lift'?'Igogailua → '+target.label:target.label):title;
   const text=near?target.action:waiting?'…':dist+' m';
   const place=g.where===g.zone.label?g.chapter:g.zone.label;
-  const hint2=passage?title:near||g.n?(g.kind==='practice'?g.where:place):stage.w<590?'Ukitu lurra ibiltzeko':'Ukitu lurra edo erabili geziak';
+  const hint2=passage?title:near||g.n?(g.kind==='practice'?g.where:place):stage.w<590?(api.quest?'Eduki hatza sakatuta ibiltzeko':'Ukitu lurra ibiltzeko'):'Ukitu lurra edo erabili geziak';
   const k=[hint,hint2,text,edge?.key].join('/');
   if(k!==key||force){
    const updateDistance=!force&&key&&key.split('/')[0]===hint&&!near&&!waiting&&!edge&&needle&&panel.querySelector('.direction b')&&key.split('/')[2].endsWith(' m')&&!key.split('/')[3];

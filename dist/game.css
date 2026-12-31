@@ -1322,36 +1322,88 @@ button.shiftTask:hover{border-color:#098878}
 .ctCard em{font-style:normal;font-weight:700;background:#dff4ee;color:#076a5c;border-radius:7px;padding:1px 7px}
 .ctCard[aria-current]{border-color:#0ab89c}
 .ctCard svg{color:#089a83}
-.rlGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:12px}
-.rlCard{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:8px;background:#fff;border-radius:22px;padding:8px 8px 13px;box-shadow:0 4px 0 #cfe0e3;border:2px solid #fff}
-.rlPhoto{width:100%;height:clamp(104px,19vh,158px);background:var(--tone);border-radius:16px;overflow:hidden;display:flex;justify-content:center;align-items:flex-end}
-.rlPhoto img{height:103%;filter:drop-shadow(3px 4px 0 #14495122)}
-.rlName strong{display:block;font-size:20px;line-height:1.1}
-.rlName small{display:block;font-size:14px;font-weight:400;color:#3d5d6e;margin-top:3px}
-.rlDone{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;background:#089a83;color:#fff;display:grid;place-items:center;border:3px solid #fff}
 .nine{display:flex;gap:3px}
 .nine i{width:13px;height:9px;border-radius:3px;background:#cfe0e3}
 .nine i:nth-child(3n+1):not(:first-child){margin-left:5px}
 .nine .on{background:#0ab698}
-@media(hover:hover){.ctCard:hover,.rlCard:hover{border-color:#9cd9cd;background:#fbfffe}}
+@media(hover:hover){.ctCard:hover,}
 .scBody .note{margin:18px 0 6px;font-weight:400;font-size:15px;color:#3d5d6e}
-/* Fitxa: pertsonaia handi, eszena beretik; eskuinean edo behean, ezaugarriak. */
-#screen[data-view=fitxa]{padding:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,480px);background:linear-gradient(90deg,#0c475a26,#0c475a00 40%)}
-#screen[data-view=fitxa] .scHead{position:absolute;z-index:2;top:max(16px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));margin:0}
-.fxPanel{background:#fffefa;box-shadow:-8px 0 34px #0d3b4c40;display:flex;flex-direction:column;min-height:0;border-top:9px solid var(--site)}
-.fxScroll{flex:1;overflow:auto;padding:18px 22px 10px;scrollbar-width:thin;min-height:0}
-.fxName{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.fxName h2{font-size:38px;line-height:1;letter-spacing:-.04em}
-.fxName p{display:flex;gap:7px;align-items:center;font-size:17px;color:#087864;margin-top:7px}
-.fxSite{display:flex;gap:7px;align-items:center;background:var(--site);color:#fff;border-radius:12px;padding:7px 11px;font-size:14px;line-height:1.15;max-width:46%;overflow-wrap:anywhere}
-.fxSite svg{width:17px;flex:none;color:var(--trim)}
+/* Pertsonaiaren aurkezpena: agertokia, zazpien ilara eta eguneko txanda. */
+#screen[data-view=fitxa]{padding:0;overflow:hidden;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(370px,428px);background:#0b2c3f}
+.hsWorld{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 41% 44%,color-mix(in srgb,var(--tone),#fff 26%),var(--tone) 34%,var(--deep) 88%)}
+.hsRays{position:absolute;left:41%;top:46%;width:230vmax;height:230vmax;margin:-115vmax;background:repeating-conic-gradient(#ffffff24 0 7.5deg,#fff0 7.5deg 15deg);-webkit-mask:radial-gradient(circle,#000 4%,#0000 46%);mask:radial-gradient(circle,#000 4%,#0000 46%);animation:hsTurn 70s linear infinite}
+@keyframes hsTurn{to{transform:rotate(1turn)}}
+.hsGhost{position:absolute;left:36%;top:7%;transform:translateX(-50%);font-size:min(27vw,46vh);line-height:.9;font-weight:1000;letter-spacing:-.06em;text-transform:uppercase;white-space:nowrap;color:#ffffff1c;animation:hsGhost .7s cubic-bezier(.2,.9,.3,1) both}
+@keyframes hsGhost{from{opacity:0;transform:translateX(-38%) scale(1.12)}}
+.hsDrift i{position:absolute;left:calc(var(--i)*11% - 3%);top:102%;color:#ffffff2e;font-style:normal;animation:hsDrift calc(15s + var(--i)*1.7s) linear calc(var(--i)*-4.3s) infinite}
+@keyframes hsDrift{to{transform:translateY(-118vh) rotate(80deg)}}
+#screen .hsHead{position:absolute;z-index:4;top:max(16px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));margin:0}
+.hsHead h2{font-size:inherit}
+.fxSite{display:inline-flex;gap:8px;align-items:center;color:#fff;background:var(--site);border:3px solid #ffffffd9;border-radius:14px;padding:7px 14px 7px 10px;font-size:17px;line-height:1.1;letter-spacing:0;box-shadow:0 4px 0 #0003}
+.fxSite svg{width:20px;flex:none;color:var(--trim)}
+.hsStage{position:relative;min-width:0;min-height:0;grid-area:1/1}
+.hsPodium{position:absolute;left:61%;bottom:4%;width:min(56vh,62%);aspect-ratio:3.1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(#fff 0 20%,var(--spark) 46%,#fff 47% 52%,#ffffff40 53%);box-shadow:0 .9vh 0 #0000002e,0 0 60px var(--spark)}
+.hsPodium::after{content:'';position:absolute;left:12%;right:12%;bottom:48%;height:58vh;background:linear-gradient(#fff0,#ffffff3d);clip-path:polygon(16% 0,84% 0,100% 100%,0 100%);pointer-events:none}
+.hsHero{position:absolute;inset:0 0 0 11%;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.hsHero:active{cursor:grabbing}
+.hsTitle{position:absolute;left:clamp(22px,4vw,64px);bottom:7%;color:#fff;pointer-events:none;max-width:40%}
+.hsTitle p{display:inline-flex;gap:8px;align-items:center;background:#fff;color:var(--ink);border-radius:99px;padding:6px 15px 6px 11px;font-size:17px;animation:hsIn .45s .32s cubic-bezier(.2,1.3,.4,1) both}
+.hsTitle h2{font-size:clamp(44px,min(5.8vw,13vh),104px);line-height:.92;letter-spacing:-.055em;font-weight:1000;margin:8px 0 9px -3px;text-shadow:0 .055em 0 #0006,0 6px 26px #0004;animation:hsIn .5s .2s cubic-bezier(.2,1.4,.4,1) both}
+.hsTitle h2:focus{outline:none}
+.hsTitle q{display:block;font-size:clamp(16px,1.5vw,21px);line-height:1.25;font-weight:700;quotes:'«' '»';text-shadow:0 1px 5px #0007;animation:hsIn .45s .5s both}
+@keyframes hsIn{from{opacity:0;transform:translateX(-46px)}}
+.hsArrow{position:absolute;z-index:2;top:43%;width:62px;height:62px;border-radius:50%;background:#ffffffeb;color:var(--ink);display:grid;place-items:center;box-shadow:0 5px 0 #0003}
+.hsArrow.prev{left:clamp(14px,2.2vw,36px)}.hsArrow.next{right:clamp(14px,2.2vw,36px)}
+.hsArrow:active{transform:translateY(4px);box-shadow:0 1px 0 #0003}
+.hsCast{grid-area:2/1;position:relative;z-index:2;display:flex;justify-content:safe center;gap:9px;padding:12px 16px max(18px,env(safe-area-inset-bottom));overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.hsCast::-webkit-scrollbar{display:none}
+.hsPick{position:relative;flex:0 1 92px;min-width:74px;display:grid;justify-items:center;gap:5px;padding:0;color:#fff;transition:transform .18s}
+.hsFace{width:100%;aspect-ratio:1;border-radius:20px;background:color-mix(in srgb,var(--tone),#fff 42%);border:4px solid #ffffff8c;overflow:hidden;display:block}
+.hsFace img{display:block;width:118%;max-width:none;margin:2% 0 0 -9%}
+.hsPick b{font-size:15px;line-height:1.1;text-shadow:0 1px 4px #000a;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.hsPick[aria-pressed=true]{transform:translateY(-7px)}
+.hsPick[aria-pressed=true] .hsFace{border-color:#fff;box-shadow:0 0 0 4px #ffd94a,0 8px 18px #0005}
+.hsJob{position:absolute;right:-4px;top:calc(100% - 46px);width:27px;height:27px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 5px #0004}
+.hsOk{position:absolute;top:-4px;right:-3px;width:26px;height:26px;border-radius:50%;background:#089a83;color:#fff;display:grid;place-items:center;border:3px solid #fff}
+@media(hover:hover){.hsPick:hover{transform:translateY(-5px)}.hsPick:hover .hsFace{border-color:#fff}.hsArrow:hover{background:#fff}}
+.fxPanel{grid-area:1/2/3/3;position:relative;z-index:3;margin:16px 16px 16px 0;border-radius:28px;background:#fffefa;box-shadow:0 12px 38px #0005;display:flex;flex-direction:column;min-height:0;overflow:hidden;align-self:center;max-height:calc(100% - 32px)}
+.fxPanel::before{content:'';flex:none;height:10px;background:var(--tone)}
+.fxScroll{flex:1;overflow:auto;padding:4px 20px 10px;scrollbar-width:thin;min-height:0}
 .fxPanel section{margin-top:15px}
-.fxPanel h3{margin:0 0 7px}
+.fxPanel h3{margin:0 0 8px;font-size:17px}
 .fxPanel h3 b{margin-left:auto;color:var(--ink)}
 .fxPanel .nine i{flex:1;height:11px;border-radius:5px}
-.fxLevels{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.fxLevels button{min-height:46px;border-radius:13px;background:#edf5f6;border:2px solid #dce9ec;font-size:18px;font-weight:900}
-.fxLevels [aria-pressed=true]{background:#087966;border-color:#087966;color:#fff}
+.fxGo{padding:11px 18px 18px;background:#fffefa;box-shadow:0 -7px 15px #fffefa}
+.fxGo .go{width:100%}
+@media(max-width:860px) and (min-height:531px),(max-aspect-ratio:1/1){
+ #screen[data-view=fitxa]{grid-template:minmax(190px,1fr) auto minmax(0,min(48%,430px))/minmax(0,1fr)}
+ .hsRays,.hsGhost{left:62%}.hsRays{top:26%}.hsGhost{top:9%;font-size:min(33vw,21vh)}
+ .hsWorld{background:radial-gradient(circle at 65% 24%,color-mix(in srgb,var(--tone),#fff 26%),var(--tone) 26%,var(--deep) 72%)}
+ .hsPodium{width:min(26vh,56%);bottom:3%;left:65%}.hsPodium::after{height:24vh}
+ .hsHero{left:15%}
+ .fxSite{font-size:14px;padding:5px 11px 5px 7px;border-width:2px}.fxSite svg{width:16px}
+ .hsTitle{left:18px;bottom:5%;max-width:62%}.hsTitle p{font-size:15px;padding:4px 12px 4px 9px}.hsTitle h2{font-size:clamp(32px,10.4vw,84px);margin:5px 0 4px -2px}.hsTitle q{font-size:15px;max-width:44vw}
+ .hsArrow{width:46px;height:46px;top:33%}.hsArrow svg{width:26px}.hsArrow.prev{left:12px}.hsArrow.next{right:12px}
+ .hsCast{gap:6px;padding:9px 13px 12px}
+ .hsPick{flex:0 1 74px;min-width:0}.hsFace{border-radius:15px;border-width:3px}.hsJob{width:22px;height:22px;top:auto;bottom:-5px}.hsJob svg{width:13px}
+ .hsPick[aria-pressed=true]{transform:translateY(-3px)}
+ .fxPanel{grid-area:3/1;margin:0;align-self:stretch;max-height:none;border-radius:26px 26px 0 0}
+ .fxScroll{padding:0 16px 8px}.fxPanel section{margin-top:11px}.fxPanel h3{margin-bottom:6px}.fxGo{padding:8px 16px max(14px,env(safe-area-inset-bottom))}
+ .fxTasks li{padding-block:5px}
+}
+@media(max-width:520px){.hsPick b{display:none}}
+@media(max-width:360px) and (max-height:620px){.hsArrow{display:none}}
+@media(max-height:530px) and (orientation:landscape){
+ #screen[data-view=hasiera]{flex-direction:row;align-items:center;justify-content:space-evenly;gap:18px;padding-right:70px}
+ .stLogo{margin:0;font-size:54px}.stCard{margin:0;padding:13px 16px;gap:8px;width:min(390px,54%)}.stLine{font-size:15px}.stMain b{font-size:22px}
+ #screen .stMain{padding:11px}
+ #screen[data-view=fitxa]{grid-template-columns:minmax(0,1fr) minmax(290px,42%)}
+ .fxPanel{margin:8px 8px 8px 0;max-height:calc(100% - 16px);border-radius:20px}.fxScroll{padding:0 14px 6px}.fxPanel section{margin-top:9px}
+ .fxGo{padding:6px 12px 10px}#screen .fxGo .go{min-height:46px;padding:9px}
+ .hsPick{flex:0 0 48px;min-width:0}.hsPick b{display:none}.hsJob{width:20px;height:20px;top:auto;bottom:-4px}.hsFace{border-radius:13px;border-width:3px}.hsCast{padding:6px 10px 9px;gap:6px}
+ .hsArrow{width:44px;height:44px}.hsTitle{left:16px;bottom:3%}.hsTitle h2{font-size:40px;margin:4px 0}.hsTitle q{display:none}.hsTitle p{font-size:14px;padding:3px 10px}
+}
+@media(prefers-reduced-motion:reduce){.hsRays,.hsGhost,.hsDrift i,.hsTitle *{animation:none!important}}
 .fxHint{font-size:15px;font-weight:400;color:#3d5d6e;margin-top:6px;line-height:1.3}
 .fxStrong{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .fxStrong span{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -1369,30 +1421,6 @@ button.shiftTask:hover{border-color:#098878}
 .fxTasks small{display:block;font-size:14px;font-weight:400;color:#3d5d6e;margin-top:1px}
 .fxTasks b{font-size:14px;white-space:nowrap;color:#3d5d6e}
 .fxTasks .done{background:#e2f7ec}.fxTasks .done>i{background:#089a83;color:#fff}
-.fxGo{padding:11px 22px max(18px,env(safe-area-inset-bottom));background:#fffefa;box-shadow:0 -7px 15px #fffefa}
-.fxGo .go{width:100%}
-@media(max-width:860px) and (min-height:531px),(max-aspect-ratio:1/1){
- #screen[data-view=fitxa]{grid-template-columns:1fr;grid-template-rows:minmax(150px,27%) minmax(0,1fr);background:none}
- .fxPanel{border-radius:26px 26px 0 0;box-shadow:0 -8px 28px #0d3b4c45;overflow:hidden}
- /* Mugikorrean, gaurko txanda da lehena; indarguneak beherago. */
- .fxScroll{padding:14px 17px 8px;display:flex;flex-direction:column}.fxPanel section{margin-top:12px}
- .fxScroll>.fxDay{order:-1}.fxScroll>.fxName{order:-3}.fxScroll>.fxLv{order:-2}.fxLv .fxHint{margin-top:4px;font-size:14px}.fxTasks li{padding-block:6px}.fxGo{padding-inline:17px}
- .fxName h2{font-size:32px}
- .rlGrid{grid-template-columns:1fr 1fr;gap:9px}
- .rlCard:first-child{grid-column:1/-1;grid-template-columns:118px 1fr;justify-items:start;align-content:center;text-align:left;column-gap:14px}
- .rlCard:first-child .rlPhoto{grid-row:1/3;height:96px}
- .rlPhoto{height:clamp(88px,14.5vh,140px)}
- .scHead h2{font-size:23px}
-}
-@media(max-height:530px) and (orientation:landscape){
- #screen[data-view=hasiera]{flex-direction:row;align-items:center;justify-content:space-evenly;gap:18px;padding-right:70px}
- .stLogo{margin:0;font-size:54px}.stCard{margin:0;padding:13px 16px;gap:8px;width:min(390px,54%)}.stLine{font-size:15px}.stMain b{font-size:22px}
- #screen .stMain{padding:11px}
- #screen[data-view=fitxa]{grid-template-columns:minmax(0,.62fr) minmax(330px,1fr)}
- .rlGrid{grid-template-columns:repeat(4,1fr)}.rlPhoto{height:86px}
- .fxScroll{padding-top:10px}.fxName h2{font-size:27px}
- .fxGo{padding-block:7px 9px}#screen .fxGo .go{min-height:46px;padding:9px}
-}
 /* Itxiera */
 .enTop{display:flex;gap:16px;align-items:center;max-width:640px;margin:0 auto 12px;background:var(--site);color:#fff;border-radius:24px;padding:12px 20px 0 12px;overflow:hidden}
 .enTop img{width:104px;height:104px;object-fit:contain;object-position:bottom;flex:none}
@@ -1447,7 +1475,6 @@ button.shiftTask:hover{border-color:#098878}
 @media(max-width:420px){.plWings{grid-template-columns:1fr}.plWings.one{padding-left:40%}.plRoom{font-size:12.5px}}
 .laps{background:#fff0cd;color:#8a4207;border-radius:7px;padding:1px 7px;font-size:13px;margin-left:6px;font-weight:700}
 .lbTalk .build,.lbTalk .slots{margin-top:8px}
-@media(max-width:420px){.rlCard .nine{width:100%;max-width:150px}.rlCard .nine i{flex:1;width:auto;min-width:0}}
 @media(min-width:341px) and (max-width:420px){#player .player-id>svg{display:none}}
 /* Pantaila txikian, jarraitzeko botoia zerrenden aurretik. */
 @media(max-height:640px){.enBody{display:flex;flex-direction:column}.enBody>.enNext{order:-1;margin-top:13px}.enBody>.enStats{order:-2}}

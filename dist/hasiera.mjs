@@ -3,7 +3,7 @@ import {centre} from './centres.mjs';
 import {cast} from './actors.mjs';
 import {leadName,roleIds} from './izenak.mjs';
 import {readRoute} from './bidea.mjs';
-import {levels,strengths,strengthOf,levelOf,todayPlan,isDone,open,estimate,streak,dateOf,rowOf,combo} from './eguna.mjs';
+import {strengths,strengthOf,todayPlan,isDone,open,estimate,streak,dateOf,rowOf,combo} from './eguna.mjs';
 
 // Pantaila nagusiak: hasiera, zentroa, rola, fitxa eta itxiera.
 // Izen guztiak taldeak.mjs taulatik datoz (izenak.mjs bidez).
@@ -39,38 +39,51 @@ export function centresHtml({act,ico},{memory,current}){
  return head('Aukeratu zentroa','Zentro bakoitzak bere jendea eta bere zereginak ditu.','hasiera')+'<div class="scBody">'+group('Osasun-zentroak',true)+group('Ospitaleak',false)+
   '<p class="note">Jokorako asmatutako espazioak eta egoerak dira. Ez erabili benetako zentroetan orientatzeko.</p></div>'
 }
-export function rolesHtml({act,ico,picture},{site,memory,state,day}){
- const card=r=>{
-  const {n,round}=readRoute(memory,site,r),p=combo(state,site,r).plan,done=p?.day===day&&isDone(p);
-  return act('rola:'+r,'<span class="rlPhoto" style="--tone:#'+cast[r][6]+'"><img alt="" src="'+picture(r)+'"></span><span class="rlName"><strong>'+leadName(site,r)+'</strong><small>'+jobNames[r]+laps(round)+'</small></span>'+nine(n)+(done?'<span class="rlDone" title="Gaurko txanda osatuta">'+ico('Check',16)+'</span>':''),'rlCard','aria-label="'+leadName(site,r)+' · '+jobNames[r]+' · '+n+' / 9'+(done?' · Gaurko txanda osatuta':'')+'"')
- };
- return head(site.name,'Nor izan nahi duzu gaur?','zentroak')+'<div class="scBody"><div class="rlGrid">'+roleIds.map(card).join('')+'</div></div>'
-}
 function taskRows({ico},site,role,memory,state,plan){
- const level=levelOf(state,site,role),list=strengths(role);
+ const list=strengths(role);
  return plan.tasks.map((t,i)=>{
-  const o=open(site,role,memory,t),secs=estimate(site,role,memory,t,level);
+  const o=open(site,role,memory,t),secs=estimate(site,role,memory,t);
   const title=o.title||(o.who===undefined?'':cast[o.who][0])+' · '+o.place;
-  const small=o.type==='visit'?o.place:o.type==='practice'?o.place:list[o.strength]?.name||o.place;
+  const small=o.type==='practice'?o.place:list[o.strength]?.name||o.place;
   return '<li class="'+(t.done?'done':'')+'"><i>'+(t.done?ico('Check',16):i+1)+'</i><span><strong>'+title+'</strong><small>'+small+'</small></span><b>'+minutes(secs)+' min</b></li>'
  }).join('')
 }
-export const planTime=(site,role,memory,state,plan)=>plan.tasks.reduce((n,t)=>n+estimate(site,role,memory,t,levelOf(state,site,role)),0);
+export const planTime=(site,role,memory,state,plan)=>plan.tasks.reduce((n,t)=>n+estimate(site,role,memory,t),0);
+// Pertsonaia hautatzeko agertokia. Lanbide bakoitzak bere kolorea, ikurrak eta leloa ditu.
+export const themes={
+ 22:['#c8203f','#5d0b2b','#ffd94a',['GraduationCap','MessageCircle','BookOpen'],'Hitzak ere zaintzen ditugu.'],
+ 0:['#f0a01c','#8c3d07','#fff0a8',['HandHeart','Heart','MessageCircle'],'Galdetzea ere bada zaintzea.'],
+ 1:['#0fa892','#073f4c','#ffe27a',['Stethoscope','ClipboardCheck','BookHeart'],'Entzun, azaldu eta lagundu.'],
+ 2:['#7a55e6','#2b1a6b','#8ff5dd',['Heart','Sparkles','HandHeart'],'Hurbiltasuna da nire tresna onena.'],
+ 3:['#2587ea','#0a2f6b','#ffd94a',['PersonStanding','Footprints','Map'],'Nirekin, bidea laburragoa da.'],
+ 4:['#e0508e','#5f0f45','#ffe27a',['Users','Speech','MessagesSquare'],'Ongi etorri! Hemen hasten da dena.'],
+ 5:['#f2691d','#742005','#a5f3ff',['Wrench','Lightbulb','DoorOpen'],'Dena martxan, beti.']
+};
+const arrow=(cmd,path,label)=>'<button class="hsArrow '+cmd.split(':')[1]+'" data-cmd="'+cmd+'" aria-label="'+label+'"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg></button>';
 export function cardHtml(kit,{site,role,memory,state,day,seen}){
- const {act,ico}=kit,plan=todayPlan(state,memory,site,role,day),level=levelOf(state,site,role),n=readRoute(memory,site,role).n;
+ const {act,ico,picture}=kit,plan=todayPlan(state,memory,site,role,day),{n,round}=readRoute(memory,site,role);
+ const [tone,deep,spark,symbols,motto]=themes[role],name=leadName(site,role);
  const left=plan.tasks.filter(t=>!t.done),done=!left.length;
- const inUse=new Set(plan.tasks.flatMap(t=>open(site,role,memory,t).entries.map(e=>strengthOf(role,e))));
+ const used=new Set(plan.tasks.flatMap(t=>open(site,role,memory,t).entries.map(e=>strengthOf(role,e)))),inUse=used.size<3?used:new Set();
  const strong=strengths(role).map((s,i)=>{
   const k=s.words.filter(w=>seen.has(w)).length;
   return '<li'+(inUse.has(i)?' class="focus"':'')+'><span><strong>'+s.name+(inUse.has(i)?'<em>gaur</em>':'')+'</strong><small>'+k+' / '+s.words.length+' hitz</small></span><u><i style="width:'+Math.round(100*k/s.words.length)+'%"></i></u></li>'
  }).join('');
- return head('','','rolak')+'<div class="fxStage" aria-hidden="true"></div>'+
- '<div class="fxPanel" style="'+colors(site)+'"><div class="fxScroll"><div class="fxName"><div><h2 tabindex="-1">'+leadName(site,role)+'</h2><p>'+ico(jobIcons[role],18)+jobNames[role]+'</p></div>'+
-  '<span class="fxSite">'+emblem(site)+site.name+'</span></div>'+
-  '<section class="fxLv"><h3>Euskara maila</h3><div class="fxLevels" role="group" aria-label="Euskara maila">'+levels.map(([a],i)=>act('maila:'+i,a,'','aria-pressed="'+(i===level)+'"')).join('')+'</div><p class="fxHint">'+levels[level][1]+'.</p></section>'+
-  '<section><h3>Indarguneak</h3><ul class="fxStrong">'+strong+'</ul></section>'+
-  '<section><h3>Zentro honetako aurrerapena'+laps(readRoute(memory,site,role).round)+' <b>'+n+' / 9</b></h3>'+nine(n)+'</section>'+
-  '<section class="fxDay"><h3>Gaurko txanda <b>'+(done?'osatuta':minutes(planTime(site,role,memory,state,{tasks:left}))+' min inguru')+'</b></h3><ol class="fxTasks">'+taskRows(kit,site,role,memory,state,plan)+'</ol></section></div>'+
+ const cast7=roleIds.map(r=>{
+  const p=combo(state,site,r).plan,ok=p?.day===day&&isDone(p),x=readRoute(memory,site,r);
+  return act('rola:'+r,'<span class="hsFace" style="--tone:'+themes[r][0]+'"><img alt="" src="'+picture(r)+'"></span><i class="hsJob">'+ico(jobIcons[r],15)+'</i><b>'+leadName(site,r)+'</b>'+(ok?'<i class="hsOk">'+ico('Check',13)+'</i>':''),'hsPick','style="--tone:'+themes[r][0]+'" aria-pressed="'+(r===role)+'" aria-label="'+leadName(site,r)+' · '+jobNames[r]+' · '+x.n+' / 9'+(ok?' · Gaurko txanda osatuta':'')+'"')
+ }).join('');
+ return '<div class="hsWorld" style="--tone:'+tone+';--deep:'+deep+';--spark:'+spark+'"><div class="hsRays" aria-hidden="true"></div><div class="hsGhost" aria-hidden="true">'+name+'</div>'+
+  '<div class="hsDrift" aria-hidden="true">'+Array.from({length:9},(_,i)=>'<i style="--i:'+i+'">'+ico(symbols[i%3],[46,30,62][i%3])+'</i>').join('')+'</div></div>'+
+ head('<span class="fxSite" style="'+colors(site)+'">'+emblem(site)+site.name+'</span>','','zentroak').replace('scHead','scHead hsHead')+
+ '<div class="hsStage"><div class="hsPodium" aria-hidden="true" style="--spark:'+spark+'"></div><canvas class="hsHero" role="img" aria-label="'+name+' · '+jobNames[role]+'"></canvas>'+
+  '<div class="hsTitle"><p>'+ico(jobIcons[role],22)+jobNames[role]+'</p><h2 tabindex="-1">'+name+'</h2><q>'+motto+'</q></div>'+
+  arrow('aldatu:prev','m15 5-7 7 7 7','Aurreko pertsonaia')+arrow('aldatu:next','m9 5 7 7-7 7','Hurrengo pertsonaia')+'</div>'+
+ '<div class="hsCast" role="group" aria-label="Aukeratu pertsonaia">'+cast7+'</div>'+
+ '<div class="fxPanel" style="'+colors(site)+';--tone:'+tone+'"><div class="fxScroll">'+
+  '<section class="fxDay"><h3>Gaurko txanda <b>'+(done?'osatuta':minutes(planTime(site,role,memory,state,{tasks:left}))+' min inguru')+'</b></h3><ol class="fxTasks">'+taskRows(kit,site,role,memory,state,plan)+'</ol></section>'+
+  '<section><h3>Zentro honetako aurrerapena'+laps(round)+' <b>'+n+' / 9</b></h3>'+nine(n)+'</section>'+
+  '<section><h3>Indarguneak</h3><ul class="fxStrong">'+strong+'</ul></section></div>'+
   '<div class="fxGo">'+(done?act('extra',ico('Play',24)+'Beste txanda bat','go'):act('txanda',ico('Play',24)+(left.length<3?'Jarraitu txanda':'Hasi txanda'),'go'))+'</div></div>'
 }
 export function endHtml(kit,{site,role,memory,state,day,plan}){
@@ -103,12 +116,12 @@ export function diaryHtml({act,ico},{state,day}){
 // Solasaldiko panela: erantzun, eta gero esandakoa osatu.
 export function turnHtml({act,ico,portrait,name},turn,a,{who,role,me}){
  const side=turn.e.sides[role],x=turn.e.short?.scene,react=x&&turn.last&&turn.last!=='build'?x[turn.last][1]:'';
- const reminder=turn.e.reminder&&turn.e.reminder!==side.line&&!turn.recalling?'<div class="caseReminder">'+turn.e.reminder+'</div>':'';
+ const reminder=turn.e.reminder&&turn.e.reminder!==side.line?'<div class="caseReminder">'+turn.e.reminder+'</div>':'';
  const speech=turn.list?'<div class="speech">'+portrait(who)+'<div><strong>'+name(who)+'</strong><p>'+(react||side.line)+'</p></div></div>':
   '<div class="speech intent">'+portrait(role)+'<div><strong>'+me+' · Zure asmoa</strong><p>'+side.line+'</p></div></div>';
  let hint='';
- if(turn.last&&(turn.misses>=a.explain||turn.recalling))hint=turn.last==='build'?(turn.recalling?'':x?x.hizk[2]:side.hint):x?x[turn.last][2]:side.hint;
- const model=turn.last==='build'&&(turn.recalling||turn.misses>1)?'<br><b>Eredua</b> · '+turn.right:'';
+ if(turn.last&&turn.misses>=a.explain)hint=turn.last==='build'?(x?x.hizk[2]:side.hint):x?x[turn.last][2]:side.hint;
+ const model=turn.last==='build'&&turn.misses>1?'<br><b>Eredua</b> · '+turn.right:'';
  const why=turn.last?'<div class="explain" role="status">'+ico('Lightbulb',19)+'<div><strong>Saiatu berriro. </strong>'+hint+model+'</div></div>':'';
  let ask,body;
  if(turn.beat==='pick'){
@@ -116,11 +129,10 @@ export function turnHtml({act,ico,portrait,name},turn,a,{who,role,me}){
   body='<div class="answers">'+turn.options.map((n,j)=>act('say:'+n,'<span>'+(j+1)+'</span>'+turn.answers[n],'opt'+(turn.tried.includes(n)?' tried':''),turn.tried.includes(n)?'disabled':'')).join('')+'</div>'
  }else{
   const text=i=>turn.parts.find(p=>p.i===i).text,extra=turn.parts.length-turn.own.length;
-  ask=turn.recalling?'Orain, osatu esandakoa':'Osatu esaldia'+(extra?' · '+(extra===1?'zati bat':extra+' zati')+' sobera':'');
-  body=(turn.list&&!turn.recalling?'<p class="lbIntent"><b>Zeregina</b> <span>'+side.goal+'</span></p>':'')+
+  ask='Osatu esaldia'+(extra?' · '+(extra===1?'zati bat':extra+' zati')+' sobera':'');
+  body=(turn.list?'<p class="lbIntent"><b>Zeregina</b> <span>'+side.goal+'</span></p>':'')+
    '<div class="build">'+turn.placed.map((i,j)=>act('pop:'+j,text(i),'chip')).join('')+turn.own.slice(turn.placed.length).map(()=>'<i></i>').join('')+(turn.placed.length?act('undo',ico('Undo2',22),'undo','aria-label="Azken zatia kendu"'):'')+'</div>'+
    '<div class="chunks">'+turn.parts.filter(p=>!turn.placed.includes(p.i)).map(p=>act('push:'+p.i,p.text,'chip')).join('')+'</div>'
  }
- const help=a.word&&turn.beat==='pick'?act('lagungarri:'+turn.e.word,ico('BookOpen',16)+turn.e.word,'help-btn','aria-label="Hitz lagungarria · '+turn.e.word+'"'):'';
- return reminder+(turn.recalling?'<div class="correct">'+ico('CircleCheck',20)+'<span>Oso ondo!</span></div>':speech)+why+'<div class="question"><span>'+ask+'</span>'+help+'</div>'+body
+ return reminder+speech+why+'<div class="question"><span>'+ask+'</span></div>'+body
 }

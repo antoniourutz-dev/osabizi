@@ -137,7 +137,7 @@ export function stationPerson(all,id,e,me){
  const desk=id===4&&['desk','localDesk'].includes(e.room);
  const dest=desk?[s.x-5.58*s.hand,-2.62]:e.room==='bay'&&id===6?[2.05,-.42]:e.room==='bay'&&id===15?[-.25,.8]:[x,z];
  if(a.absent)entrance(all,a,dest);
- stop(a);a.leaving=a.returning=false;a.task=true;
+ stop(a);a.leaving=a.returning=false;a.task=true;a.hurry=0;
  const target=freePosition(all,a,dest);
  const gap=hypot(a.x-target[0],a.z-target[1]);
  if(gap<.46){face(a,me);return a}
@@ -172,7 +172,7 @@ export function activity(all,dt,player,escort,quiet,onChat){
    if(!a.task&&a.id!==escort&&standing<1.32&&player.walk>=0)continue;
    // Reduced motion suppresses gestures, never the walk from the real post.
    if(a.id===escort)move(a,dt,5.08);
-   else easeWalk(a,dt,a.task?1.88:a.returning?1.68:1.4);
+   else easeWalk(a,dt,a.task?a.hurry||1.88:a.returning?1.68:1.4);
    continue
   }
   if(a.task||a.id===escort||!a.calls?.length||quiet)continue;

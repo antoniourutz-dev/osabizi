@@ -6,15 +6,11 @@ import {dictionary} from './words.mjs';
 import {extraWords} from './txanda.mjs';
 import {campuses} from './zentroak.mjs';
 import {scenes,asEntry} from './laburra.mjs';
+import {cast} from './actors.mjs';
 import {routeId,readRoute,doneSteps,stepAt,complete,advance} from './bidea.mjs';
 
 // Gaurko txanda. Zentroa × rola: hiru zeregin egunean, eta nahi adina ordu extra.
 // Modulu honek ez du pantailarik ukitzen: hautaketa, hutsak, bolada eta egunkaria.
-export const levels=[
- ['A2','Bi aukera eta hitz lagungarria'],
- ['B1','Hiru aukera, hitz lagungarririk gabe'],
- ['B2','Aukerarik gabe: esaldia zuk osatu']
-];
 const w=s=>s.split(',');
 // Indarguneak. Eguneko zereginek hitz hauek lehenesten dituzte.
 const strongWords={
@@ -109,40 +105,27 @@ export function bank(site,role){
  banks.set(id,map);return map
 }
 export const keyOf=(site,role,e)=>{const k=e.short?.scene?'l:'+e.short.scene.id:'s:'+idOf(e,role);return bank(site,role).has(k)?k:''};
-// Txandan pertsonaia bera zara: bisitaren erdia gutxienez zurea izan behar da.
-const visitLists=new Map();
-export function visitsFor(site,role){
- const id=site.key+role;
- if(!visitLists.has(id))visitLists.set(id,catalogue.filter(v=>v.start.includes(role)&&compatible(v,centre(site.key))&&[0,.3,.6,.99].every(n=>{
-  const {story}=makeVisit(v.id,centre(site.key),role,()=>n);return story.filter(e=>e.sides[role]).length*2>=story.length
- })));
- return visitLists.get(id)
-}
-
 // Egoera: gailu honetan bakarrik.
 export const gaps=[1,3,7,16];
 const day0=20000;
 export function readState(saved,legacy){
  const s=saved&&typeof saved==='object'?saved:{};
- const lv=v=>[0,1,2].includes(v)?v:null;
  const combos={};
  for(const [id,c] of Object.entries(s.combos&&typeof s.combos==='object'?s.combos:{})){
   if(!/^(tx|sa|oz\d+)-(22|[0-5])$/.test(id)||!c||typeof c!=='object')continue;
   const miss={};
   for(const [k,m] of Object.entries(c.miss||{}))if(all[k]&&Number.isFinite(m?.due))miss[k]={due:m.due,box:Math.min(gaps.length-1,Math.max(0,m.box|0)),n:Math.max(1,m.n|0),from:Array.isArray(m.from)?m.from.slice(-8):[]};
   const plan=p=>p&&Number.isFinite(p.day)&&Array.isArray(p.tasks)&&p.tasks.length===3&&p.tasks.every(t=>typeof t?.k==='string')?p:null;
-  combos[id]={level:lv(c.level),miss,recent:Array.isArray(c.recent)?c.recent.slice(-60):[],visits:Array.isArray(c.visits)?c.visits:[],plan:plan(c.plan),extra:plan(c.extra),used:Number.isFinite(c.used?.day)&&Array.isArray(c.used.keys)?c.used:null}
+  combos[id]={miss,recent:Array.isArray(c.recent)?c.recent.slice(-60):[],plan:plan(c.plan),extra:plan(c.extra),used:Number.isFinite(c.used?.day)&&Array.isArray(c.used.keys)?c.used:null}
  }
  const phrases=[...new Set([].concat(s.phrases||[],legacy?.phrases||[]))].filter(id=>scenes.some(x=>x.id===id));
- return {combos,phrases,level:lv(s.level)??lv(legacy?.level),last:combos[s.last]?s.last:null,
+ return {combos,phrases,last:combos[s.last]?s.last:null,
   days:[...new Set((Array.isArray(s.days)?s.days:[]).filter(d=>Number.isInteger(d)&&d>day0))].sort((a,b)=>a-b).slice(-800),
   log:(Array.isArray(s.log)?s.log:[]).filter(r=>r&&typeof r.id==='string'&&Array.isArray(r.words)).slice(-150)}
 }
 export function combo(state,site,role){
- return state.combos[routeId(site,role)]??={level:null,miss:{},recent:[],visits:[],plan:null,extra:null,used:null}
+ return state.combos[routeId(site,role)]??={miss:{},recent:[],plan:null,extra:null,used:null}
 }
-export const levelOf=(state,site,role)=>combo(state,site,role).level??state.level??0;
-export function setLevel(state,site,role,n){combo(state,site,role).level=n;state.level=n}
 export const dayNumber=date=>Math.floor(Date.parse(date)/86400000);
 export const dateOf=day=>new Date(day*86400000).toISOString().slice(0,10);
 export function streak(state,today){
@@ -165,23 +148,41 @@ export function open(site,role,memory,task){
   if(step.e)return {type:'talk',step,entries:[step.e,...follow],who:step.who,place:step.where,strength:strong(step.e)};
   return {type:step.kind,step,entries:follow,place:step.where,title:step.label,strength:role===22?0:-1}
  }
- if(type==='v'){
-  const v=catalogue.find(v=>v.id===id);
-  return v&&{type:'visit',visit:id,entries:[],title:v.name,place:v.description,strength:-1}
- }
  const e=type==='d'?all[id]&&drill(site,role,id):bank(site,role).get(task.k)?.e;
  return e&&{type:'talk',entries:[e,...follow],who:e.sides[role].to,place:rooms[e.room][1],strength:strong(e)}
 }
 const count=s=>s.split(/\s+/).length;
-// Irakurtzeko astia: ikasle batek minutuko 80-110 hitz inguru irakurtzen ditu.
-function seconds(e,role,level,first){
- const {line,replies,answer}=e.sides[role],options=Array.isArray(replies)?replies.slice(0,level===2?1:level+2):[replies];
- return (count(line)+count(options.join(' '))+count(answer||''))/[1.35,1.6,1.8][level]+7+(first||level===2?13:0)
+// Irakurtzeko astia, eta esaldia osatzekoa. Bidea ere kontuan hartzen da.
+function seconds(e,role,build){
+ const {line,replies,answer}=e.sides[role],list=Array.isArray(replies);
+ return (count(line)+count(list?replies.slice(0,build?1:3).join(' '):replies)+count(answer||''))/1.8+6+(build||!list?11:0)
 }
-export function estimate(site,role,memory,task,level){
+export function estimate(site,role,memory,task){
  const o=open(site,role,memory,task);if(!o)return 0;
- if(o.type==='visit')return 150;
- return (o.type==='practice'?70:o.type==='sign'?55:0)+o.entries.reduce((n,e,i)=>n+seconds(e,role,level,!i&&o.type==='talk'),0)
+ return (o.type==='practice'?60:o.type==='sign'?45:0)+(site.clinic?11:16)+4*Math.max(0,o.entries.length-1)+o.entries.reduce((n,e,i)=>n+seconds(e,role,i%2===1),0)
+}
+// Zeregin bat geldialdi bat edo gehiago dira: jokalaria horietara doa oinez.
+export function stopsOf(site,role,task,index=0){
+ const base={role,site,index,phase:0,part:0,count:1,round:0,chapter:site.name,button:'Jarraitu'};
+ const special=task.type==='talk'?[]:[{...base,...task.step,index,count:1,n:0,label:task.title}];
+ return [...special,...task.entries.map(e=>{
+  const who=e.sides[role].to,name=cast[who][0],[zone,where]=rooms[e.room];
+  return {...base,kind:role===22?'consult':'talk',e,who,name,where,zone:sectors[zone],label:name+' · '+where,action:'Hitz egin'}
+ })]
+}
+// Bide laburrena: hurbilena lehenengo, zentroko sarreratik hasita.
+export function arrange(site,role,memory,tasks){
+ const zoneOf=t=>{const o=open(site,role,memory,t);return o.step?.zone||sectors[rooms[o.entries[0].room][0]]};
+ let at=sectors[site.clinic?'auzoa':'ospitalea'];
+ const left=tasks.map(t=>[t,zoneOf(t)]),out=[];
+ while(left.length){
+  // Errepasoa ez da inoiz lehena: beste zeregin bat gehiago dirudi.
+  const free=left.filter(([t])=>out.length||!t.again),list=free.length?free:left;
+  const cost=([,z])=>(z.id===at.id?0:30)+Math.abs(z.x-at.x);
+  const next=list.reduce((a,b)=>cost(b)<cost(a)?b:a);
+  left.splice(left.indexOf(next),1);out.push(next[0]);at=next[1]
+ }
+ return out
 }
 
 // Zentroek edukia partekatzen dute. Egunero, rol bakoitzeko egoera bat zentro bakar
@@ -243,10 +244,6 @@ function plan(state,memory,site,role,day,extra){
  };
  if(extra){
   route(3);
-  if(tasks.length<3){
-   const list=visitsFor(site,role),next=mix(list.filter(v=>!c.visits.includes(v.id)&&!latest.has('v:'+v.id)),rnd)[0];
-   if(next)put({k:'v:'+next.id})
-  }
   if(tasks.length<3)recycle(3-tasks.length)
  }else{
   recycle(Math.min(2,waiting.size));
@@ -257,18 +254,16 @@ function plan(state,memory,site,role,day,extra){
   route(Math.min(2,3-tasks.length))
  }
  while(tasks.length<3){const b=ranked(b=>!foreign.has(b.line))[0]||ranked()[0];put({k:b.key},b.word,b.line)}
- // Errepasoa ez da inoiz lehena: beste zeregin bat gehiago dirudi.
- if(tasks[0].again)tasks.push(tasks.shift());
  // Osatu elkarrizketak gela berean, hiru eta bost minutu artean geratzeko.
- const level=levelOf(state,site,role),time=()=>tasks.reduce((n,t)=>n+estimate(site,role,memory,t,level),0);
- if(!tasks.some(t=>t.k[0]==='v'))for(let i=0;i<6&&time()<195;i++){
-  const t=tasks.filter(t=>(t.f?.length||0)<2).sort((a,b)=>(a.f?.length||0)-(b.f?.length||0)||estimate(site,role,memory,a,level)-estimate(site,role,memory,b,level))[0];
+ const time=()=>tasks.reduce((n,t)=>n+estimate(site,role,memory,t),0);
+ for(let i=0;i<6&&time()<195;i++){
+  const t=tasks.filter(t=>(t.f?.length||0)<2).sort((a,b)=>(a.f?.length||0)-(b.f?.length||0)||estimate(site,role,memory,a)-estimate(site,role,memory,b))[0];
   if(!t)break;
   const o=open(site,role,memory,t),place=o.entries.length?rooms[o.entries[0].room][0]:o.step.zone.key;
   const b=ranked(b=>b.zone===place&&!avoid.has(b.key)&&b.word!==o.entries[0]?.word&&b.line!==(o.entries[0]&&lineOf(o.entries[0],role)))[0]||ranked()[0];
   (t.f??=[]).push(b.key);used.add(b.key);words.add(b.word);lines.add(b.line)
  }
- return {day,x:extra,focus,tasks}
+ return {day,x:extra,focus,tasks:arrange(site,role,memory,tasks)}
 }
 const valid=(p,site,role,memory)=>p.tasks.every(t=>{try{return !!open(site,role,memory,t)}catch{return false}});
 export function todayPlan(state,memory,site,role,day){
@@ -310,12 +305,6 @@ export function finishTask(state,memory,site,role,p,task,{missed=[],words=[],sec
  if(c.used?.day!==p.day)c.used={day:p.day,keys:[]};
  c.used.keys.push(task.k,...(task.f||[]),...(task.again?['w:'+task.again]:[]));
  c.recent=[...c.recent,task.k,...(task.f||[])].slice(-60);
- if(task.k[0]==='v'){
-  const id=task.k.slice(2);
-  // Guztiak eginda daudenean, zerrenda berriro hasten da.
-  c.visits=[...c.visits.filter(k=>k!==id),id];
-  if(c.visits.length>=visitsFor(site,role).length)c.visits=[id]
- }
  if(task.k[0]==='r'){const [round,i]=task.k.slice(2).split('.').map(Number);complete(memory,site,role,round,i)}
  const id=[routeId(site,role),p.day,p.x].join('/');
  let row=state.log.find(r=>r.id===id);
@@ -328,8 +317,8 @@ export function finishTask(state,memory,site,role,p,task,{missed=[],words=[],sec
 }
 export const rowOf=(state,site,role,p)=>state.log.find(r=>r.id===[routeId(site,role),p.day,p.x].join('/'));
 
-// Laguntzak: maila bakoitzak, eta ordu extrak, benetan aldatzen dituzte.
-export const aids=(level,extra)=>({options:level===0&&!extra?2:3,build:level===2,word:level===0&&!extra,explain:extra&&level?2:1,decoys:level+Number(!!extra)});
+// Erantzutea eta esaldia osatzea txandakatzen dira. Ordu extrak zorrotzagoak dira.
+export const aids=(extra,build=false)=>({build,explain:extra?2:1,decoys:extra?3:2});
 const tidy=s=>s.replace(/[.,;:]+$/,'');
 const bare=s=>s.replace(/[.,;:]+(?=\s|$)/g,'');
 export function chunks(sentence){
@@ -345,21 +334,15 @@ export function decoys(right,wrong,n){
  return [...new Set(wrong.flatMap(s=>bare(s).split(/\s+/)))].filter(s=>s.length>2&&!own.has(s.toLowerCase()))
   .map(s=>[score(s.toLowerCase()),s]).sort((a,b)=>b[0]-a[0]).slice(0,n).map(r=>r[1])
 }
-// Solasaldiaren txanda bat. Lehen urratsa erantzutea da; bigarrena, esandakoa osatzea.
-export function turnFor(e,role,a,rnd=Math.random,recall=true){
+// Solasaldiaren txanda bat: erantzuna aukeratu, edo esaldia osatu.
+export function turnFor(e,role,a,rnd=Math.random){
  const side=e.sides[role],list=Array.isArray(side.replies),x=e.short?.scene;
  const right=list?side.replies[0]:side.replies.split('|').join(' '),wrong=list?side.replies.slice(1):[];
  const own=x&&a.build?x.zati:!list?side.replies.split('|').map(tidy):chunks(right);
  const build=!list||a.build&&!!own;
- let options=[0,1,2];
- if(a.options===2){
-  // Bi aukerarekin, luzera antzekoena duena gelditzen da: luzerak ez du erantzuna salatu behar.
-  const [near]=x?[1]:[1,2].sort((i,j)=>Math.abs(side.replies[i]?.length-right.length)-Math.abs(side.replies[j]?.length-right.length));
-  options=[0,near]
- }
  const extra=x&&a.build?x.amu:list?decoys(right,wrong,a.decoys):[];
- return {e,role,list,right,answers:list?side.replies:null,beat:build?'build':'pick',options:list?mix(options,rnd):[],tried:[],misses:0,last:null,note:'',
-  own,parts:own?mix([...own,...(build&&!list?[]:extra)].map((text,i)=>({i,text})),rnd):[],placed:[],recall:!build&&recall&&!!own}
+ return {e,role,list,right,answers:list?side.replies:null,beat:build?'build':'pick',options:list?mix([0,1,2],rnd):[],tried:[],misses:0,last:null,note:'',
+  own,parts:own?mix([...own,...(list?extra:[])].map((text,i)=>({i,text})),rnd):[],placed:[]}
 }
 export function check(turn){
  const said=turn.placed.map(i=>turn.parts.find(p=>p.i===i).text),want=turn.own;

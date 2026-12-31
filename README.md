@@ -119,3 +119,13 @@ Fluxua: `Hasi` → zentroa → rola → pertsonaiaren fitxa → eguneko hiru zer
 - Datu guztiak `osabizi.1` gakoan gordetzen dira, `egun` atalean. 13. eta 14. bertsioetako partidek aurrera jarraitzen dute.
 
 `source/verify-eguna.mjs` fitxategiak 119 konbinazioak, izenen ordezkapena, berrogei eguneko simulazioa eta mailak egiaztatzen ditu.
+
+## 16. bertsioa · Txanda oinez eta pertsonaien aurkezpena
+
+- Jokalaria bere kabuz doa zeregin bakoitzera: lurra ukituz, hatza sakatuta edukiz, geziekin edo kontrol-palankarekin. Puntu horiek, banderak eta distantziak erakusten dute bidea; ateak eta igogailuak ere berak hartzen ditu. Inor ez da tokiz jauzi eginez aldatzen.
+- `dist/stroll.mjs`: `quest` aukerak eguneko txanda ibilbidearen bide berean jartzen du. `dist/eguna.mjs`: `stopsOf` funtzioak zereginak geldialdi bihurtzen ditu, eta `arrange` funtzioak hurbilenetik urrunenera ordenatzen ditu.
+- Euskara-mailarik ez dago. Erantzutea (hiru aukera) eta esaldia osatzea txandakatzen dira; ordu extretan, esaldiek zati faltsu gehiago dituzte.
+- Bisitak ez dira txandetan sartzen, gelaz gela jauzi egiten dutelako. **Menua → Bisita aukeratu** atalean jarraitzen dute.
+- `dist/agertokia.mjs`: pertsonaien aurkezpena. Korrika sartzen dira, salto egin eta agurtu. Arrastatuz biratzen dira. Koloreak eta leloak `dist/hasiera.mjs` fitxategiko `themes` taulan daude.
+- `source/verify-oinez.mjs`: 119 konbinazioen txandak oinez egiten ditu, solairu eta ate guztiekin. `ALL_DAYS=1` aukerarekin, zortzi egunez.
+- Berrikuspen linguistikoa: `node source/testuak.mjs testuak.json` aginduak jokoko testu guztiak biltzen ditu, eta `node source/testuak-docx.cjs testuak.json .` aginduak taula bihurtzen ditu. `source/berrikusketa-kodeak.json` fitxategiak dio kode bakoitza (D-014, H-120…) zein testuri dagokion.
