@@ -1283,3 +1283,5 @@ button.shiftTask:hover{border-color:#098878}
 .lbPhrases span{font-size:15px;margin-top:2px}
 .lbPhrases em{display:inline-flex;gap:5px;align-items:center;font-style:normal;font-size:14px;color:#7a4918;margin-top:5px}
 #game .lbTalk .answers{grid-template-columns:1fr}
+/* A wrong answer under the pointer must not turn green. */
+.opt.tried,.opt.tried:hover{background:#ffefe0;color:var(--ink)}

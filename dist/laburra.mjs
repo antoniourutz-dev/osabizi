@@ -44,7 +44,7 @@ export const scenes=[
   'Noiztik|zaude horrela?|Zerbait|hartu duzu?',['Noiz arte','hartu dut?']),
  s('ulertu','ward',[0,6],'azaldu','Argitu pazienteak ulertu ez duena',
   'Barkatu, ez dut ondo ulertu medikuak esan didana.','Perdona, no he entendido bien lo que me ha dicho el médico.',
-  'Lasai. Zer ez duzu ulertu? Elkarrekin ikusiko dugu.','Tranquilidad. ¿Qué no has entendido? Lo veremos entre los dos.',
+  'Lasai. Zer ez duzu ulertu? Elkarrekin ikusiko dugu.','No te preocupes. ¿Qué no has entendido? Lo veremos entre los dos.',
   ['Lasai. Zer ez duzu ulertu? Elkarrekin ikusi dugu.','Dagoeneko? Nik ez dut ezer ikusi.','«Ikusiko dugu»: orain edo gero. «Ikusi dugu»: dagoeneko eginda.','«Ikusiko dugu» es futuro. «Ikusi dugu», algo ya hecho.'],
   ['Medikuak ondo azaldu dizu. Arreta gehiago jarri behar duzu.','Saiatu naiz, baina azkar hitz egin du.','Ez bota errua pazienteari. Galdetu zer argitu behar den.','No culpes al paciente. Pregunta qué hay que aclarar.'],
   'Eskerrik asko. Pilula noiz hartu behar dudan ez dut ulertu.',['Elkarrekin ikusiko dugu.','Lo veremos entre los dos.'],
@@ -67,14 +67,14 @@ export const scenes=[
   'Botika hau hartu behar dut?','¿Tengo que tomar este medicamento?',
   'Lehenik, galdera bat. Baduzu alergiarik?','Primero, una pregunta. ¿Tienes alergias?',
   ['Lehenik, galdera bat. Badut alergiarik?','Zuk? Hori nik ez dakit.','«Baduzu»: zuk. «Badut»: nik.','«Baduzu» es tú. «Badut», yo.'],
-  ['Hartu lasai, denei ematen diegu eta.','Baina nik penizilinari alergia diot.','Joko honetan, galdetu alergiei buruz botika eman aurretik.','En esta escena, pregunta por las alergias antes de dar el medicamento.'],
+  ['Hartu lasai, denei ematen diegu eta.','Baina nik penizilinari alergia diot.','Horrelakoetan, galdetu alergiei buruz botika eman aurretik.','En un caso así, pregunta por las alergias antes de dar el medicamento.'],
   'Bai, penizilinari alergia diot.',['Baduzu alergiarik?','¿Tienes alergias?'],
   'Lehenik,|galdera bat.|Baduzu|alergiarik?',['Badut','erantzun bat.']),
  s('jaiki','ward',[0,6],'lagundu','Lagundu jaikitzen',
-  'Komunera joan nahi dut, baina zorabiatuta nago.','Quiero ir al baño, pero me noto con mareo.',
+  'Komunera joan nahi dut, baina zorabiatuta nago.','Quiero ir al baño, pero tengo mareos.',
   'Ez jaiki bakarrik, mesedez. Nik lagunduko dizut.','No te levantes sin ayuda, por favor. Yo te ayudaré.',
   ['Ez jaiki bakarrik, mesedez. Nik lagunduko didazu.','Nork nori lagunduko dio?','«Nik» eta «dizut» batera doaz: nik zuri.','«Nik» va con «dizut»: yo a ti.'],
-  ['Zoaz lasai, hementxe duzu komuna, eskuinean.','Ez dakit zutik egon naitekeen.','Zorabiatuta dagoela esan dizu. Eskaini laguntza.','Te ha dicho que tiene mareo. Ofrécele ayuda.'],
+  ['Zoaz lasai, hementxe duzu komuna, eskuinean.','Ez dakit zutik egon naitekeen.','Zorabiatuta dagoela esan dizu. Eskaini laguntza.','Te ha dicho que tiene mareos. Ofrécele ayuda.'],
   'Eskerrik asko. Zure besoari helduko diot.',['Ez jaiki bakarrik. Nik lagunduko dizut.','No te levantes sin ayuda. Yo te ayudaré.'],
   'Ez jaiki|bakarrik, mesedez.|Nik|lagunduko dizut.',['Zuk','lagunduko didazu.']),
  s('senidea','passage',[7,6],'abisatu','Erantzun senideari',
@@ -181,7 +181,7 @@ export function chooserHtml({act,ico,portrait},memory,today,route){
 export function endHtml({act,ico},memory,results){
  const clean=results.filter(r=>r.clean).length,level=memory.level??0;
  const cards=results.map(({x,clean})=>phraseCard(x,clean?'':'<em>'+ico('Repeat',14)+'Bihar berriro</em>')).join('');
- return '<div class="win">'+ico('Trophy',34)+'<div><h3>'+clean+' / '+results.length+' lehen saiakeran</h3><span>'+(clean===results.length?'Primeran! Tarte luzeagoan itzuliko dira.':'Huts egindakoak bihar itzuliko dira.')+'</span></div></div>'+
+ return '<div class="win">'+ico('Trophy',34)+'<div><h3>'+clean+' / '+results.length+' lehen saiakeran</h3><span>'+(clean===results.length?'Primeran! Egun batzuk barru itzuliko dira.':'Huts egindakoak bihar itzuliko dira.')+'</span></div></div>'+
   '<h3 class="refHead">Gaur eramateko esaldiak</h3><ul class="lbPhrases">'+cards+'</ul>'+
   (clean===results.length&&level<2?act('lbup',ico('Star',18)+'Probatu hurrengo maila','action wide')+act('lbstart',ico('Play',18)+'Beste txanda bat','soft wide'):act('lbstart',ico('Play',18)+'Beste txanda bat','action wide'))+
   act('lbphrases',ico('MessageCircle',18)+'Nire esaldiak · '+memory.phrases.length,'soft wide')+act('roles',ico('House',18)+'Hasierara','soft wide')

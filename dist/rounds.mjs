@@ -242,7 +242,7 @@ pair('pharmacy',23,1,'alergia','Farmazialariak alergia bat egiaztatu nahi du.','
 pair('pharmacy',23,2,'botika','Farmazialariak botikak prest ditu.','Leire,|botikak prest daude.|Nork jasoko ditu?',
  'Nik jasoko ditut, hamar minutu barru.','Nik jasoko dut, hamar minutu barru.','Nik jaso ditut, hamar minutu barru.','Ados, hemen izango dituzu.','Botikak pluralean daude, eta oraindik jaso gabe.');
 pair('physio',25,1,'errehabilitazio','Aritzek Koldoren berri eman dio Ikerri.','Iker,|Koldok hobeto dabilela esan dit.|Eta zuri?',
- 'Niri ere gauza bera esan dit.','Niri ere gauza bera esan diot.','Nik ere gauza bera esan dizut.','Ederki. Txostenean jasoko dut.','Koldok esan dizu zuri: «hark niri, dit».');
+ 'Niri ere gauza bera esan dit.','Niri ere gauza bera esan diot.','Nik ere gauza bera esan dizut.','Ederki. Txostenean jasoko dut.','Koldok zuri esan dizu. Zuk, beraz: «niri esan dit».');
 pair('queue',21,1,'galdetu','Norak Ikerren laguntza behar du.','Iker,|paziente batek galdera bat du zuretzat.|Etorriko zara?',
  'Bai, bost minutu barru joango naiz.','Bai, bost minutu barru joango zara.','Bai, duela bost minutu joango naiz.','Ongi, esango diot.','Zu joango zara, eta oraindik ez da garaia iritsi.');
 

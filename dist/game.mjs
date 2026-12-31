@@ -256,6 +256,8 @@ async function goRoom(first=false){
  pausedWorld=false;$('loading').hidden=true;setMap(zone,visitHand());
  if(first&&zone==='atarian'&&live.id!=='ride'&&!reduced())arrivalAt=performance.now();
  if(!together)actors=layout(e,actors,prior,visitHand());
+ // Clinical talks stay private: nobody strolls across the room in a short shift.
+ if(live.short&&zone!=='ospitalea')for(const a of actors)if(a.drift)a.absent=true;
 
  liftState=e.lift||(e.room==='lift'?liftState:'');
  mode='map';cameraJump=!!freshMap;quest();
@@ -318,8 +320,10 @@ function startShort(){
  role=baseRole=NURSE;index=0;dock.hidden=true;prefs.last=NURSE;save();goRoom(true)
 }
 function shortTalk(){
+ const place=panel.firstChild?.scrollTop||0;
  panel.innerHTML='<section class="board talk live lbTalk">'+shiftPanel(kit,node(),{order:answerOrder,selection,tried,es:spanish()})+'</section>';
- if(tried.length||node().short.last)panel.firstChild.scrollTop=0
+ // On a small phone, keep the reader's place while pieces are added, then show the check button.
+ panel.firstChild.scrollTop=selection.length===node().short.scene.zati.length?panel.firstChild.scrollHeight:selection.length?place:0
 }
 function shortMiss(kind){
  const s=node().short;s.misses++;s.last=kind;selection=[];shortTalk()
@@ -411,7 +415,7 @@ function liveHeader(){
  }
  if(live.short){
   const n=Math.min(index+1,live.story.length);
-  player.innerHTML=square('home','House','Hasierara')+'<div class="player-id">'+portrait(role)+'<div><strong>'+cast[role][0]+'</strong><small>'+(node().short.again?'Errepasoa':'Txanda laburra')+' · '+n+'/'+live.story.length+'</small></div></div>';
+  player.innerHTML=square('home','House','Hasierara')+'<div class="player-id">'+portrait(role)+'<div><strong>'+cast[role][0]+'</strong><small>'+n+'/'+live.story.length+' · '+(node().short.again?'Errepasoa':'Txanda laburra')+'</small></div></div>';
   utilities.innerHTML=(playing()?square('zoom',zFactor===1?'Plus':'Minus',zFactor===1?'Hurbildu':'Urrundu'):'')+utility('book','BookOpen','Hiztegia');
   return
  }
@@ -1163,10 +1167,12 @@ window.addEventListener('keydown',e=>{
  if(playing()&&Object.hasOwn(keys,key)){arrivalAt=0;e.preventDefault();held.add(key);return}
  if(e.repeat)return;
  if(mode==='find'&&/^[123]$/.test(key)){findSpot(markers[+key-1]);return}
- if(mode==='talk'&&/^[123456]$/.test(key)){
+ if(mode==='talk'&&/^[1-7]$/.test(key)){
   const el=panel.querySelectorAll('.opt,.chunks .chip')[+key-1];el?.click();return
  }
  if(key==='Enter'&&document.activeElement?.tagName!=='BUTTON'){
+   // The same key press must not also activate the button a dialog focuses.
+   e.preventDefault();
    if(menu())doCmd('start');else if(mode==='map')travel();else if(mode==='success')next();else if(mode==='talk')panel.querySelector('[data-cmd=check]')?.click()
  }
 });
