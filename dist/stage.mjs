@@ -230,7 +230,7 @@ export class Stage{
  }
  render(actors,active,time,quiet,overlay,behind=null){
    this.drawBase();
-   if(this.site)decorate(this);
+   if(this.site&&(this.assembled||plans[this.room]))decorate(this);
    const order=actors.filter(a=>{
     const sx=(ca*a.x-sa*a.z-this.cx)*this.scale+this.w/2;
     const sy=((sa*a.x+ca*a.z)*sp-this.cy)*this.scale+this.h/2;

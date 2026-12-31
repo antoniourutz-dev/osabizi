@@ -1231,3 +1231,20 @@ button.shiftTask:hover{border-color:#098878}
 .picker .role:not(.technician) .badge{top:8px;bottom:auto}
 @media (max-width:760px){.roleName b{font-size:.99em}.roleName small{font-size:.82em}.roleName{gap:2px}}
 @media (max-height:530px) and (orientation:landscape){.roleName{gap:1px}.roleName b,.roleName small{font-size:.94em}}
+
+/* Eraikinaren maketa eta hautatutako lanbidearen izena. */
+#sheet[data-view=centres]{width:min(1070px,95vw)}
+.centreGrid{grid-template-columns:repeat(auto-fit,minmax(min(292px,100%),1fr));gap:10px}
+.campusCard{position:relative;min-height:96px;gap:12px;padding:8px;line-height:1.13}
+.campusCard img{width:34%;height:auto;flex:none;aspect-ratio:10/7;object-fit:contain;filter:drop-shadow(0 3px 1px #164c4c26)}
+.campusCard span{min-width:0;overflow-wrap:anywhere;letter-spacing:-.02em}
+.campusCard small{line-height:1.2}
+.campusCard .teamHint{font-size:13px;font-weight:900;color:var(--site);margin-top:5px}
+.campusCard>svg{position:absolute;top:5px;left:5px;background:var(--site);color:white;border-radius:50%;width:21px;height:21px;padding:3px}
+@media (max-width:680px){
+ .campusCard{min-height:82px;padding:6px;gap:10px;font-size:16px}
+ .campusCard img{width:30%;max-width:114px}
+ .campusCard small,.campusCard .teamHint{font-size:12px}
+ .centreGrid{gap:7px}
+}
+.visitCards{display:contents}

@@ -71,9 +71,13 @@ function sight(x,z,x1,z1){
 }
 let valid,activeFloor,grid,cols,half,neighbors,penalty,prev,dist,seen;
 const maps=new Map(),lattices=new Map();
+for(const lobby of ['ospitalea','auzoa']){
+ floors[lobby+'Right']=foyer.map(([x,z,r,b])=>[-r,z,-x,b])
+}
 // Compile rectangles directly into runs of blocked cells. Floors of the
 // same width share their coordinates; no per-tile lists of neighbours.
-export function setMap(id){
+export function setMap(id,hand=1){
+ if(hand<0&&['ospitalea','auzoa'].includes(id))id+='Right';
  if(activeFloor===id)return;
  activeFloor=id;blocks=floors[id];
  radius=plans[id]?.radius||9.49;

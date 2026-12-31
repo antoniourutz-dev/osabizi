@@ -96,3 +96,5 @@ Bi ospitale eta hamabost osasun-zentro daude. Atarien arkitektura, gelen kokapen
 - `source/harrerak.py` eta `source/modules.py` fitxategiek atariak eta gainerako moduluak sortzen dituzte. `bash source/render-modules.sh oz11` aginduak Salburuko ataria bakarrik sortzen du. Modulu bakoitzak kolorea eta sakonera gordetzen ditu .obz fitxategi berean. `eraikinak.mjs` moduluak uneko solairua muntatzen du.
 - `taldeak.mjs` eta `actors.mjs` fitxategiek zentroko pertsonaiak, jantziak eta izenen deklinabidea definitzen dituzte. Eneko bera da beti. `npm test` aginduak oinarrizko probak egiten ditu. `ALL_COURSES=1 node source/verify-bidea.mjs` aginduak 119 ibilbideak egiaztatzen ditu.
 
+
+Zentroen hautagailuan benetako joko-agertokiaren miniatura eta aukeratu duzun lanbideko pertsonaren izena ikus daitezke. Bisita gidatuen katalogoko AUOko Kanpo-kontsultek ere atari eta talde propioak dituzte. Bertara katalogotik bakarrik sar daiteke.

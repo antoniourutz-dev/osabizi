@@ -1,4 +1,4 @@
-import {campuses,campusFor,centreMenu,colors} from './zentroak.mjs';
+import {campuses,campusFor,centreMenu,colors,visitSite} from './zentroak.mjs';
 import {courseStep} from './bidea.mjs';
 import {menuButton,guidedResult,lobbyFrame} from './gidatu.mjs';
 import {jobsList} from './routine.mjs';
@@ -7,7 +7,7 @@ import {apFloor} from './wings.mjs';
 import {stroll} from './stroll.mjs';
 import {areas,collections as baseCollections,practice,firstActor,objects} from './areas.mjs';
 import {cast,original,teamIndex,localNames} from './actors.mjs';
-import {buildPose,rw,rh} from './voxels.mjs?v=13';
+import {buildPose,rw,rh,dress} from './voxels.mjs?v=13';
 import {Stage,project,clamp} from './stage.mjs';
 import {rooms,draw,catalogue} from './visits.mjs';
 import {units,hospitals,centre,sources,rules,compatible} from './centres.mjs';
@@ -44,14 +44,14 @@ const target=k=>typeof k==='number'?actors[k]:places[k];
 // A portrait is taken from the very same voxel body as the walking actor.
 // Keep Eneko's original studio portrait in every centre.
 const faces=new Map();
-function portraitUrl(id){
+function portraitUrl(id,card=false){
  if(!teamIndex||id===22)return 'art/p'+id+'.webp'+(id===22?'?v=13':'');
- const key=teamIndex+':'+id;
+ const key=teamIndex+':'+id+':'+Number(card);
  if(faces.has(key))return faces.get(key);
  const pose=buildPose(id,-4,-1,0,false,false,0);
- const frame=document.createElement('canvas'),size=154;
+ const frame=document.createElement('canvas'),size=card?185:154;
  frame.width=frame.height=size;
- frame.getContext('2d').putImageData(new ImageData(pose.pixels,rw,rh),-(rw-size)/2,8-pose.top);
+ frame.getContext('2d').putImageData(new ImageData(pose.pixels,rw,rh),-Math.round((rw-size)/2),8-pose.top);
  const url=frame.toDataURL('image/webp',.94);
  if(faces.size>=48)faces.delete(faces.keys().next().value);
  faces.set(key,url);return url
@@ -62,9 +62,14 @@ function portraitUrl(id){
 // answer indices, saved progress or the word being used as a dictionary key.
 function adapt(node){
  if(node.nodeType===3){
-  const next=localNames(node.data);
+  let next=localNames(node.data);
+  if(stage.site?.clinic&&next.includes('Pasabidearen bukaeran duzu Familia Medikuntzako kontsulta.')){
+   const order=stage.site.order;
+   next=next.replace('Pasabidearen bukaeran duzu Familia Medikuntzako kontsulta.',
+    'Harreratik '+(order.indexOf('3')<order.indexOf('1')?'ezkerrera':'eskuinera')+' jo. Bilatu «Familia-medikuntza» kartela.')
+  }
   if(next!==node.data)node.data=next;
- }else if(node.nodeType===1&&node.tagName!=='svg'){
+ }else if(node.nodeType===1&&node.tagName!=='svg'&&!node.hasAttribute('data-history')){
   for(const key of ['aria-label','title']){
    const s=node.getAttribute(key);
    if(s&&s!==localNames(s))node.setAttribute(key,localNames(s))
@@ -147,16 +152,24 @@ function openAreas(ap=local){
  }).join('');
  show('Espezialitateak',tabs+'<div class="areaGrid">'+cards+'</div>'+act(ap?'catalog:ap':'catalog:h',ico('MapPin',18)+'Zentroa eta bisita aukeratu','soft wide'),'areas')
 }
+// Build cards for the selected visit without changing the open game's team.
+function visitCards(site,draw){
+ const previous=teamIndex;
+ try{
+  dress(visitSite(site).index);
+  return '<div class="visitCards" data-history>'+draw()+'</div>'
+ }finally{dress(previous)}
+}
 function areaVisits(id){
  const list=practice.filter(v=>v.area===id);
  const kind=list[0].kinds[0];
  chosenSite=kind==='ap'?(centre(chosenSite).kind==='ap'?chosenSite:centre(prefs.lastAP).key):kind;
  if(!compatible(list[0],centre(chosenSite)))chosenSite=units[8].key;
  const persona=v=>firstActor(v,v.start.includes(baseRole)?baseRole:v.start[0]);
- const entries=list.map(v=>{
+ const entries=visitCards(chosenSite,()=>list.map(v=>{
   const p=persona(v);
-  return act('case:'+v.id,portrait(p)+'<span><strong>'+v.name+'</strong><small>'+cast[p][0]+' · '+v.description+'</small></span>'+ico(prefs.done['v:'+v.id]?'CircleCheck':'Play',18),'episode clinical')
- }).join('');
+  return act('case:'+v.id,portrait(p)+'<span><strong>'+localNames(v.name)+'</strong><small>'+cast[p][0]+' · '+localNames(v.description)+'</small></span>'+ico(prefs.done['v:'+v.id]?'CircleCheck':'Play',18),'episode clinical')
+ }).join(''));
  show(areas[id][1],act('areas:'+(kind==='ap'?'ap':'h'),ico('ChevronLeft',18)+'Espezialitateak','backAreas')+'<div class="areaHero"><img alt="" src="art/mini-'+id+'.webp"><div>'+green('MapPin',centre(chosenSite).name)+'<p class="hintrow">Aukeratu bisita. Jolasten ari zarela, rola alda dezakezu.</p></div></div>'+entries+
  act('areaBook:'+id,ico('BookOpen',21)+'Arloko hiztegia · '+collections[id][1].length+' hitz','action wide')+
  (kind==='ap'?act('changeUnit:'+id,ico('MapPin',17)+'Osasun-zentroa aldatu','soft wide'):'')+
@@ -184,10 +197,10 @@ function browse(site=chosenSite,kind=selectedKind){
  const sorted=rows.sort((a,b)=>Number(b.start.includes(baseRole))-Number(a.start.includes(baseRole)));
  const tab=(v,title)=>act('filter:'+v,title,'tab','aria-pressed="'+(v===kind)+'"');
  const filtered=sorted.filter(v=>kind==='all'||(kind==='admin'?admin.has(v.id):!admin.has(v.id)));
- const items=filtered.map(v=>{
+ const items=visitCards(site,()=>filtered.map(v=>{
    const player=firstActor(v,v.start.includes(baseRole)?baseRole:v.start[0]);
-   return act('case:'+v.id,portrait(player)+'<span><strong>'+v.name+'</strong><small>'+cast[player][0]+' · '+v.description+'</small></span>'+ico(prefs.done['v:'+v.id]?'CircleCheck':'Play',18),'episode clinical')
- }).join('');
+   return act('case:'+v.id,portrait(player)+'<span><strong>'+localNames(v.name)+'</strong><small>'+cast[player][0]+' · '+localNames(v.description)+'</small></span>'+ico(prefs.done['v:'+v.id]?'CircleCheck':'Play',18),'episode clinical')
+ }).join(''));
  const list=(items,label)=>'<optgroup label="'+label+'">'+items.map(a=>'<option value="'+a.key+'" '+(a.key===site?'selected':'')+'>'+a.name+'</option>').join('')+'</optgroup>';
  show('Zentroa eta bisita','<label class="chooseLabel" for="site">Jokalekua · Vitoria-Gasteiz</label><select id="site">'+list(hospitals,'Arabako Unibertsitate Ospitalea')+list(units,'Lehen mailako arreta')+'</select>'+
  '<p class="address">'+ico('MapPin',16)+c.address+'</p>'+
@@ -202,11 +215,14 @@ function startLive(id){
  sheet.close();
  const v=draw(baseRole===22?0:baseRole,prefs.bag||{},id,id?chosenSite:null,local?'ap':'hospital');
  local=v.centre.kind==='ap';
- resetBoard();stage.team(campusFor(local,v.centre.key).index);live=v;role=baseRole=v.start;index=0;dock.hidden=true;chosenSite=v.centre.key;
+ resetBoard();stage.site=visitSite(v.centre.key);stage.showcase=true;stage.team(stage.site.index);
+ if(stage.site.code!=='out')selectSite(stage.site);
+ live=v;role=baseRole=v.start;index=0;dock.hidden=true;chosenSite=v.centre.key;
  prefs.bag??={};prefs.bag[role]=[...(prefs.bag[role]||[]).filter(k=>k!==v.id),v.id];prefs.last=role;
  prefs.lastAP=v.centre.kind==='ap'?v.centre.key:prefs.lastAP;save();role=v.first;
  goRoom(true)
 }
+const visitHand=()=>stage.showcase&&['ospitalea','auzoa'].includes(stage.room)?stage.site.hand:1;
 async function goRoom(first=false){
  const token=++renderEpoch;
  held.clear();walking=false;arrivalAt=0;pan.x=pan.y=0;sideCache={};paper=null;zFactor=1;payload='';
@@ -217,7 +233,7 @@ async function goRoom(first=false){
  }
  learn(jobs[role]);
  const together=prior&&prior.room===e.room&&prior.people.every(p=>e.people.includes(p))&&!e.privacy;
- const freshMap=stage.room!==zone||stage.assembled;
+ const freshMap=stage.room!==zone||stage.assembled&&stage.loadedId!==stage.site.code+':'+zone;
  pausedWorld=true;
  if(freshMap){
   $('loading').querySelector('strong').textContent=label+'…';
@@ -234,15 +250,15 @@ async function goRoom(first=false){
   show('Ezin izan da gunea kargatu',act('loadagain','Saiatu berriro','action wide')+act('roles','Hasierara','soft wide'),'retryload');return
  }
  if(token!==renderEpoch)return;
- pausedWorld=false;$('loading').hidden=true;setMap(zone);
+ pausedWorld=false;$('loading').hidden=true;setMap(zone,visitHand());
  if(first&&zone==='atarian'&&live.id!=='ride'&&!reduced())arrivalAt=performance.now();
- if(!together)actors=layout(e,actors,prior);
+ if(!together)actors=layout(e,actors,prior,visitHand());
 
  liftState=e.lift||(e.room==='lift'?liftState:'');
  mode='map';cameraJump=!!freshMap;quest();
  if(!first&&prevRole!==role)notify('Orain '+cast[role][0]+' zara · '+occupation(role));
  if(together)beginTalk();
- const next=live.story[index+1];if(next)stage.prepare(rooms[next.room][0]).catch(()=>{});
+ const next=live.story[index+1];if(next&&!['ospitalea','auzoa'].includes(rooms[next.room][0]))stage.prepare(rooms[next.room][0]).catch(()=>{});
 }
 function pairBar(){
  const partner=step().to;
@@ -333,7 +349,7 @@ function liveMeet(){
  arrivalAt=0;
  held.clear();walking=true;zFactor=1;pan.x=pan.y=0;header();
  speedButton();
- meet(node(),actors,()=>{walking=false;beginTalk()})
+ meet(node(),actors,()=>{walking=false;beginTalk()},visitHand())
 }
 function liveHeader(){
  if(tour?.guided){tour.guideHeader();return}
@@ -391,11 +407,14 @@ function choose(n,ep){
  header();dock.hidden=false;
  while(actors.length<22)actors.push({id:actors.length,absent:true,steps:[],walk:-1});
  actors[22]={...actors[0],id:22,x:.68,z:3.35,yaw:-.31};
- if(stage.site.hand<0)for(const a of actors)if(!a.absent){a.x=-a.x;a.yaw=-.4-a.yaw}
+ if(stage.site.hand<0){
+  for(const a of actors)if(!a.absent){a.x=-a.x;a.yaw=-.4-a.yaw}
+  actors[7].x=2.06;actors[7].z=.05
+ }
  const cards=jobsList.map(i=>{
   const [name,label,,,,,tone]=cast[i];
   let completed=i===22?Object.keys(prefs.walkBag?.audited||{}).length:Number(catalogue.some(v=>v.start.includes(i)&&prefs.done['v:'+v.id]))+Number(!!prefs.done[i+':0'])+Number(!!prefs.done[i+':1']);
-  return act('pick:'+i,'<span class="photo" style="--tone:#'+tone+'"><img alt="" src="'+portraitUrl(i)+'"></span>'+(i===22?'<span class="techLabel"><b>'+name+'</b><small>Euskara-<wbr>teknikaria</small></span>':'<span class="roleName"><b>'+name+'</b><small>'+label+'</small></span>')+(i===role?'<span class="selectmark">'+ico('Check',18)+'</span>':'')+(completed?'<span class="badge">'+ico('Star',14)+'</span>':''),'role'+(i===22?' technician':''),'aria-label="'+label+', '+name+'" aria-pressed="'+(i===role)+'"')
+  return act('pick:'+i,'<span class="photo" style="--tone:#'+tone+'"><img alt="" src="'+portraitUrl(i,true)+'"></span>'+(i===22?'<span class="techLabel"><b>'+name+'</b><small>Euskara-<wbr>teknikaria</small></span>':'<span class="roleName"><b>'+name+'</b><small>'+label+'</small></span>')+(i===role?'<span class="selectmark">'+ico('Check',18)+'</span>':'')+(completed?'<span class="badge">'+ico('Star',14)+'</span>':''),'role'+(i===22?' technician':''),'aria-label="'+label+', '+name+'" aria-pressed="'+(i===role)+'"')
  }).join('');
  const site=activeSite(),first=courseStep(prefs.walkBag||{},site,role);
  const swap='<div class="startHint" aria-live="polite"><small>'+cast[role][0]+' · '+(first.phase+1)+'. fasea'+'</small><strong>'+first.label+'</strong></div>';
@@ -539,7 +558,7 @@ function buildPins(){
    if(live)for(const [x,y,z,word] of objects[node().room]||[]){
      if(word==='anbulantzia'&&live.id==='ride')continue;
      pins.insertAdjacentHTML('beforeend',act('collect:'+word,ico('BookOpen',16),'spotWord','aria-label="Hiztegia · '+word+'" title="'+word+'" data-seen="'+seen.has(word)+'"'));
-     pinInfo.push({el:pins.lastChild,spot:[x,y,z],word})
+     pinInfo.push({el:pins.lastChild,spot:[x*visitHand(),y,z],word})
    }
  }
 }
@@ -873,7 +892,7 @@ function doCmd(cmd,el){
   sheet.close();
   if(tour?.guided){tour.free();if(live)resumeWalk(mode==='success')}
   break;
- case 'eneko':local=key==='ap';startWalk(22);break;
+ case 'eneko':local=key==='ap';if(chosenSite!=='out')selectSite(visitSite(chosenSite));startWalk(22);break;
  case 'fresh':if(sheet.open&&modalKind==='catalogue'){
    const allowed=catalogue.filter(v=>compatible(v,centre(chosenSite))&&v.id!==live?.id);
    const list=allowed.filter(v=>v.start.includes(baseRole));
@@ -1018,7 +1037,7 @@ function clickMap(x,y){
    if(live&&!['atarian','etxean','zerbitzuak'].includes(stage.room)&&smallTalk[id]&&!(node().family&&id===7)&&!node().people.includes(id))return encounter(id);
    wordView(jobs[id],'',id);return
  }
- const p=Object.entries(places).map(([k,t])=>[k,dist(t,t.y)]).sort((a,b)=>a[1]-b[1])[0];
+ const p=Object.entries(places).map(([k,t])=>[k,dist({...t,x:t.x*visitHand()},t.y)]).sort((a,b)=>a[1]-b[1])[0];
  if((!live||stage.room==='ospitalea'||(stage.room==='auzoa'&&!['lift','bed','cart','consult'].includes(p[0])))&&p[1]<.69&&p[0]!=='hallway'&&p[0]!=='rug'){discover(p[0]);return}
  let goal=stage.floor(x,y);
  if(goal[0]<-10.4||goal[0]>10.4||goal[1]<-4.9||goal[1]>5.2){notify('Ukitu lurra');return}

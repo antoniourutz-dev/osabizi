@@ -10,7 +10,7 @@ import {campusFor} from './zentroak.mjs';
 import {arrangeBuildings,plans,sectorAt,sectors,linkTo,arrivalPoint,landing,apFloor} from './wings.mjs';
 import {project,clamp} from './stage.mjs';
 import {rooms} from './visits.mjs';
-import {cast} from './actors.mjs';
+import {cast,localNames} from './actors.mjs';
 import {jobs} from './stories.mjs';
 import {objects} from './areas.mjs';
 import {rebuildMaps,setMap,walkable,face,approach,route,walk,easeWalk,canReach} from './map.mjs';
@@ -421,6 +421,12 @@ export function stroll(api,role,initial){
   if(visitor)visitor.accepted=false;
   trip=null;afterArrival=null;shuttle=0;held.clear();drive=[0,0];autoTalk=false
  }
+ // Freeze both speakers at the time of the encounter. Crossing from
+ // hospital to clinic must not change who said what in the diary.
+ function rememberTalk(e){
+  const [a,b]=e.people.map(id=>cast[id][0]);
+  log.push('<details class="trace" data-history><summary>'+portrait(role)+'<span>'+roomTitle(e)+'<small>'+a+' · '+b+'</small></span>'+ico('CircleCheck',19)+'</summary><p><b>'+a+'</b> · '+localNames(e.q)+'</p><p><b>'+b+'</b> · '+localNames(e.a)+'</p></details>')
+ }
  const journalCount=()=>log.length+Object.keys(memory.shift?.notes||{}).length;
  function header(){
   $('game').classList[role===22?'add':'remove']('languageRole');
@@ -715,7 +721,7 @@ export function stroll(api,role,initial){
   const [e,...continuation]=offer;
   if(site){
    if(ok){
-    credit();unique.add(e.word);log.push({e,role});
+    credit();unique.add(e.word);rememberTalk(e);
     if(e.travel==='together'&&lesson.count===0)escort=e.sides[role].to;
     else leaveEscort()
    }
@@ -726,7 +732,7 @@ export function stroll(api,role,initial){
   }
   if(ok){
    credit();
-   log.push({e,role});
+   rememberTalk(e);
    if(continuation.length){
     carry=continuation;carry.continuation=true;
     const id=e.sides[role].to,dest=atZone(carry[0]);
@@ -865,7 +871,7 @@ export function stroll(api,role,initial){
    const c=bedsideCase(b,+n,daily().number);
    return '<details class="trace"><summary>'+portrait(n)+'<span>'+b.name+' · '+b.place+'<small>'+cast[n][0]+' · '+c.title+'</small></span>'+ico('CircleCheck',19)+'</summary>'+c.lines.map(l=>'<p><b>'+b.name+'</b> · '+l.text+'</p><p><b>'+cast[n][0]+'</b> · '+l.response+'</p>').join('')+'</details>'
   }).join('');
-  const rows=log.slice().reverse().map(({e,role:i})=>'<details class="trace"><summary>'+portrait(i)+'<span>'+roomTitle(e)+'<small>'+cast[e.people[0]][0]+' · '+cast[e.people[1]][0]+'</small></span>'+ico('CircleCheck',19)+'</summary><p><b>'+cast[e.people[0]][0]+'</b> · '+e.q+'</p><p><b>'+cast[e.people[1]][0]+'</b> · '+e.a+'</p></details>').join('');
+  const rows=log.slice().reverse().join('');
   show(end?'Ibilaldia amaitu?':'Ibilaldiko egunkaria','<div class="win">'+ico('Footprints',29)+'<div><h3>'+journalCount()+' elkarrizketa · '+unique.size+' hitz</h3><span>'+visited.size+' gune bisitatu dituzu</span></div></div>'+
    act('close',ico('Footprints',18)+'Ibiltzen jarraitu','action wide')+
    (role===22?act('wlist',ico('ClipboardCheck',18)+'Enekoren koadernoa · '+editor.count()+' / 42','soft wide')+act('wphrases',ico('MessagesSquare',18)+'Lankideen galderak · '+(memory.phrases?.length||0),'soft wide'):approved)+

@@ -1,3 +1,4 @@
+import {localLead} from './taldeak.mjs?v=13';
 import {units,hospitals} from './centres.mjs';
 
 // The architecture, palette and challenges are fictional. Geographic names
@@ -53,6 +54,9 @@ export const campuses=list.map(([name,i,ink,accent,motif,title],index)=>{
 export function campusFor(ap,code){
  return campuses.find(s=>s.clinic===ap&&(s.code===code||s.key===code))||campuses[ap?2:0]
 }
+// AUO outpatient visits are selected in the guided visit catalogue only.
+export const outpatient={...campuses[0],name:hospitals[2].short,key:'out',code:'out',index:17,seed:17,hand:1,ink:'#38547f',accent:'#ffa257',motif:'wave',feature:'Argizuloak',design:'atrium'};
+export const visitSite=key=>key==='out'?outpatient:campuses.find(c=>c.key===key)||campuses[0];
 export const buildingName=site=>site.clinic?'Osasun-zentroa':'Ospitalea';
 export const colors=site=>'--site:'+site.ink+';--trim:'+site.accent;
 export const symbols={
@@ -67,7 +71,9 @@ export const emblem=site=>'<svg width="23" height="23" viewBox="0 0 24 24" aria-
 export function centreMenu(act,ico,site,role,memory){
  const group=ap=>'<h3>'+ (ap?'Osasun-zentroak':'Ospitaleak')+'</h3><div class="centreGrid">'+campuses.filter(s=>s.clinic===ap).map(s=>{
   const n=memory?.routes?.[s.code+'-'+role]?.n||0;
-  return act('campusPick:'+s.code,'<i>'+emblem(s)+'</i><span>'+s.name+'<small>'+(n?Math.floor(n/3)+' / 3 fase · '+n+' / 9':s.feature)+'</small></span>'+(s===site?ico('Check',18):''),'campusCard','style="'+colors(s)+'" aria-pressed="'+(s===site)+'"')
+  const who=role<=5?localLead(s.index,role)+' · '+['Pazientea','Medikua','Erizaina','Zeladorea','Harrera','Mantentzea'][role]:'Eneko · Euskara-teknikaria';
+  const picture='<img src="art/eraikinak/'+s.code+'.webp" width="100" height="70" alt="" decoding="async">';
+  return act('campusPick:'+s.code,picture+'<span>'+s.name+'<small>'+s.feature+'</small><small class="teamHint">'+who+(n?' · '+n+'/9':'')+'</small></span>'+(s===site?ico('Check',18):''),'campusCard','style="'+colors(s)+'" aria-pressed="'+(s===site)+'"')
  }).join('')+'</div>';
  return '<div class="centreMenu">'+group(site.clinic)+group(!site.clinic)+'</div><p class="note">Jokorako asmatutako espazioak eta egoerak dira. Ez erabili benetako zentroetan orientatzeko.</p>'
 }

@@ -2,6 +2,9 @@ const {PNG}=require('pngjs'),fs=require('fs'),{execFileSync}=require("child_proc
 const k=process.argv[2],dir='/tmp/osa-modules/'+k+'/',output='dist/art/eraikinak/'+k
 const image=execFileSync("magick",[dir+"garden.png","-strip","-quality",k==='parkea'?'79':'88',"webp:-"],{maxBuffer:16000000})
 if(k==='parkea'){fs.writeFileSync(output+'.webp',image);process.exit(0)}
+if(/^(?:tx|sa|oz[0-9]+)$/.test(k)){
+ execFileSync("magick",[dir+"garden.png","-trim","+repage","-resize","252x175","-gravity","center","-background","none","-extent","256x180","-strip","-quality","83",output+".webp"])
+}
 const {data,width,height}=PNG.sync.read(fs.readFileSync(dir+'depth0001.png'),{skipRescale:true})
 const step=2,w=width/step,h=height/step
 const dest=new PNG({width:w,height:h})

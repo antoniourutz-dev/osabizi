@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
-import {campuses,campusFor} from '../dist/zentroak.mjs';
+import {campuses,campusFor,outpatient} from '../dist/zentroak.mjs';
 import {plans,arrangeBuildings,apFloor,landing,sectors,destinations} from '../dist/wings.mjs';
 import {rebuildMaps,setMap,walkable} from '../dist/map.mjs';
 import {populate} from '../dist/routine.mjs';
@@ -41,6 +41,8 @@ for(const s of campuses){
    assert(p.bottom>p.top);assert.equal(patients[bed.index],localNames(['Joxe','Ainara','Rosa'][bed.index]))
   }
  }
+ const thumbnail=readFileSync(new URL('../dist/art/eraikinak/'+s.code+'.webp',import.meta.url));
+ assert.equal(thumbnail.toString('ascii',8,12),'WEBP');
  foyer.add(part(s.code));distinct.add(s.design);
  routes.add((s.clinic?plans.auzoan:plans.behea).row.map(r=>r.key).join());
  for(const p of Object.values(plans)){
@@ -69,6 +71,11 @@ for(let i=0;i<cast.length;i++){
  assert.equal(looks[i].size,i===22?1:17,'Models '+i)
 }
 assert.equal(primary.size,102);assert.equal(foyer.size,17);assert.equal(routes.size,17);assert.equal(distinct.size,17);
+assert(!foyer.has(part(outpatient.code)));dress(outpatient.index);
+assert.equal(cast[22][0],'Eneko');assert.equal(JSON.stringify(model(22)),eneko);
+for(let id=0;id<cast.length;id++)if(id!==22){
+ assert(!names[id].has(cast[id][0]));assert(!looks[id].has(JSON.stringify(model(id))))
+}
 dress(2);const saved=JSON.stringify(model(2));dress(1);dress(2);
 assert.equal(JSON.stringify(model(2)),saved);assert.equal(cast[2][0],'Haizea');
 console.log({designs:distinct.size,routes:routes.size,primary:primary.size,roles:cast.length,posts,doors});

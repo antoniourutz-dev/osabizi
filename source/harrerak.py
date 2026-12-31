@@ -11,10 +11,10 @@ def label(x,y,z,s,size,c,dep=.012):
 letters=text
 text=label
 B=part
-wall=['dbf3f5','f5ddb1','e9f2d9','cdebf0','ffdfa4','f1bd98','dee6ff','f9e3b9','ede5fb','d5f8ee','ffebcc','fbe6cf','deeafc','efdbbb','fff5cf','e1f4dd','f4dcdf'][seq]
+wall=['dbf3f5','f5ddb1','e9f2d9','cdebf0','ffdfa4','f1bd98','dee6ff','f9e3b9','ede5fb','d5f8ee','ffebcc','fbe6cf','deeafc','efdbbb','fff5cf','e1f4dd','f4dcdf','bde8ed'][seq]
 timber=style in ['timber','forest','mountain','library','greenhouse','palm']
 historic=style in ['brick','arcade','clock','factory']
-bright=style in ['wetland','glass','gallery','portholes','deco']
+bright=style in ['wetland','glass','gallery','portholes','deco','atrium']
 material=oak if timber else 'b97957' if historic else 'e4e9ec'
 def arch(x,y,z,r,c,thickness=.19):
     for j in range(13):
@@ -96,6 +96,13 @@ for k in [-1,1]:
                     B(u+d*.533,4.11,-5.02,1.297,.14,1.324,material if timber else tone,.026,ry=d*29)
             B(u,3.978,-5,2.036,.531,.169,'96dbdb' if bright or style=='greenhouse' else wall)
             B(u,4.037,-4.612,.107,.743,.177,tone)
+    elif style=='atrium':
+        for j in range(4):
+            x=k*(4.44+j*1.573)
+            B(x,4.05,-5.01,1.52,.68,.821,'80cad7',.054)
+            B(x,4.431,-5.01,1.596,.156,.984,W)
+            B(x,4.581,-5.01,1.39,.147,.814,stripe)
+            B(x,4.034,-4.593,.084,.646,.168,tone)
     elif style in ['palm','forest','library','wetland']:
         planter(6.754*k,-4.973,5.875)
         for j in range(8):

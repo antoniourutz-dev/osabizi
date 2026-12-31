@@ -1,3 +1,4 @@
+import {visitSite} from '../dist/zentroak.mjs';
 import {extensionRooms,plans,sectors} from '../dist/wings.mjs';
 import {collections,practice,areas,objects} from '../dist/areas.mjs';
 import {cast} from '../dist/actors.mjs';
@@ -54,17 +55,18 @@ for(const c of centres){
      else assert.equal(new Set(s.replies).size,3);
     }
     for(const q of e.paper||[]){assert.equal(new Set(q.answers).size,3);assert(q.hint);papers.add(q.title)}
-    const key=[prior?.room,prior?.people,e.room,e.people].join('/');
+    const hand=['auzoa','ospitalea'].includes(rooms[e.room][0])?visitSite(c.key).hand:1;
+    const key=[hand,prior?.room,prior?.people,e.room,e.people].join('/');
     if(!traversals.has(key)){
-     traversals.add(key);setMap(rooms[e.room][0]);
-     let actors=layout(e,old,prior);
+     traversals.add(key);setMap(rooms[e.room][0],hand);
+     let actors=layout(e,old,prior,hand);
      for(const id of e.people){
-      const a=actors[id],p=destination(e,id);
+      const a=actors[id],p=destination(e,id,hand);
       assert(walkable(a.x,a.z),'spawn '+key+' '+[a.x,a.z]);
       assert(walkable(...p),'destination '+key+' '+p);
       assert(route(a,p,onFloor(actors)).length,key+' unreachable');
      }
-     let finished=false;meet(e,actors,()=>{finished=true});
+     let finished=false;meet(e,actors,()=>{finished=true},hand);
      for(let i=0;i<320&&!finished;i++){
       for(const id of e.people){
        let a=actors[id];move(a,.016,4.2);assert(walkable(a.x,a.z),'walk '+key+' '+[a.x,a.z])
@@ -72,7 +74,7 @@ for(const c of centres){
      }
      assert(finished,key);
      for(const id of e.people){
-      const a=actors[id],[x,z]=destination(e,id);assert(Math.hypot(a.x-x,a.z-z)<.1,key);
+      const a=actors[id],[x,z]=destination(e,id,hand);assert(Math.hypot(a.x-x,a.z-z)<.1,key);
      }
      for(let i=0;i<200;i++){
       activity(actors,.09,false);
@@ -80,7 +82,7 @@ for(const c of centres){
      }
      old=actors
     }else{
-     old=layout(e,old,prior);for(const id of e.people){let [x,z]=destination(e,id);Object.assign(old[id],{x,z})}
+     old=layout(e,old,prior,hand);for(const id of e.people){let [x,z]=destination(e,id,hand);Object.assign(old[id],{x,z})}
     }
     prior=e
    }

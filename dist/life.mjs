@@ -6,8 +6,11 @@ export const onFloor=people=>people.filter(a=>!a.absent);
 const staffAtDesk=(s,id)=>['desk','localDesk'].includes(s.room)&&id===4;
 const spot=(a,[x,z],yaw=-.2)=>Object.assign(a,{x,z,yaw,absent:false,sitting:false,steps:[],arrive:null,walk:-1});
 const guest=(s)=>['desk','localDesk'].includes(s.room)?s.people.find(p=>p!==4):s.people.includes(0)?0:s.people.includes(6)?6:s.people.includes(9)?9:s.people.includes(7)?7:s.people.includes(5)?(s.room==='workshop'?s.people.find(p=>p!==5):5):s.people[0];
-export const destination=(s,id)=>rooms[s.room][id===guest(s)?2:3];
-export function layout(s,old,previous){
+export function destination(s,id,hand=1){
+ const [x,z]=rooms[s.room][id===guest(s)?2:3];
+ return [x*hand,z]
+}
+export function layout(s,old,previous,hand=1){
  const [zone,,visitor,worker,enter]=rooms[s.room],people=newCast();
  for(let id=people.length;id<cast.length;id++)people.push({id,x:0,z:0,walk:-1,steps:[],size:id===9?.741:1});
  people.forEach(a=>a.absent=true);
@@ -20,7 +23,7 @@ export function layout(s,old,previous){
   for(const a of [p,b]){
    const origin=old[a.id];
    if(previous.people.includes(a.id)&&!staffAtDesk(previous,a.id)&&!staffAtDesk(s,a.id)){
-     if(previous.room===s.room||a.id===comesIn.id)spot(a,[origin.x,origin.z],origin.yaw);
+     if(previous.room===s.room||a.id===comesIn.id)spot(a,[hand*origin.x,origin.z],hand*origin.yaw);
    }
   }
  }
@@ -91,6 +94,10 @@ export function layout(s,old,previous){
  else if(s.privacy)person(7,zone==='solairua'?[6.492,2.213]:[6.538,2.236]);
  wander(3,foyer?[[-4.43,.321],[-1.524,.417],[2.554,.772],[5.453,.69]]:[[-6.224,2.657],[-1.483,2.657],[6.582,2.657]],1.37);
  if(people[7].absent&&people[3].absent)person(7,[-5.635,3.99]);
+ if(foyer&&hand<0)for(const a of onFloor(people)){
+  a.x=-a.x;a.yaw=-a.yaw;
+  if(a.tour)a.tour=a.tour.map(([x,z])=>[-x,z])
+ }
  return people
 }
 export function activity(actors,dt,paused){
@@ -107,19 +114,19 @@ export function activity(actors,dt,paused){
    walk(a,p,()=>{a.rest=1.5+Math.random()*4.1;a.yaw=-.32});
  }
 }
-export function meet(s,actors,done){
+export function meet(s,actors,done,hand=1){
  const pair=s.people.map(i=>actors[i]);
  let left=pair.length;
  const arrive=()=>{
   if(--left)return;
   face(pair[0],pair[1]);face(pair[1],pair[0]);
   const right=pair[0].x<pair[1].x?1:-1;
-  if(['desk','localDesk'].includes(s.room)){actors[4].yaw=.08;actors[guest(s)].yaw=-1.82}
+  if(['desk','localDesk'].includes(s.room)){actors[4].yaw=.08*hand;actors[guest(s)].yaw=-1.82*hand}
   else {pair[0].yaw=-Math.PI/8+right*.93;pair[1].yaw=-Math.PI/8-right*.93}
   done()
  };
  for(const a of pair){
-  const pos=destination(s,a.id);
+  const pos=destination(s,a.id,hand);
   if(Math.hypot(a.x-pos[0],a.z-pos[1])<.09){arrive();continue}
   const path=route(a,pos,onFloor(actors));
   if(!path.length){spot(a,pos);arrive()}else walk(a,path,arrive)

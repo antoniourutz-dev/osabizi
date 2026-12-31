@@ -17,7 +17,8 @@ const teams=[
  '+Xanti +Fermin Irune +Izei Estela Alizia',
  'Marta Kristina +Óscar Jaione Arantxa +Dani',
  '+Eder +Urko Oihane +Jokin +Gontzal Itxaso',
- 'Elena Bakarne +Egoitz Irantzu +Gonzalo +Gotzon'
+ 'Elena Bakarne +Egoitz Irantzu +Gonzalo +Gotzon',
+ '+Rubén Mirari +Iulen Zuri +Haitz Maren'
 ].map(s=>s.split(' '));
 const women='Aintzane Susana Usoa Aiora Leixuri Itziar Laura Teresa Zaloa Laida Goiuri Cristina Arrate Aitziber Aizpea Eunate Estibaliz Garbiñe Uxía Irantxe Uxuri Gurutze Violeta Aitana Belén Ekiñe Haizpea Alexia Naia Larraitz Ainize Iria Ihintza'.split(' ');
 const men='Joxepe Pello Andrés Joanes Miguel Patxi Imanol Rafael Periko Ramón Fernando Carlos Pablo Txema Javi Abel Víctor Ager Bingen Telmo Eusebio Emilio Juan Guillermo Ekain Elur Ugaitz Pedro Jorge Darío Javier Luis Manu'.split(' ');
@@ -35,10 +36,11 @@ const trim='1b7f80 463a74 254471 943945 186695 285863 6a4069 2c5161 9c5224'.spli
 const tones='ffe1af d3e7ff c8ece0 fdd9da d0eff9 ebdafd f8edaf'.split(' ');
 const hats='ffc046 f17429 ffdd62 fff5db f6832a'.split(' ');
 function pick(list,v){return list[v%list.length]}
+export const localLead=(index,id)=>teams[index][id]?.replace('+','')||'Eneko';
 function identity(site,id){
  if(id<6){
   const token=teams[site][id];
-  return {name:token.replace('+',''),woman:!token.startsWith('+')}
+  return {name:localLead(site,id),woman:!token.startsWith('+')}
  }
  // Father, daughter and child remain consistent with the family dialogues.
  const woman=id===7||id===19||(![6,9].includes(id)&&(site+id*3)%7<4);
