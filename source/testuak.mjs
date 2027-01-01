@@ -9,6 +9,7 @@ import {dictionary} from '../dist/words.mjs';
 import {samples} from '../dist/examples.mjs';
 import {itzulpenak} from '../dist/itzulpenak.mjs';
 import {extraWords,trays,films,taskFor} from '../dist/txanda.mjs';
+import {verbs,topics as extraTopics} from '../dist/aberastu.mjs';
 import {scenes} from '../dist/laburra.mjs';
 import {notices} from '../dist/errotuluak.mjs';
 import {sectors,plans} from '../dist/wings.mjs';
@@ -70,6 +71,9 @@ for(const v of catalogue){
 out.stories=routes.flatMap((r,i)=>r.map(s=>({name:name(i)+' · '+s.name,list:s.story.map(x=>{const right=Array.isArray(x.replies)?x.replies[0]:x.replies.split('|').join(' ');
  const lines=[['q',x.line],['a',right],...(Array.isArray(x.replies)?x.replies.slice(1).map(y=>['x',y]):[]),['r',x.answer],['h',x.hint],['g',x.goal]].filter(l=>l[1]);lines.forEach(l=>learn(l[1]));learn(s.name);return {who:name(x.to)+' → '+name(i),word:x.word,lines}})})));
 out.words=Object.entries({...dictionary,...extraWords}).sort(([a],[b])=>a.localeCompare(b,'eu')).map(([w,x])=>{const row=[w,x.d,x.sample||samples[w]||'',itzulpenak[w]||''];row.forEach(learn);return row});
+out.verbs=Object.entries(verbs).map(([word,v])=>({who:word,lines:[['q',v.line],['a',v.answer],...v.foils.map(x=>['x',x]),['h',v.hint],['h',v.why]]}));
+out.verbs.forEach(t=>t.lines.forEach(row=>learn(row[1])));
+Object.keys(extraTopics).forEach(learn);
 out.scenes=scenes.map(x=>{const lines=[['q',x.line],['a',x.good],['x',x.hizk[0]],['c',x.hizk[1]],['h',x.hizk[2]],['x',x.tratu[0]],['c',x.tratu[1]],['h',x.tratu[2]],['r',x.reply],['g',x.goal]].filter(l=>l[1]);lines.forEach(l=>learn(l[1]));return {who:x.who.map(name).join(' / ')+' → '+name(2),word:x.word,lines,es:[x.es,x.goodEs]}});
 out.signs=Object.values(notices).map(n=>{[n.printed,n.answer,...n.options,...n.reasons,n.prompt].filter(Boolean).forEach(learn);return {prompt:n.prompt,type:n.type,room:n.room,printed:n.printed,answer:n.answer,wrong:n.options.filter(o=>o!==n.answer&&o!==n.printed),reasons:n.reasons}});
 const practice=new Map();
@@ -81,7 +85,7 @@ out.chats=Object.values(errands).flat().map(([a,b,,q,r])=>{learn(q);learn(r);ret
 out.info=guidance.map(g=>{g.slice(0,3).forEach(learn);return g.slice(0,3)});
 out.rules=Object.values(rules);out.rules.forEach(learn);
 out.themes=jobs.map(r=>{learn(themes[r][4]);learn(jobNames[r]);return [jobNames[r],themes[r][4],strengths(r).map(s=>{learn(s.name);return s.name}).join(' · ')]});
-out.places=[...new Set([...Object.values(sectors).flatMap(s=>[s.label,s.a,s.b]),...Object.values(rooms).map(r=>r[1]),...Object.values(plans).map(p=>p.name),...cast.map(c=>c[1]),...campuses.flatMap(s=>[s.title,...chapterTitles(s)])])].filter(Boolean);out.places.forEach(learn);
+out.places=[...new Set([...Object.keys(extraTopics),...Object.values(sectors).flatMap(s=>[s.label,s.a,s.b]),...Object.values(rooms).map(r=>r[1]),...Object.values(plans).map(p=>p.name),...cast.map(c=>c[1]),...campuses.flatMap(s=>[s.title,...chapterTitles(s)])])].filter(Boolean);out.places.forEach(learn);
 
 // Allow the audit to inspect generated dialogue without the optional TypeScript toolchain.
 export {out as corpus};

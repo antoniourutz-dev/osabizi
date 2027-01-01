@@ -1,6 +1,6 @@
 import {localNames,teamIndex} from './actors.mjs';
 import {campuses} from './zentroak.mjs';
-import {localLead} from './taldeak.mjs?v=17';
+import {localLead} from './taldeak.mjs?v=17.1';
 
 // Izenen iturri bakarra taldeak.mjs da. Taula hau hortik irakurtzen da beti.
 export const roleIds=[22,0,1,2,3,4,5];

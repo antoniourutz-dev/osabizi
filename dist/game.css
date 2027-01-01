@@ -1478,3 +1478,8 @@ button.shiftTask:hover{border-color:#098878}
 @media(min-width:341px) and (max-width:420px){#player .player-id>svg{display:none}}
 /* Pantaila txikian, jarraitzeko botoia zerrenden aurretik. */
 @media(max-height:640px){.enBody{display:flex;flex-direction:column}.enBody>.enNext{order:-1;margin-top:13px}.enBody>.enStats{order:-2}}
+
+.studyActions{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:10px 0}
+.studyActions button{font-size:15px;justify-content:center;min-height:44px}
+[data-view="verbs"] .inside>.answers,[data-view="verbs"] .inside>.use{margin:14px 0}
+[data-view="verbs"] .inside>.wide{margin-top:12px}

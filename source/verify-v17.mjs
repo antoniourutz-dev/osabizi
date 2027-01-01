@@ -79,7 +79,7 @@ assert.equal(counts.ok,12);assert.equal(counts.variant,9);assert.equal(counts.wr
 assert.equal(Object.values(counts).reduce((a,b)=>a+b),10800);
 const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
 const {imports}=JSON.parse(html.split('<script type="importmap">')[1].split('</script>')[0]);
-for(const mod of ['aurrerapena','ebaluazioa','eguna','hasiera'])assert.equal(imports['./'+mod+'.mjs'],'./'+mod+'.mjs?v=17');
+for(const mod of ['aurrerapena','ebaluazioa','eguna','hasiera'])assert.equal(imports['./'+mod+'.mjs'],'./'+mod+'.mjs?v=17.1');
 console.log({centres:campuses.length,profiles:campuses.length*roles.length,entries,drills,definitions:pool.length,counts});
 
 // These are the stable IDs in the V16 review, before the V17 export is sorted.

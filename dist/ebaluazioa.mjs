@@ -8,15 +8,19 @@ const pairs=[
  ['txosten','txosten mediko'],['txanda','hitzordu'],['ordu','hitzordu'],
  ['odol-ateratze','odol-analisi'],['analitika','odol-analisi'],
  ['baimen','baimen informatu'],['kexa','erreklamazio'],['ebakuntza','kirurgia'],
+ ['osasun-etxe','anbulatorio'],['osasun-txartel indibidual','txartel'],['apositu','gaza'],
+ ['laguntzaile','erizaintzako laguntzaile'],['analgesiko','botika'],['analgesiko','sendagai'],
+ ['lagundu','artatu'],['jakinarazpen','agiri'],['goragale','zorabio'],['buruko min','min'],
  ['min','min egin'],['txerto','txertaketa'],['hantura','puztu']
 ];
 export const aliases={
  'hatz lodi':['erpuru'],'talde sanitario':['osasun-talde'],'tentsio arterial':['odol-presio'],
  'nortasuna egiaztatu':['identifikazioa egiaztatu'],'odol-lagin':['odol-lagina']
 };
-export function matchesWord(word,query){
- const q=query.trim().toLocaleLowerCase('eu');
- return [word,...(aliases[word]||[])].some(t=>t.toLocaleLowerCase('eu').includes(q))
+const fold=s=>s.toLocaleLowerCase('eu').normalize('NFD').replace(/[\u0300-\u0302\u0308]/g,'').replace(/[-\s]+/g,' ').trim();
+export function matchesWord(word,query,es=''){
+ const q=fold(query);
+ return !q||[word,...(aliases[word]||[]),es].some(t=>fold(t).includes(q))
 }
 export function rivals(word,pool,dictionary,fallback=[]){
  const selected=[word];

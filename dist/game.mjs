@@ -9,7 +9,7 @@ import {apFloor} from './wings.mjs';
 import {stroll} from './stroll.mjs';
 import {areas,collections as baseCollections,practice,firstActor,objects} from './areas.mjs';
 import {cast,original,teamIndex,localNames} from './actors.mjs';
-import {buildPose,rw,rh,dress} from './voxels.mjs?v=17';
+import {buildPose,rw,rh,dress} from './voxels.mjs?v=17.1';
 import {Stage,project,clamp} from './stage.mjs';
 import {rooms,draw,catalogue} from './visits.mjs';
 import {units,hospitals,centre,sources,rules,compatible} from './centres.mjs';
@@ -26,7 +26,9 @@ import {itzulpenak} from './itzulpenak.mjs';
 import {floorMap} from './planoa.mjs';
 import {spotlight} from './agertokia.mjs';
 import {sectors} from './wings.mjs';
+import {topics as newTopics,verbRound,answerVerb,advanceVerb,verbHtml} from './aberastu.mjs';
 const collections={...baseCollections};
+for(const [n,[title,list]] of Object.entries(Object.entries(newTopics)))collections['unit'+n]=[title,list];
 for(const [id,extra] of Object.entries({
  xray:films.flatMap(f=>f[3].map(row=>row[0])),
  surgery:trays.surgery.map(row=>row[0]),
@@ -57,7 +59,7 @@ const target=k=>typeof k==='number'?actors[k]:places[k];
 // Keep Eneko's original studio portrait in every centre.
 const faces=new Map();
 function portraitUrl(id,card=false){
- if(!teamIndex||id===22)return 'art/p'+id+'.webp'+(id===22?'?v=17':'');
+ if(!teamIndex||id===22)return 'art/p'+id+'.webp'+(id===22?'?v=17.1':'');
  const key=teamIndex+':'+id+':'+Number(card);
  if(faces.has(key))return faces.get(key);
  const pose=buildPose(id,-4,-1,0,false,false,0);
@@ -984,6 +986,12 @@ function help(){
  '<p class="note">OsaBizi · Euskara lantzeko fikziozko egoerak dira. Ez da osasun-aholkularitza. Aurrerapena arakatzaile honetan gordetzen da. Ez sartu benetako datu pertsonalik edo osasun-daturik.</p>'+
  (menu()?act('catalog',ico('MapPin',19)+'Bisita aukeratu','action wide')+act('wander',ico('Compass',20)+'Libre ibili','soft wide'):'')+act('motion',ico(still||quiet?'Play':'Eye',18)+(still||quiet?'Mugimendu murriztua':'Mugimendua murriztu'),'soft wide',quiet?'disabled':''),'help')
 }
+let verbSession;
+function showVerbs(){
+ show('Osatu esaldia',verbHtml(verbSession,act),'verbs');
+ const target=sheet.querySelector('[data-cmd="verbNext"],[data-cmd="verbs"],.opt:not(:disabled)');
+ target?.focus({preventScroll:true})
+}
 let bookTopic='',bookArea='';
 const vocabulary=()=>collections[bookTopic]?.[1]||allWords;
 const spanish=w=>(aliases[w]&&!['odol-lagin','nortasuna egiaztatu'].includes(w)?'<p class="use">Beste forma bat · '+aliases[w].join(', ')+'</p>':'')+(itzulpenak[w]?'<p class="esLine" lang="es">'+itzulpenak[w]+'</p>':'');
@@ -992,14 +1000,14 @@ function glossary(){
  const options=Object.entries(collections).map(([k,[name,items]])=>'<option value="'+k+'" '+(bookTopic===k?'selected':'')+'>'+name+' · '+items.length+'</option>').join('');
  const topics='<select id="topicSelect" aria-label="Hiztegiko gaia"><option value="">Hitz guztiak · '+total()+'</option>'+options+'</select>';
  show('Hiztegia','<div class="lex"><div class="overline">'+ico('BookOpen',18)+' Hiztegia · '+count+' / '+total()+' hitz bilduta</div><div class="progress"><span style="width:'+100*count/total()+'%"></span></div>'+
- topics+act('review',ico('GraduationCap',21)+'Hitzak landu','action wide')+
+ topics+'<div class="studyActions">'+act('review',ico('GraduationCap',20)+'Hitzak landu','action')+act('verbs',ico('BookOpen',18)+'Aditzak landu','soft')+'</div>'+
  (bookArea?act('area:'+bookArea,ico('ChevronLeft',18)+areas[bookArea][1],'soft wide'):'')+
- '<label class="study">'+ico('Search',19)+'<input type="search" id="searchBox" aria-label="Bilatu hitza" placeholder="Bilatu hitza…" autocomplete="off"></label><ul id="wordList"></ul></div>','book');
+ '<label class="study">'+ico('Search',19)+'<input type="search" id="searchBox" aria-label="Bilatu hitza" placeholder="Bilatu euskaraz edo gaztelaniaz…" autocomplete="off"></label><ul id="wordList"></ul></div>','book');
  $('topicSelect').onchange=e=>{bookTopic=e.target.value;lookup='';$('searchBox').value='';showList()};
  const input=$('searchBox');input.value=lookup;input.oninput=()=>{lookup=input.value;showList()};showList()
 }
 function showList(){
- const matches=[...vocabulary()].sort((a,b)=>a.localeCompare(b,'eu')).filter(w=>matchesWord(w,lookup));
+ const matches=[...vocabulary()].sort((a,b)=>a.localeCompare(b,'eu')).filter(w=>matchesWord(w,lookup,itzulpenak[w]));
  $('wordList').innerHTML=matches.map(w=>'<li class="'+(seen.has(w)?'seen':'')+'"><details><summary>'+ico(seen.has(w)?'CircleCheck':'BookOpen',20)+w+'</summary><p>'+words[w].d+'</p>'+spanish(w)+(samples[w]?'<p class="use">«'+samples[w]+'»</p>':'')+'</details></li>').join('')||'<p>Ez da hitzik aurkitu.</p>';
  $('wordList').querySelectorAll('details').forEach(el=>el.ontoggle=()=>{
    if(el.open&&el.isConnected&&modalKind==='book'){const key=el.querySelector('summary').textContent.trim();learn(key);el.parentNode.classList.add('seen');el.querySelector('summary').innerHTML=ico('CircleCheck',20)+key;
@@ -1111,6 +1119,9 @@ function doCmd(cmd,el){
  case 'book':bookArea='';bookTopic=live?(areas[node().room]?node().room:live.area||(['rights','desk','forms','localForms','localDesk'].includes(node().room)?'admin':'')):'';lookup='';glossary();break;
  case 'areaBook':bookArea=bookTopic=key;lookup='';glossary();break;
  case 'returnBook':glossary();break;
+ case 'verbs':verbSession=verbRound(shuffle);showVerbs();break;
+ case 'verb':if(modalKind==='verbs'&&el.isConnected&&answerVerb(verbSession,n))showVerbs();break;
+ case 'verbNext':if(modalKind==='verbs'&&el.isConnected&&advanceVerb(verbSession))showVerbs();break;
  case 'review':review();break;
  case 'quiz':answerQuiz(n,el);break;
  case 'qnext':if(qAnswered){qAnswered=false;qIdx++;quizCard()}break;

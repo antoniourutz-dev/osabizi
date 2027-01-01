@@ -1,3 +1,4 @@
+import {terms} from './aberastu.mjs';
 // OsaBizirako idatzitako erabilera-adibideak. Definizioak words.mjs fitxategian daude.
 const lines=[
  ['abizen/izen','Esango dizkidazu zure izena eta bi abizenak, mesedez?'],
@@ -181,4 +182,9 @@ Object.assign(samples,{
 export function hideWord(sample,word){
  const stems=word.toLocaleLowerCase('eu').split(/[\s-]+/).map(w=>w.length>4?w.slice(0,-1).slice(0,Math.max(4,w.length-2)):w);
  return sample.replace(/\p{L}+(?:-\p{L}+)*/gu,token=>token.split('-').some(t=>stems.some(s=>t.toLocaleLowerCase('eu').startsWith(s)))?'_____':token)
+}
+
+for(const [lemma,item] of Object.entries(terms)){
+ if(Object.hasOwn(samples,lemma))throw Error('Lema errepikatua · '+lemma);
+ samples[lemma]=item.sample
 }

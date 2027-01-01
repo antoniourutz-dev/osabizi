@@ -2,7 +2,7 @@ import {assemble} from './eraikinak.mjs';
 import {decorate} from './itxura.mjs';
 import {plans} from './wings.mjs';
 import {cast} from './actors.mjs';
-import {dress,setBadge,project,clamp,ca,sa,sp,cot,buildPose,bedPose,density,rw,rh,originX,originY} from './voxels.mjs?v=17';
+import {dress,setBadge,project,clamp,ca,sa,sp,cot,buildPose,bedPose,density,rw,rh,originX,originY} from './voxels.mjs?v=17.1';
 export {project,clamp};
 const {cos,sin,PI,abs,max,min,round,floor,atan2}=Math;
 const tiled=new Set(['farmazia','errehab','hizkuntza','ama','ahoa','gizartea','lorategia']);
@@ -19,7 +19,7 @@ export class Stage{
   // Never send positions or camera state to the worker. They always use this frame.
   if(typeof Worker!=='undefined'){
    try{
-    const w=new Worker(new URL('./pose-worker.mjs?v=17',import.meta.url),{type:'module'});
+    const w=new Worker(new URL('./pose-worker.mjs?v=17.1',import.meta.url),{type:'module'});
     this.worker=w;
     w.onmessage=({data})=>{
      const {key,id,pose}=data;

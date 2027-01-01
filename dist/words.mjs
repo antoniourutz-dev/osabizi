@@ -1,3 +1,4 @@
+import {terms} from './aberastu.mjs';
 // Selected published Osahitz records. Keep editorial examples separate.
 export const dictionary={
  "abizen": {
@@ -1052,3 +1053,8 @@ Object.assign(dictionary,{
   "key": "OS-S26E-0082"
  }
 });
+
+for(const [lemma,item] of Object.entries(terms)){
+ if(Object.hasOwn(dictionary,lemma))throw Error('Lema errepikatua · '+lemma);
+ dictionary[lemma]={d:item.d,key:item.key,source:'OsaBizi · Osahitz'}
+}

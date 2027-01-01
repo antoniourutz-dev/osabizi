@@ -8,7 +8,7 @@
 <meta name="description" content="Osasun-arloko euskara, jolasean. Aukeratu zentroa eta rola, eta egin eguneko hiru zereginak bost minutu baino gutxiagoan. 3D jokoa, Osahitzen hiztegiarekin.">
 <link rel="preload" href="fonts/nunito-700Bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="art/eraikinak/parkea.webp" as="image">
-<link rel="stylesheet" href="game.css?v=17">
+<link rel="stylesheet" href="game.css?v=17.1">
 <link rel="icon" href="art/mark.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="art/icon-192.png">
@@ -44,49 +44,50 @@
 <script type="importmap">
 {
   "imports": {
-    "./eraikinak.mjs": "./eraikinak.mjs?v=17",
-    "./bidea.mjs": "./bidea.mjs?v=17",
-    "./norabidea.mjs": "./norabidea.mjs?v=17",
-    "./zentroak.mjs": "./zentroak.mjs?v=17",
-    "./itxura.mjs": "./itxura.mjs?v=17",
-    "./actors.mjs": "./actors.mjs?v=17",
-    "./aholkularitza.mjs": "./aholkularitza.mjs?v=17",
-    "./ebaluazioa.mjs": "./ebaluazioa.mjs?v=17",
-    "./aurrerapena.mjs": "./aurrerapena.mjs?v=17",
-    "./eguna.mjs": "./eguna.mjs?v=17",
-    "./hasiera.mjs": "./hasiera.mjs?v=17",
-    "./izenak.mjs": "./izenak.mjs?v=17",
-    "./itzulpenak.mjs": "./itzulpenak.mjs?v=17",
-    "./planoa.mjs": "./planoa.mjs?v=17",
-    "./agertokia.mjs": "./agertokia.mjs?v=17",
-    "./laburra.mjs": "./laburra.mjs?v=17",
-    "./areas.mjs": "./areas.mjs?v=17",
-    "./berrikusi.mjs": "./berrikusi.mjs?v=17",
-    "./centres.mjs": "./centres.mjs?v=17",
-    "./esaldiak.mjs": "./esaldiak.mjs?v=17",
-    "./lankideak.mjs": "./lankideak.mjs?v=17",
-    "./errotuluak.mjs": "./errotuluak.mjs?v=17",
-    "./examples.mjs": "./examples.mjs?v=17",
-    "./icons.mjs": "./icons.mjs?v=17",
-    "./life.mjs": "./life.mjs?v=17",
-    "./map.mjs": "./map.mjs?v=17",
-    "./gidatu.mjs": "./gidatu.mjs?v=17",
-    "./oheak.mjs": "./oheak.mjs?v=17",
-    "./txanda.mjs": "./txanda.mjs?v=17",
-    "./tresnak.mjs": "./tresnak.mjs?v=17",
-    "./praktika.mjs": "./praktika.mjs?v=17",
-    "./topaketak.mjs": "./topaketak.mjs?v=17",
-    "./rounds.mjs": "./rounds.mjs?v=17",
-    "./routine.mjs": "./routine.mjs?v=17",
-    "./stage.mjs": "./stage.mjs?v=17",
-    "./stories.mjs": "./stories.mjs?v=17",
-    "./stroll.mjs": "./stroll.mjs?v=17",
-    "./visits.mjs": "./visits.mjs?v=17",
-    "./wings.mjs": "./wings.mjs?v=17",
-    "./words.mjs": "./words.mjs?v=17",
-    "./workdays.mjs": "./workdays.mjs?v=17"
+    "./eraikinak.mjs": "./eraikinak.mjs?v=17.1",
+    "./bidea.mjs": "./bidea.mjs?v=17.1",
+    "./norabidea.mjs": "./norabidea.mjs?v=17.1",
+    "./zentroak.mjs": "./zentroak.mjs?v=17.1",
+    "./itxura.mjs": "./itxura.mjs?v=17.1",
+    "./actors.mjs": "./actors.mjs?v=17.1",
+    "./aholkularitza.mjs": "./aholkularitza.mjs?v=17.1",
+    "./ebaluazioa.mjs": "./ebaluazioa.mjs?v=17.1",
+    "./aurrerapena.mjs": "./aurrerapena.mjs?v=17.1",
+    "./aberastu.mjs": "./aberastu.mjs?v=17.1",
+    "./eguna.mjs": "./eguna.mjs?v=17.1",
+    "./hasiera.mjs": "./hasiera.mjs?v=17.1",
+    "./izenak.mjs": "./izenak.mjs?v=17.1",
+    "./itzulpenak.mjs": "./itzulpenak.mjs?v=17.1",
+    "./planoa.mjs": "./planoa.mjs?v=17.1",
+    "./agertokia.mjs": "./agertokia.mjs?v=17.1",
+    "./laburra.mjs": "./laburra.mjs?v=17.1",
+    "./areas.mjs": "./areas.mjs?v=17.1",
+    "./berrikusi.mjs": "./berrikusi.mjs?v=17.1",
+    "./centres.mjs": "./centres.mjs?v=17.1",
+    "./esaldiak.mjs": "./esaldiak.mjs?v=17.1",
+    "./lankideak.mjs": "./lankideak.mjs?v=17.1",
+    "./errotuluak.mjs": "./errotuluak.mjs?v=17.1",
+    "./examples.mjs": "./examples.mjs?v=17.1",
+    "./icons.mjs": "./icons.mjs?v=17.1",
+    "./life.mjs": "./life.mjs?v=17.1",
+    "./map.mjs": "./map.mjs?v=17.1",
+    "./gidatu.mjs": "./gidatu.mjs?v=17.1",
+    "./oheak.mjs": "./oheak.mjs?v=17.1",
+    "./txanda.mjs": "./txanda.mjs?v=17.1",
+    "./tresnak.mjs": "./tresnak.mjs?v=17.1",
+    "./praktika.mjs": "./praktika.mjs?v=17.1",
+    "./topaketak.mjs": "./topaketak.mjs?v=17.1",
+    "./rounds.mjs": "./rounds.mjs?v=17.1",
+    "./routine.mjs": "./routine.mjs?v=17.1",
+    "./stage.mjs": "./stage.mjs?v=17.1",
+    "./stories.mjs": "./stories.mjs?v=17.1",
+    "./stroll.mjs": "./stroll.mjs?v=17.1",
+    "./visits.mjs": "./visits.mjs?v=17.1",
+    "./wings.mjs": "./wings.mjs?v=17.1",
+    "./words.mjs": "./words.mjs?v=17.1",
+    "./workdays.mjs": "./workdays.mjs?v=17.1"
   }
 }
 </script>
-<script type="module" src="game.mjs?v=17"></script>
+<script type="module" src="game.mjs?v=17.1"></script>
 </body></html>

@@ -2,11 +2,19 @@
 
 Osasun-zentroan, ospitalean eta etxean euskaraz aritzeko jokoa. Elkarrizketak fikziozkoak dira. Jokalariek ezin dute izenik, sintomarik edo historia klinikorik bidali. Arakatzaileak osatutako istorioak, aukeratutako istorioa eta landutako hitzen zerrenda gordetzen ditu gailuan.
 
+## 17.1 · Hiztegia eta aditzak
+
+Menuan, hautatu **Hiztegia**. Euskaraz nahiz gaztelaniaz bila dezakezu. **Hitzak landu** aukerak hautatutako gaiko bost hitz proposatzen ditu. **Aditzak landu** aukeran, berriz, bost esaldi osatu behar dira. Lehen saiakeran asmatutakoak bakarrik zenbatzen dira. Aditzaren ariketa bereizita dago, jokalariak hitzaren esanahia ez dakiela ondorioztatu gabe.
+
+- `dist/aberastu.mjs` fitxategiak zortzi gai, 64 sarrera eta 20 ariketa biltzen ditu. Oposikeko `osasun_entries` taulako kodeei eutsi zaie. Lexikoko `aditz_adierak` taulako erabileretatik abiatuta, jokorako esaldi berriak sortu dira.
+- `source/revision-v17.json` fitxategiko kodeak **16. bertsioaren** berrikuspenari dagozkio. Hurrengo esportazioetan ordena alda daiteke. `npm test` komandoak, besteak beste, 366 erabakiak, 10.800 hurrenkerak, 17 zentroetako 119 profilak eta ariketen puntuazioa egiaztatzen ditu.
+- `node source/archivo-editorial.mjs > osabizi.json` komandoak eduki egituratuak esportatzen ditu. Oposikeko `osabizi_editorial.textos` taulan bertsioaren, atalaren eta kodearen arabera gordetzen da kopia pribatua. Jokoak `dist/` karpetako edukia erabiltzen du. Ez du jokalarien aurrerapenik bidaltzen, ezta datu-basea kontsultatzen ere.
+
 ## Fitxategiak
 
 - `dist/index.html` da abiapuntua. `dist/` karpeta osoa zuzenean zerbitzatu daiteke HTTP bidez.
 - `dist/stories.mjs` fitxategiak sei pertsonaien ibilbideak, tokiak eta mapako eskaerak biltzen ditu. Erantzunak zerrenda batean emanez gero, lehenengoa da egoerarako eredu egokia. Aurkeztu aurretik nahasten dira. Esaldi zatikatuetan barra bertikalak markatzen ditu hitz multzoak.
-- `dist/words.mjs` fitxategiak Osahitzen argitaratutako 262 sarrera biltzen ditu. Sarrera bakoitzak jatorrizko kodea eta euskarazko definizioa ditu. Aplikazioan txertatutako kopia da. Jatorriko corpusak ez du zuzeneko konexiorik. Adibideak (dist/examples.mjs) eta elkarrizketak joko honetarako idatzi dira.
+- `dist/words.mjs` fitxategiak hasierako bildumako 262 sarrerak eta beste 64 biltzen ditu. Sarrera bakoitzak jatorrizko kodea eta euskarazko definizioa ditu. Aplikazioan txertatutako kopia da. Jatorriko corpusak ez du zuzeneko konexiorik. Adibideak (dist/examples.mjs) eta elkarrizketak joko honetarako idatzi dira.
 - `dist/actors.mjs` fitxategiak pertsonaien geometria eta giltzadurak definitzen ditu. `dist/voxels.mjs` eta `dist/pose-worker.mjs` moduluek gorputzen 3D proiekzioak kalkulatzen dituzte. `dist/stage.mjs` moduluak pertsonaiak eta agertokia batera marrazten ditu. Agertokietako irudiak eta sakonera-mapak Blenderreko kamera beretik atera dira. `dist/map.mjs` moduluak oztopoen arteko bidea bilatzen du.
 - `dist/game.mjs` moduluak egoerak, erantzunak, kamera eta errepasoa koordinatzen ditu.
 

@@ -36,7 +36,7 @@ kids.push(new Paragraph({text:'OsaBizi · Textos para revisión lingüística',h
   [b('Tono:'),run(' todos los jugadores saben euskera. Se busca un registro natural y profesional, tratamiento de «zu» y frases cortas.')]]),
  H2('Por dónde empezar'),
  table([3300,1300,5266],['Parte','Textos','Por qué'],[
-  ['1. Prioritario',String(o.words.length+o.scenes.length+o.ui[0].rows.length-2+o.themes.length),'Son los más nuevos y nadie los ha revisado: pantallas, lemas de los personajes, traducciones al castellano y las 12 situaciones de Leire.'],
+  ['1. Prioritario',String(o.words.length+o.verbs.length+o.scenes.length+o.ui[0].rows.length-2+o.themes.length),'Pantallas, lemas, traducciones, las 12 situaciones de Leire y la práctica de auxiliares.'],
   ['2. Diálogos por sala',String(totals),'Es lo que más se lee al jugar: los turnos diarios salen de aquí.'],
   ['3. Visitas',String(vis)+' diálogos','Recorridos completos que se eligen desde el menú.'],
   ['4. Carteles de Eneko',String(o.signs.length),'Explican reglas de lengua, así que un error aquí enseña mal.'],
@@ -44,12 +44,13 @@ kids.push(new Paragraph({text:'OsaBizi · Textos para revisión lingüística',h
   ['6. Resto de la interfaz',String(o.ui.slice(1).reduce((a,u)=>a+u.rows.length,0)+o.places.length+o.rules.length+o.info.length),'Botones, ayudas, avisos y nombres de lugares.']
  ].map(r=>r.map((c,i)=>[small([i===0&&!process.env.PART?new D.InternalHyperlink({anchor:'p'+c[0],children:[run(c,{size:20,bold:true,color:teal,underline:{}})]}):run(c,{size:20,bold:i===0})])]))));
 function H2(t){return new Paragraph({text:t,heading:HeadingLevel.HEADING_2})}
-kids.push(H('1. Prioritario: textos sin revisar',1),H('1.1 Personajes: lema y puntos fuertes',2),
+kids.push(H('1. Textos prioritarios',1),H('1.1 Personajes: lema y puntos fuertes',2),
  table([1050,1750,2700,2566,1800],['Código','Personaje','Lema','Puntos fuertes','Corrección'],o.themes.map(t=>[next('L',t),...t.map(x=>[small([run(x,{size:21})])]),none()])),
  H('1.2 Pantallas nuevas',2),P('Algunos textos son trozos de una frase que el juego completa con un número o un nombre, por ejemplo «3 egun jarraian».'),plain('P',o.ui[0].rows.filter(x=>!['Osa','Bizi'].includes(x))),
  H('1.3 Las 12 situaciones de Leire',2),P('Cada situación tiene dos respuestas incorrectas: la primera con un error de lengua y la segunda correcta en euskera pero con un trato inadecuado.'),talks('S',o.scenes),
- H('1.4 Diccionario y traducciones',2),P('La traducción al castellano aparece en el juego bajo la definición. Las 283 están sin revisar.'),
+ H('1.4 Diccionario y traducciones',2),P('La traducción al castellano aparece en el juego bajo la definición.'),
  table([1050,2250,4166,2400],['Código','Palabra y traducción','Definición y ejemplo','Corrección'],o.words.map(([w,d,s,es])=>[next('H',w),[small([run(w,{bold:true,size:21})]),small([run(es,{size:20,color:'7A4918'})])],[small([run(d,{size:21})]),small([run(s?'«'+s+'»':'',{size:20,color:'44555E',italics:true})])],none()])));
+kids.push(H('1.5 Aditzak landu',2),talks('J',o.verbs));
 const cut=[];cut.push(kids.length);kids.push(H('2. Diálogos por sala',1),P('Cada bloque es un intercambio: quién habla, qué dice, las tres respuestas posibles y la réplica final.'));
 for(const g of o.dialogues.sort((a,b)=>a.room.localeCompare(b.room,'eu')))kids.push(H(g.room,2),talks('D',g.list));
 cut.push(kids.length);kids.push(H('3. Visitas',1));
@@ -68,5 +69,5 @@ const doc=new Document({creator:'OsaBizi',title:'OsaBizi · Textos para revisió
  styles:{default:{document:{run:{font:'Calibri',size:22,color:'22343E',language:{value:'eu-ES'}}},title:h(44,ink,0,160),heading1:h(34,teal,0,150),heading2:h(27,ink,280,110),heading3:h(23,ink,200,90)}},
  numbering:{config:[{reference:'b',levels:[{level:0,format:LevelFormat.BULLET,text:'•',alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:400,hanging:260}}}}]}]},
  sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1020,bottom:1020,left:1020,right:1020}}},
-  footers:{default:new Footer({children:[new Paragraph({alignment:AlignmentType.RIGHT,children:[run('OsaBizi · Revisión lingüística · v17 · ',{size:17,color:grey}),new TextRun({children:[PageNumber.CURRENT],size:17,color:grey})]})]})},children:process.env.PART?kids.slice([0,...cut][+process.env.PART],[...cut,kids.length][+process.env.PART]):kids}]});
+  footers:{default:new Footer({children:[new Paragraph({alignment:AlignmentType.RIGHT,children:[run('OsaBizi · Revisión lingüística · v17.1 · ',{size:17,color:grey}),new TextRun({children:[PageNumber.CURRENT],size:17,color:grey})]})]})},children:process.env.PART?kids.slice([0,...cut][+process.env.PART],[...cut,kids.length][+process.env.PART]):kids}]});
 Packer.toBuffer(doc).then(f=>{fs.writeFileSync((process.argv[3]||'.')+'/'+(process.env.PART?'parte-'+process.env.PART:'OsaBizi-textos-revision')+'.docx',f);fs.writeFileSync((process.argv[3]||'.')+'/kodeak.json',JSON.stringify(index));console.log(f.length,count,Object.keys(index).length)});

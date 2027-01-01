@@ -57,7 +57,7 @@ routes.forEach((eps,i)=>{
 const assets=['ospitalea.webp','z.png','mark.svg'];for(let name of assets)assert(existsSync('dist/art/'+name));
 const code=readFileSync('dist/game.mjs','utf8');
 assert(!code.includes('fetch('));assert(!code.includes('supabase.co'));
-assert.equal(stats.exchanges,42);assert.equal(stats.words,262);
+assert.equal(stats.exchanges,42);assert.equal(stats.words,326);
 console.log(stats)
 for(const [id,k,others,question,clue,answer] of errands){
  assert(cast[id]&&question&&answer&&clue);

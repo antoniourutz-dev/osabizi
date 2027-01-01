@@ -1,3 +1,4 @@
+import {terms} from './aberastu.mjs';
 // Hiztegiko hitzen gaztelaniazko itzulpen laburrak. Hitza irekitzean
 // bakarrik agertzen dira, definizioaren azpian. Euskara-teknikari batek berrikusi beharrekoak.
 export const itzulpenak={
@@ -285,3 +286,8 @@ export const itzulpenak={
  "entxufe":"enchufe",
  "bonbilla":"bombilla"
 };
+
+for(const [lemma,item] of Object.entries(terms)){
+ if(Object.hasOwn(itzulpenak,lemma))throw Error('Lema errepikatua · '+lemma);
+ itzulpenak[lemma]=item.es
+}
