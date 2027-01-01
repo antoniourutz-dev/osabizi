@@ -52,10 +52,10 @@ export function editorial(api,changed,go){
    return
   }
   const opts=answers.map((a,i)=>act('wproof:'+i,'<b>'+String.fromCharCode(65+i)+'</b><span>'+(phase===0&&a===t.printed?'Dagoen bezala utzi':a)+'</span>','proofOpt'+(miss.has(i)?' missed':''),miss.has(i)?'disabled':'')).join('');
-  const why=phase?'Zein da arrazoia?':'Zein bertsio onartuko zenuke?';
+  const why=phase?'Zein da arrazoia?':t.prompt||'Zein bertsio onartuko zenuke?';
   const part=api.isGuided?.()?(phase?'Arrazoia':'Testua'):(1+phase)+' / 2';
   show('Eneko · '+t.type,board(t,phase===1)+'<h3 class="proofQuestion"><span>'+part+'</span>'+why+'</h3>'+
-   (miss.size?'<p role="status" class="feedbackText">Berrikusi aukera hori. '+(phase?'Azalpenak testuko erabilerarekin bat etorri behar du.':'Irakurri berriro esaldia. Begiratu aditzari eta hitzen amaierei.')+'</p>':'')+
+   (miss.size?'<p role="status" class="feedbackText">Berrikusi aukera hori. '+(phase?'Azalpenak testuko erabilerarekin bat etorri behar du.':t.prompt?'Begiratu zer esan nahi duen esaldi bakoitzak.':'Irakurri berriro esaldia. Begiratu aditzari eta hitzen amaierei.')+'</p>':'')+
    '<div class="proofList">'+opts+'</div><p class="note">Ariketako zirriborroak dira. Akatsak nahita sartu ditugu.</p>','proof')
  }
  function answer(n){
@@ -69,7 +69,7 @@ export function editorial(api,changed,go){
  function command(op,key){
   if(op==='wposted'&&notices[key]&&done(notices[key])){
    const t=notices[key];
-   show(title(t),board(t,true,true)+'<p class="explain">'+ico('Lightbulb',20)+t.reasons[0]+'</p><p class="note">Enekok berrikusitako testua · Euskara Zerbitzua</p>'+act('close',ico('Footprints',19)+'Ibiltzen jarraitu','action wide'),'proof');
+   show(title(t),board(t,true,true)+'<p class="explain">'+ico('Lightbulb',20)+t.reasons[0]+'</p><p class="note">Enekok jokoan berrikusitako testua</p>'+act('close',ico('Footprints',19)+'Ibiltzen jarraitu','action wide'),'proof');
    return true
   }
   if(op==='wstudy'){show('Euskara ikasteko aukerak',infoPage(act,ico),'study');return true}

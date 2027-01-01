@@ -1,15 +1,15 @@
-import {roster,nameMap,wardNames} from './taldeak.mjs?v=16';
+import {roster,nameMap,wardNames} from './taldeak.mjs?v=17';
 // Local coordinates are in metres. +Y is up, +Z is the actor's front.
 export const cast=[
  ['Ane','Pazientea','ffc094','863c24','ffb621','4474a3','ffe5a0'],
  ['Iker','Medikua','e8a175','34263a','f6fcff','244877','cce6ff'],
  ['Leire','Erizaina','aa6140','2d1f2c','13baac','08808c','a1eedf'],
  ['Jon','Zeladorea','f5b87f','713e2e','378ce7','2d66bb','bdddfc'],
- ['Maialen','Harrera','ffbf94','392b4a','9a7ce0','534d87','e7d8ff'],
- ['Unai','Mantentzea','cb8052','3d2932','ff9226','365776','ffdbb0'],
+ ['Maialen','Harrerako langilea','ffbf94','392b4a','9a7ce0','534d87','e7d8ff'],
+ ['Unai','Mantentze-lanetako langilea','cb8052','3d2932','ff9226','365776','ffdbb0'],
  ['Koldo','Pazientea','f8b58c','dee4ef','549274','465571','cbebbc'],
  ['Eider','Laguntzailea','c88059','532b21','ec655d','6065a7','ffc5ac'],
- ['Nerea','PEAZ','ecaf82','733f2a','287d95','244775','b7e7f6'],
+ ['Nerea','PEAZeko langilea','ecaf82','733f2a','287d95','244775','b7e7f6'],
  ['Oihan','Haurra','c88059','442931','ffb331','247cae','ffed9c'],
  ['Amaia','Pediatra','f0ab7c','753729','f3ffff','477b96','a2eed6'],
  ['Mikel','Traumatologoa','a96b48','262034','fbfdff','204e78','c1deff'],
@@ -17,7 +17,7 @@ export const cast=[
  ['Beñat','Zirujaua','d4976a','562c2c','25afa0','1a777c','a4e7e2'],
  ['Garazi','Erradiologiako teknikaria','dca376','b46033','656cca','2d467e','d9dcff'],
  ['Aitor','Larrialdietako teknikaria','d58a57','512e23','f45230','204b5c','ffcb9c'],
- ['Miren','Garbiketa','a86c45','261b26','9668be','573e83','e7ccff'],
+ ['Miren','Garbiketako langilea','a86c45','261b26','9668be','573e83','e7ccff'],
  ['Omar','Sukaldaria','8c4d2e','2b1d21','fcfbec','1d425e','ffdfa3'],
  ['Lur','Gizarte-langilea','f5b384','643724','ef8570','345467','fdd6b6'],
  ['Izaro','Emagina','df915d','45281e','29a079','237f67','a1e4ce'],

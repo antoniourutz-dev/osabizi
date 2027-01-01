@@ -99,7 +99,7 @@ function conversation(site,role,round,n,taken=lines(site,role,round,n)){
  if(!style&&role!==22)return linked(site,role,round)[part];
  if(communityDay&&part===0)return firstRoom(role);
  if(site.code==='oz5'&&area==='haurrak'&&role===0&&round%2===0)
-  return exchange('kids',2,0,'Eskatu isilago hitz egiteko.','Kaixo, Ane.|Itxarongelan jende asko dago.|Hemen hitz egingo dugu?','Hobeto barruan, mesedez.','Korridoreko argia apurtuta dago.','Zatoz bihar txartelaren bila.','Eskatu leku lasaiago bat.','Noski. Goazen kontsulta barrura.','itxarongela');
+  return exchange('kids',2,0,'Anek eta Leirek toki lasaiago bat behar dute hitz egiteko.','Kaixo, Ane.|Itxarongelan jende asko dago.|Hemen hitz egingo dugu?','Hobeto barruan, mesedez.','Korridoreko argia apurtuta dago.','Zatoz bihar txartelaren bila.','Eskatu leku lasaiago bat.','Noski. Goazen kontsulta barrura.','itxarongela');
  return one(area,role,seed+part*2,communityDay&&role!==22&&(part===1||round===0),taken)
 }
 function lines(site,role,round,n){
@@ -178,7 +178,7 @@ export function courseMap({show,act,ico,memory},g,plan,zone){
  const words=record.stars.map(w=>'<details><summary>'+w+'</summary><p>'+dictionary[w].d+'</p></details>').join('');
  const trail=act('wtrail',ico('Footprints',18)+(memory.hideTrail?'Erakutsi puntu horiak':'Ezkutatu puntu horiak'),'pathToggle','aria-pressed="'+!memory.hideTrail+'"');
  show(g.site.name,'<div class="myPath" style="'+colors(g.site)+'"><ol>'+rows+'</ol>'+places+trail+
- '<p class="starList">'+ico('Star',17)+' Bildutako hitzak · '+record.stars.length+'</p><div class="routeWords">'+words+'</div><p class="note">Bilatu izar horiak eta hurbildu hitzak biltzeko. Plano hau jokorako asmatu dugu.</p></div>'+act('close','Jarraitu','action wide'),'route')
+ '<p class="starList">'+ico('Star',17)+' Bildutako hitzak · '+record.stars.length+'</p><div class="routeWords">'+words+'</div><p class="note">Bilatu izar horiak eta hurbildu haietara hitzak biltzeko. Plano hau jokorako asmatu dugu.</p></div>'+act('close','Jarraitu','action wide'),'route')
 }
 export function victory({act,ico,panel,memory},g){
  const done=g.n===9,record=readRoute(memory,g.site,g.role);

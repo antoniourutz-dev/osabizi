@@ -11,8 +11,8 @@ export const routes=[
  ]},
  {name:'Emaitzen bila',story:[
  step(4,'Galdetu non jaso dezakezun txostena','Egun on, Ane! Berriro hemen?',['Bai. Non jaso dezaket nire txostena?','Bai. Non utzi nuen berokia?','Bai. Noiz egingo didazue proba?'],'Proba eginda dago. Dokumentua eskatu nahi duzu.','Ikerrek emango dizu, kontsultan.','txosten'),
- step(1,'Eskatu emaitzei buruzko azalpena','Hemen duzu txostena. Galderarik bai?','Azalduko|dizkidazu|emaitzak,|mesedez?','«Azalduko» da lehen hitza. Amaitu eskaera adeitasunez.','Noski. Elkarrekin irakurriko dugu, pausoz pauso.','emaitza'),
- step(4,'Aldatu hurrengo hitzorduaren eguna','Astelehenean etortzerik baduzu?',['Astelehenean ezin dut. Asteartean izan liteke?','Bai, astelehena ondo datorkit.','Zenbat denbora iraungo du kontsultak?'],'Astelehenean lan egin behar duzu. Proposatu beste egun bat.','Bai, asteartean bederatzietan. Hemen duzu hitzordu-orria.','hitzordua aldatu')
+ step(1,'Eskatu emaitzei buruzko azalpena','Hemen duzu txostena. Galderarik bai?','Azalduko|dizkidazu|emaitzak,|mesedez?','«Azalduko» da lehen hitza. Amaitu eskaera adeitasunez.','Noski. Elkarrekin irakurriko dugu txostena, pausoz pauso.','emaitza'),
+ step(4,'Astelehenean lan egin behar duzu. Aldatu hitzordua beste egun batera.','Astelehenean etortzerik baduzu?',['Astelehenean ezin dut. Asteartean izan liteke?','Bai, astelehena ondo datorkit.','Zenbat denbora iraungo du kontsultak?'],'Astelehenean lan egin behar duzu. Proposatu beste egun bat.','Bai, asteartean bederatzietan. Hemen duzu hitzordu-orria.','hitzordua aldatu')
  ]}
  ],
  [
@@ -76,7 +76,7 @@ export const routes=[
  ]},
  {name:'Pasabidea libre',story:[
  step(2,'Galdetu Leireri non dagoen arazoa','Karro bat utzi dute pasabidean.',['Non dago zehazki?','Nork deitu du telefonoz?','Noiz iritsi da pazientea?'],'Leku zehatza jakin nahi duzu.','Kontsultaren ondoan, korridorearen amaieran.','korridore'),
- step('cart','Bilatu karroa kontsultaren ondoan','Jonek galdetu dizu zergatik behar duzun tokia.','Gurpil-aulkia|hemendik|pasatu|behar da.','Hasi mugitu behar den objektuaren izenarekin. Ondoren, esan nondik.','Jonek karroa jasotzeko ardura hartu du.','gurpil-aulki'),
+ step('cart','Bilatu karroa kontsultaren ondoan','Jonek galdetu dizu zergatik behar duzun tokia.','Gurpil-aulkia|hemendik|pasatu|behar da.','Zer pasatu behar da hemendik? Hasi «Gurpil-aulkia» hitzarekin.','Jonek karroa jasotzeko ardura hartu du.','gurpil-aulki'),
  step(2,'Adierazi Leireri zer adostu duzuen','Nor arduratuko da karroaz?',['Jonek eramango du karroa bere lekura.','Gurpil-aulkia urdina da.','Atea zabalik dago.'],'«Nor» galdetu dizu. Aipatu lankidearen izena.','Eskerrik asko, Unai. Orain badakit norekin hitz egin.','eraman')
  ]}
  ]

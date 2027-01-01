@@ -45,17 +45,17 @@ const entries=[
  ['kubitu','Besaurrean, hatz txikiaren aldean dagoen hezurra.','Hau kubitua da, eta bestea erradioa.'],
  ['hatz-hezur','Hatz bat osatzen duten hezurretako bakoitza. Falange ere esaten zaio.','Erdiko hatzaren hatz-hezur bat da hau.'],
  ['metakarpo','Eskumuturraren eta hatzen arteko bost hezurrek osatutako multzoa.','Metakarpoko hezur bat seinalatu dut.'],
- ['bisturi','Helduleku luzea eta xafla zorrotz laburra dituen tresna.','Hemen duzu bisturia.'],
- ['Mayo artaziak','Bi eraztun eta aho sendo eta laburrak dituzten artazi kirurgikoak.','Hona hemen Mayo artaziak.'],
+ ['bisturi','Ehunak ebakitzeko xafla zorrotza duen tresna kirurgikoa.','Hemen duzu bisturia.'],
+ ['Mayo artaziak','Ehun sendoak edo jostura-hariak ebakitzeko artazi kirurgikoak. Zuzenak edo kurbatuak izan daitezke.','Hona hemen Mayo artaziak.'],
  ['Farabeuf bereizgailu','Bi muturrak angelu zuzenean tolestuta dituen xafla metalikoa.','Hemen duzu Farabeuf bereizgailua.'],
  ['disekzio-pintzak','Mutur batean lotuta dauden bi beso elastikoko pintzak, eraztunik gabeak.','Hona hemen disekzio-pintzak.'],
- ['Moskito pintzak','Eraztunak, ixteko koskak eta mutur estu eta luzeak dituzten pintza txikiak.','Moskito pintzak erretiluan daude.'],
- ['portaorratz','Josturako orratzari eusteko tresna, mutur labur eta sendoa duena.','Hemen duzu portaorratza.'],
- ['saio-hodi','Lagin bat gordetzeko hodi txiki eta estua.','Saio-hodiak euskarrian daude.'],
+ ['Moskito pintzak','Odol-hodi txikiei eusteko pintza hemostatiko txikiak, mutur finekoak eta ixteko mekanismodunak.','Moskito pintzak erretiluan daude.'],
+ ['portaorratz','Jostura kirurgikoetan orratzari heltzeko eta hura gidatzeko tresna.','Hemen duzu portaorratza.'],
+ ['saio-hodi','Laginak edo erreaktiboak edukitzeko eta saiakuntzak egiteko erabiltzen den hodi txiki eta estua.','Saio-hodiak euskarrian daude.'],
  ['gaza','Hari finez egindako ehun arina.','Gaza bat nahi duzu?'],
  ['eskularru','Eskua eta hatzak estaltzen dituen babes-jantzia.','Hemen duzu eskularru-pare bat.'],
- ['iturri','Urari bidea ireki edo ixten dion gailua.','Komuneko iturria tantaka ari da.'],
- ['entxufe','Tresna elektrikoak sarera konektatzeko hargunea.','Entxufea askatuta dago.'],
+ ['iturri','Urari bidea ireki edo itxi eta ur-emaria erregulatzeko gailua.','Komuneko iturria tantaka ari da.'],
+ ['entxufe','Tresna elektrikoak sarera konektatzeko hargunea.','Entxufea solte dago.'],
  ['bonbilla','Argia ematen duen lanpararen osagaia.','Korridoreko bonbilla erre da.']
 ];
 export const extraWords=Object.fromEntries(entries.map(([w,d,sample])=>[w,{d,sample,source:'OsaBizi'}]));
@@ -74,28 +74,28 @@ export const trays={
 };
 const messages={
  patient:[
-  ['hitzordu-orri','Orri honetan dituzu kontsultaren eguna, ordua eta lekua.','Zein agiri eman dizute?','Bai, hitzordu-orria badut.'],
-  ['itxarongela','Eseri, mesedez. Zure txanda denean deituko dizugu.','Non eseriko zara?','Itxarongelan geratuko naiz.'],
-  ['harrera','Sarrerako erakusmahaira joan eta eman zure izena.','Nora joan behar duzu?','Harreran eman behar dut izena.'],
-  ['igogailu','Bigarren solairura joan behar duzu. Ezin bazara eskaileretatik igo, sakatu botoia.','Zer erabiliko duzu igotzeko?','Igogailua non dago?'],
+  ['hitzordu-orri','Orri honetan dituzu kontsultaren eguna, ordua eta lekua.','Zein agiri eman dizute?','Hitzordu-orria eman didate.'],
+  ['itxarongela','Eseri, mesedez. Zure txanda denean deituko dizugu.','Non eseriko zara?','Itxarongelan eseriko naiz.'],
+  ['harrera','Sarrerako erakusmahaira joan eta eman zure izena.','Nora joan behar duzu?','Harrerara joan behar dut.'],
+  ['igogailu','Bigarren solairura joan behar duzu. Ezin bazara eskaileretatik igo, sakatu botoia.','Zer erabiliko duzu igotzeko?','Igogailua erabiliko dut.'],
   ['kontsultategi','Zure txanda da. Sartu, medikua zain duzu.','Zein gelatara sartuko zara?','Kontsultategira sartuko naiz.']],
  transport:[
-  ['ohatila','Pazienteak etzanda egin behar du joan-etorria.','Zer ekarriko duzu?','Ohatila ekarriko dut.'],
+  ['ohatila','Pazientea etzanda eraman behar dugu.','Zer ekarriko duzu?','Ohatila ekarriko dut.'],
   ['gurpil-aulki','Eserita joan nahi nuke, ezin naiz oinez joan.','Zer eskainiko diozu?','Gurpil-aulkia ekarriko dizut.'],
-  ['manta','Hotzak nago. Estaliko nauzu, mesedez?','Zer eskatu dizu?','Manta bat ekarriko dizut.'],
-  ['makulu','Ibiltzean, besapean edo besaurrean bermatzeko euskarriak utzi ditut gelan.','Zer falta zaio?','Makuluak ekarriko dizkizut.'],
-  ['burko','Buruaren azpian zerbait biguna jar dezaket?','Zer behar du?','Hona hemen burkoa.']],
+  ['manta','Hotzak nago. Estaliko nauzu, mesedez?','Zer ekarriko diozu?','Manta bat ekarriko dizut.'],
+  ['makulu','Ibiltzeko besapean edo besaurrean bermatzen ditudan euskarriak gelan utzi ditut.','Zer ekarriko diozu gelatik?','Makuluak ekarriko dizkizut.'],
+  ['burko','Buruaren azpian zerbait biguna jar dezaket?','Zer emango diozu?','Hona hemen burkoa.']],
  admin:[
-  ['ziurtagiri','Lanean aurkezteko agiria behar dut, gaur hemen egon naizela frogatzeko.','Zer eskatu dizu?','Bertaratze-ziurtagiria nahi duzu?'],
+  ['ziurtagiri','Lanean aurkezteko agiria behar dut, gaur hemen egon naizela frogatzeko.','Zein agiri eskainiko diozu?','Bertaratze-ziurtagiria nahi duzu?'],
   ['iradokizun','Itxarongelan erloju bat jartzea proposatu nahi nuke.','Nola jasoko duzu proposamena?','Zure iradokizuna jasoko dugu.'],
-  ['erreklamazio','Ez nago ados jasotako arretarekin. Kexa idatziz aurkeztu nahi dut.','Zein izapide egin nahi du?','Erreklamazio-orria nahi duzu?'],
-  ['hitzordua aldatu','Ostiralean ezin dut etorri. Beste egun batean etor naiteke?','Zer egin nahi du?','Hitzordua aldatu nahi duzu?'],
-  ['hizkuntza-lehentasuna','Euskaraz artatzea nahi dut. Nire fitxan jaso daiteke?','Zeri buruz ari da?','Zure hizkuntza-lehentasuna jasoko dugu.']],
+  ['erreklamazio','Ez nago ados jasotako arretarekin. Kexa idatziz aurkeztu nahi dut.','Zein inprimaki eskainiko diozu?','Erreklamazio-orria nahi duzu?'],
+  ['hitzordua aldatu','Ostiralean ezin dut etorri. Beste egun batean etor naiteke?','Zer galdetuko diozu hitzorduari buruz?','Hitzordua aldatu nahi duzu?'],
+  ['hizkuntza-lehentasuna','Euskaraz artatzea nahi dut. Nire fitxan jaso daiteke?','Zer jasoko duzu fitxan?','Zure hizkuntza-lehentasuna jasoko dugu.']],
  repairs:[
   ['txirrin','Deitzeko botoia sakatu dut, baina ez da soinurik entzuten.','Zer dago matxuratuta?','Txirrina aztertzera etorri naiz.'],
   ['ate','Heldulekua mugitzen da, baina ezin dugu gelatik irten.','Zer dago trabatuta?','Atea ez da irekitzen.'],
   ['iturri','Ura tantaka ari da, guztiz itxita egon arren.','Zer aztertu behar da?','Komuneko iturria aztertuko dugu.'],
-  ['entxufe','Kablea konektatzeko hormako hargunea askatu egin da.','Zer aipatu du?','Entxufearen abisua jaso dugu.'],
+  ['entxufe','Kablea konektatzeko hormako hargunea askatu egin da.','Zer aipatu du?','Entxufea askatu dela jakinarazi digute.'],
   ['bonbilla','Sabaiko lanparak ez du argirik ematen.','Zein pieza aipatu dezakezu?','Bonbilla erre ote da?']]
 };
 const branches=[

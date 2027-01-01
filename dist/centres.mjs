@@ -38,20 +38,20 @@ export const centres=[...hospitals,...units];
 export const centre=key=>centres.find(c=>c.key===key)||units[8];
 export const compatible=(v,c)=>v.kinds.includes(c.kind)&&(!['kids','vaccine'].includes(v.area)||!!c.paediatrics);
 export const rules={
- bloodwork:'Analitikak Osasun Karpetan kontsulta daitezke. Prestaketari buruzko zalantzak argitzeko, begiratu zure probarako argibideak eta galdetu osasun-taldeari. Jokoan agertzen diren datu guztiak asmatuak dira.',
- centreInfo:'Zita bakoitzean, egiaztatu eguna, zentroaren izena eta helbidea hitzordu-orrian. Jokoan ageri diren helbideak Osakidetzaren zentro-fitxetakoak dira. Hitzorduak fikziozkoak dira.',
- phone:'Gasteizko osasun-zentroen fitxetan 900 20 30 50 ageri da hitzordua eskatzeko. Zita telefonoz eskatzea eta telefono bidezko kontsulta izatea gauza desberdinak dira. Jokoak ez du deirik egiten.',
+ bloodwork:'Analitiken emaitzak Osasun Karpetan kontsulta daitezke. Prestaketari buruzko zalantzak argitzeko, begiratu zure probarako argibideak eta galdetu osasun-taldeari. Jokoan agertzen diren datu guztiak asmatuak dira.',
+ centreInfo:'Hitzordu bakoitzean, egiaztatu eguna, zentroaren izena eta helbidea hitzordu-orrian. Jokoan ageri diren helbideak Osakidetzaren zentro-fitxetakoak dira. Hitzorduak fikziozkoak dira.',
+ phone:'Gasteizko osasun-zentroen fitxetan 900 20 30 50 ageri da hitzordua eskatzeko. Telefonoz hitzordua eskatzea eta telefono bidezko kontsulta izatea gauza desberdinak dira. Jokoak ez du deirik egiten.',
  training:'Espezialitateetako elkarrizketak euskaraz aritzeko asmatuak dira. Arabako ESIaren zerbitzu-zorroan oinarritu gara. Espazioen antolamendua eta jolasaren hurrenkera ez dira zentro bakoitzaren benetako zirkuituak. Benetako bisitan, begiratu hitzordu-orriari.',
  vaccine:'Haurrari ulertzeko moduan azaldu zer gertatuko den. Kartillako erregistroa eta txertaketa-egutegia bereizten ditugu jokoan. Ez da dosi edo data klinikorik adierazten.',
  child:'Pediatriako web-zita haurraren OTIarekin hartzen da. Jokoan identifikazioa lantzen da. Ez da benetako hitzordurik eskatzen.',
- call:'Kanpotik ospitaleko gela batera deitzeko, erabili egoitza horretako gelen telefonoa. Txagorritxu · 945 000 882. Santiago · 945 000 887. Erantzungailuak ohe-zenbakia eskatuko du.',
+ call:'Ospitaleko gela batera kanpotik deitzeko, erabili dagokion egoitzako gelen telefono-zenbakia. Txagorritxu: 945 000 882. Santiago: 945 000 887. Erantzungailuak ohe-zenbakia eskatuko du.',
  web:'Lehen mailako arreta. Sartu OTI zenbakia, lehen abizena eta jaiotze-data. Zehaztu arrazoia, aukeratu eguna, begiratu eskainitako modalitatea eta hautatu ordua. Berrespena jasotakoan, gorde kodea.',
- change:'Webean, identifikatu eta aukeratu hitzordua kontsultatzeko edo ezeztatzeko aukera. Idatzi kodea eta egiaztatu zita. Eguna aldatzeko, ezeztatu eta eskatu beste bat. Osasun Karpetan lehen mailako zita koderik gabe ezezta daiteke. Bide hori ez da ospitaleko zitetarako.',
- lost:'Ane adinez nagusia da eta NANa dauka. OTIa galdu du. Bere osasun-zentroan eskabidea bete, NANaren kopia eta Euskadiko udalerri bateko errolda-ziurtagiria aurkeztu behar ditu. Galeraren kasuan ziurtagiria beti aurkeztu behar da.',
- stolen:'OTIa lapurtu diote Aneri. Bere osasun-zentrora joan, eskabidea bete eta lapurretaren salaketaren kopia eraman behar du.',
+ change:'Webgunean, identifikatu eta aukeratu hitzordua kontsultatzeko edo ezeztatzeko aukera. Idatzi kodea eta egiaztatu hitzordua. Eguna aldatzeko, ezeztatu eta eskatu beste bat. Osasun Karpetan lehen mailako arretako hitzordua koderik gabe ezezta daiteke. Bide hori ez da ospitaleko hitzorduetarako.',
+ lost:'Ane adinez nagusia da eta NANa dauka. OTIa galdu du. Osasun-zentroan eskabidea bete du, eta NANaren kopia eta errolda-ziurtagiria aurkeztu ditu. OTIa galduz gero, txartela eskuratzeko eskatzen diren agiriak aurkeztu behar dira. Horien artean, beti aurkeztu behar da Euskadiko udalerri bateko errolda-ziurtagiria.',
+ stolen:'Aneri OTIa lapurtu diote. Bere osasun-zentrora joan, eskabidea bete eta lapurretaren salaketaren kopia aurkeztu behar du.',
  eus:'Hizkuntza-lehentasuna osasun-zentroko harreran, kontsultan edo Osasun Karpetan erregistra daiteke. Profesional euskalduna nahi izanez gero, galdetu harreran aldaketa egiteko modurik dagoen.',
  primary:'Erreklamazio-orria osasun-zentroko harreran eskatu eta zentroan bertan aurkeztu. Bertan ebatz daiteke edo Arabako ESIko PEAZera bideratu.',
- hospital:'Zentroan erreklamazio-orria eska daiteke. PEAZek kexak, erreklamazioak eta esker onak jasotzen eta bideratzen ditu. Egoitza bakoitzak bere harremanetarako datuak ditu.',
- out:'AUOko kanpo-kontsultetako hitzorduei buruz galdetzeko, jarri harremanetan zerbitzuarekin (945 007 500). Bertako PEAZek beste zenbaki bat du. Ez erabili lehen mailako web-zitako ezeztatze-bidea.',
+ hospital:'Zentroan erreklamazio-orria eska daiteke. PEAZek kexak, erreklamazioak eta esker oneko mezuak jasotzen eta bideratzen ditu. Egoitza bakoitzak bere harremanetarako datuak ditu.',
+ out:'AUOko kanpo-kontsultetako hitzorduei buruz galdetzeko, jarri harremanetan zerbitzuarekin (945 007 500). Bertako PEAZek beste zenbaki bat du. Ez erabili lehen mailako arretako web-hitzordua ezeztatzeko bidea.',
  emerg:'Eszena hau Txagorritxuko Larrialdietan gertatzen da. Arabako ESIak E eremuko −1 solairuko sarbidea, triaje-gelak eta boxak deskribatzen ditu. Elkarrizketak asmatuak dira. Ez da arreta klinikoko protokoloa.'
 };

@@ -484,7 +484,7 @@ export function stroll(api,role,initial){
    const {record,count}=daily();
    const ready=!api.count&&role!==22&&record.talks>=2&&!record.practice;
    who=ico(ready?'BookOpen':'Compass',24);
-   caption=api.count&&role!==22?'Ukitu lurra ibiltzeko edo aukeratu gune bat.':count===3&&!api.count?'Txanda osatuta! Jarraitu libre.':role===22?
+   caption=api.count&&role!==22?'Ukitu lurra ibiltzeko edo aukeratu gune bat.':count===3&&!api.count?'Txanda osatuta! Jarraitu libre ibiltzen.':role===22?
     (record.signs.length<2?'Aukeratu kartela edo posterra eta berrikusi testua.':'Lankide bati lagundu nahi? Ireki txanda.'):
     ready?task().title:'Ukitu lurra ibiltzeko edo aukeratu gune bat.';
    control=ready?act('wpractice',ico('Footprints',18)+'Joan','action speak'):act('wmap',ico('Map',18)+'Planoa','roamStop');
@@ -889,14 +889,14 @@ export function stroll(api,role,initial){
    return '<details class="trace"><summary>'+portrait(n)+'<span>'+b.name+' · '+b.place+'<small>'+cast[n][0]+' · '+c.title+'</small></span>'+ico('CircleCheck',19)+'</summary>'+c.lines.map(l=>'<p><b>'+b.name+'</b> · '+l.text+'</p><p><b>'+cast[n][0]+'</b> · '+l.response+'</p>').join('')+'</details>'
   }).join('');
   const rows=log.slice().reverse().join('');
-  show(end?'Ibilaldia amaitu?':'Ibilaldiko egunkaria','<div class="win">'+ico('Footprints',29)+'<div><h3>'+journalCount()+' elkarrizketa · '+unique.size+' hitz</h3><span>'+visited.size+' gune bisitatu dituzu</span></div></div>'+
+  show(end?'Ibilaldia amaitu?':'Ibilaldiko egunkaria','<div class="win">'+ico('Footprints',29)+'<div><h3>'+journalCount()+' elkarrizketa · '+unique.size+' hitz</h3><span>Bisitatutako guneak · '+visited.size+'</span></div></div>'+
    act('close',ico('Footprints',18)+'Ibiltzen jarraitu','action wide')+
    (role===22?act('wlist',ico('ClipboardCheck',18)+'Enekoren koadernoa · '+editor.count()+' / 42','soft wide')+act('wphrases',ico('MessagesSquare',18)+'Lankideen galderak · '+(memory.phrases?.length||0),'soft wide'):approved)+
    (end?act('wend',ico('House',19)+'Hasierara itzuli','soft wide'):'')+
    (unique.size?'<div class="collection roadWords">'+[...unique].map(w=>act('wterm:'+w,w,'word')).join('')+'</div>':'')+
    (handled?'<div class="overline">'+bedIcon+'Gaur artatutako pazienteak</div>'+handled:'')+
    (rows||(!handled?'<p class="hintrow">Hitz egin pertsonaiekin. Hemen azalduko dira elkarrizketak.</p>':''))+
-   '<p class="note">Ikasitako hitzak gailu honetako hiztegian gordetzen dira. Ibilaldiko solasaldiak amaieran ezabatzen dira. Gaur artatutako pazienteen zerrenda bihar ezabatuko da. Egoerak fikziozkoak dira.</p>','journal')
+   '<p class="note">Ikasitako hitzak arakatzaile honetako hiztegian gordetzen dira. Ibilaldia amaitzean, solasaldien zerrenda desagertzen da. Beste egun batean jokatzean, eguneko pazienteen zerrenda berria hasiko duzu.</p>','journal')
  }
  function phrases(filter='all'){
   const catalog=new Map();
@@ -929,13 +929,13 @@ export function stroll(api,role,initial){
  }
  function guide(){
   const item=(icon,t,copy)=>'<div class="guide">'+ico(icon)+'<div><h3>'+t+'</h3><p>'+copy+'</p></div></div>';
-  show('Nola ibili?',item('ClipboardCheck','Gaurko txanda','Sakatu Gaurko txanda hiru zereginak ikusteko. Nahi duzunean ibil zaitezke libre.')+(canCare(role)?item('HandHeart','Oheko deiak','Ospitalean, sakatu Deiak. Joan ohe ondora eta erantzun pazienteari. Bi erantzunek elkarrizketa bat osatzen dute.'):'')+(role===22?item('ClipboardCheck','Euskara-teknikaria','Ukitu kartela edo posterra. Hautatu argitaratzeko testua eta azaldu zergatia. Zenbakiak sakatuta, Enekoren koadernoa irekiko duzu. Beste pertsonaiek ere irakur ditzakete onartutako testuak. Bi testu berrikusi ondoren, gehienez kontsulta bat jasoko duzu egunean. Zeuk ere eska dezakezu kontsulta bat. Sakatu Hitz egin edo Geroago. Elkarrizketaren ondoren, kartelera itzuliko zara, utzitako urratsera. Kontsultatu erantzunak koadernoko Lankideen galderak atalean.'):'')+item('Footprints','Oinez','Ukitu lurra edo erabili geziak eta W, A, S, D teklak. Arrastatu mapa ingurua ikusteko. Mugikorrean, erabili beheko agintea ere.')+
+  show('Nola ibili?',item('ClipboardCheck','Gaurko txanda','Sakatu Gaurko txanda hiru zereginak ikusteko. Nahi duzunean ibil zaitezke libre.')+(canCare(role)?item('HandHeart','Oheko deiak','Ospitalean, sakatu Deiak. Joan ohe ondora eta erantzun pazienteari. Bi erantzunek elkarrizketa bat osatzen dute.'):'')+(role===22?item('ClipboardCheck','Euskara-teknikaria','Ukitu kartela edo posterra. Aukeratu testua eta azaldu zergatia. Sakatu zenbakiak Enekoren koadernoa irekitzeko. Beste pertsonaiek ere irakur ditzakete onartutako testuak. Bi testu berrikusitakoan, egunean kontsulta bat jaso dezakezu gehienez. Zuk ere egin dezakezu kontsulta bat. Aukeratu «Hitz egin» edo «Geroago». Amaitutakoan, utzi duzun tokian jarraituko duzu. Koadernoan, ireki «Lankideen galderak» erantzunak ikusteko.'):'')+item('Footprints','Oinez','Ukitu lurra edo erabili geziak eta W, A, S, D teklak. Arrastatu mapa ingurua ikusteko. Mugikorrean, erabili beheko agintea ere.')+
    item('Map','Aurkitu bidea','Beheko botoiek solairu bereko guneetara eramango zaituzte. Planoan beste solairu edo eraikin bat ere hauta dezakezu.')+
    item('MessageCircle','Solasean',role===22?'Zure lankideek esaldiak, errotuluak, txostenak eta mezuak euskaraz prestatzeko laguntza eskatuko dizute. Hautatu eredua eta irakurri azalpena.':'Gelditzean, pazienteak eta lankideak hurbilduko zaizkizu. Hitz egin edo aukeratu Geroago. Beste gela batean jarraitu behar baduzu, sakatu Joan.')+
    item('Repeat','Zure pertsonaia','Ukitu goiko erretratua beste lanbide bat probatzeko. Elkarrizketan, Aldatu rola botoiak beste aldea lantzeko aukera ematen dizu.')+
    (role===22?'':item('ClipboardCheck','Enekok berrikusita','Enekok onartutako testuak geletan eta egunkarian irakur ditzakezu. Ukitu kartel bat Enekoren azalpena ikusteko.'))+
-   item('Keyboard','Lasterbideak','M · planoa. R · pertsonaia. E edo Sartu · hitz egin edo ate batetik pasatu. Esc · geratu edo irten.')+
-   act('wmotion',ico('Eye',18)+(reduced()?'Mugimendu gutxi':'Mugimendua murriztu'),'soft wide')+
+   item('Keyboard','Lasterbideak','M · Ireki planoa. R · Aldatu pertsonaia. E edo Sartu · Hitz egin edo igaro atetik. Esc · Gelditu edo irten.')+
+   act('wmotion',ico('Eye',18)+(reduced()?'Mugimendu murriztua':'Mugimendua murriztu'),'soft wide')+
    '<p class="note">Euskara praktikatzeko simulazioa. Eszenak, eraikinak eta pertsonaiak asmatuak dira.</p>','walkGuide')
  }
  function setJob(n){

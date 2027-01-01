@@ -10,7 +10,7 @@ const rows=[
  ['social',18,'ahoz','laguntzaile','Nola galdetu|norbait berekin sartzea|nahi ote duen?','Nahi duzu norbait zurekin sartzea?','Nahi duzu norbaitek zurekin sartzea?','Nahi duzu norbaiti zurekin sartzea?','Sartu aditzaren subjektua norbait da, absolutiboan.','Galdera hori erabiliko dut.'],
  ['families',4,'mezua','langile','Bi senideri esan nahi diet|gero itzuliko naizela.|Nola idatzi?','Gero itzuliko naiz zuengana.','Gero itzuliko naiz zuregana.','Gero itzuliko naiz zuetaz.','Zuengana da egokia hartzaileak bi direnean.','Horrela idatziko diet.'],
  ['community',29,'kartela','hitzordu','Tailerrean parte hartzeko|aurrez izena eman behar da.|Nola adierazi?','Eman izena aldez aurretik.','Eman izena aurreko aldean.','Eman izena atzeko aldean.','Aldez aurretik denborazkoa da. Aurreko aldean lekuari dagokio.','Kartelean jarriko dut.'],
- ['garden',2,'ahoz','lagundu','Nola eskainiko diot|pazienteari laguntza|lorategira joateko?','Lagunduko dizut lorategira?','Lagunduko didazu lorategira?','Lagunduko diguzu lorategira?','Dizut erabilita, zuk hari eskaintzen diozu laguntza.','Milesker, Eneko.'],
+ ['garden',2,'ahoz','lagundu','Nola eskainiko diot|pazienteari laguntza|lorategira joateko?','Lagunduko dizut lorategira?','Lagunduko didazu lorategira?','Lagunduko diguzu lorategira?','«Lagunduko dizut?» eta «Lagunduko zaitut?» eskaintzak dira. «Lagunduko didazu?» eta «Lagunduko diguzu?» erabilita, laguntza eskatzen duzu.','Milesker, Eneko.'],
  // Harrera eta pazientearen arreta
  ['desk',4,'ahoz','hitzordu-orri',
   'Eneko,|nola eskatuko nioke adeitasunez pazienteari|hitzordu-orria erakusteko?',
@@ -29,13 +29,13 @@ const rows=[
   'Kartela bi solairuetan jarriko dut.'],
  ['passage',3,'ahoz','lagundu',
   'Eneko,|nola eskainiko nioke paziente bati|kontsultaraino laguntzea?',
-  'Nahi duzu kontsultaraino laguntzea?','Nahi duzu kontsultatik irtetea?','Nahi duzu kontsultan itxarotea?',
+  'Lagunduko dizut kontsultaraino?','Nahi duzu kontsultatik irtetea?','Nahi duzu kontsultan itxarotea?',
   '«Kontsultaraino» esatean, bidearen azken puntua zehazten duzu. «Nahi duzu…?» galderak aukera ematen dio.',
   'Bai, berak aukeratu dezala. Eskerrik asko!'],
  ['forms',18,'ahoz','inprimaki',
   'Bi orri hauek|betetzen lagundu nahi diot.|Nola eskaini laguntza?',
   'Lagunduko dizut bi orri hauek betetzen?','Lagunduko didazu bi orri hauek betetzen?','Lagundu dizut bi orri hauek betetzen?',
-  '«Lagunduko dizut?» eskaintza da, nik zuri. «Lagunduko didazu?» galderan, aldiz, zuk eskatzen duzu laguntza.',
+  '«Lagunduko dizut?» eta «Lagunduko zaitut?» laguntza eskaintzeko erabil ditzakezu. «Lagunduko didazu?» esanda, laguntza eskatzen duzu.',
   'Orain ulertu dut aldea. Eskerrik asko!'],
  ['rights',8,'txostena','iradokizun',
   'Hiru iradokizun iritsi ziren atzo.|Guk jaso genituela|nola idatziko dut laburpenean?',
@@ -92,7 +92,7 @@ const rows=[
  ['ecg',21,'kartela','itxarongela',
   'Eneko,|ondoko itxarongela adierazteko|zer jarriko zenuke geziaren ondoan?',
   'Kardiologiako itxarongela','Kardiologiatik itxarongela','Kardiologoak itxarongelan',
-  'Zein itxarongela den zehazteko, «Kardiologiako» erabil dezakezu. «Kardiologoak» pertsonak dira.',
+  '«Kardiologiako» hitzak zein itxarongela den zehazten du. «Kardiologoak» hitzak medikuak aipatzen ditu hemen.',
   'Hortaz, «Kardiologiako itxarongela». Primeran!'],
  // Bigarren solairua
  ['kitchen',17,'kartela','erretilu',
@@ -113,7 +113,7 @@ const rows=[
  ['ward',20,'ahoz','burko',
   'Paziente bati|beste burko bat ekartzea|nola eskainiko nioke?',
   'Beste burko bat ekarriko dizut?','Beste burko bat ekarriko didazu?','Beste burko bat ekarri didazu?',
-  '«Ekarriko dizut?» galderan, zu zara ekarriko duena eta pazientea hartzailea.',
+  '«Ekarriko dizut?» galdetuta, zuk eskaini diozu burkoa pazienteari. «Ekarriko didazu?» galdetuta, berriz, zuk eskatu diozu.',
   'Ongi, berari galdetuko diot.'],
  ['surgery',13,'txostena','azaldu',
   'Familiarekin hitz egin dugu.|Senide bat baino gehiagori eman diegu azalpena.|Nola idatzi hori txostenean?',
@@ -132,7 +132,7 @@ const rows=[
   'Gogoan duzu botikaren izena?','Gogoan dut botikaren izena?','Gogoan duzu botikaren prezioa?',
   '«Gogoan duzu?» pazienteari egindako galdera da. «Gogoan dut» lehen pertsonan dago.',
   'Izenaz galdetzeko modu erraza da hori.'],
- ['lab',24,'txostena','odol-lagina',
+ ['lab',24,'txostena','odol-lagin',
   'Laborategira bi odol-lagin iritsi dira.|Biek etiketa dutela|nola jaso erregistroan?',
   'Bi laginek etiketa dute.','Bi laginak etiketa dute.','Bi laginek etiketa du.',
   '«Etiketa dute» egiturak nork eskatzen du. Bi lagin horiek aipatzean, «bi laginek» idatziko dugu.',
@@ -206,7 +206,7 @@ const rows=[
  ['localNurse',19,'ahoz','lagun',
   'Eneko,|nola galdetuko diot pazienteari|norekin etorri den?',
   'Norekin etorri zara gaur?','Norengana etorri zara gaur?','Norentzat etorri zara gaur?',
-  '«Norekin?» lagunari buruzko galdera da. «Norengana?» erabilita, bisitaren hartzailea galdetuko zenioke.',
+  '«Norekin?» galdetuta, laguna nor den jakin nahi duzu. «Norengana?» galdetuta, berriz, nor ikustera etorri den.',
   'Ez ditut bi galderak nahastuko.'],
  // Osasun-zentroko B hegala
  ['midwifeRoom',19,'mezua','emagin',
@@ -241,7 +241,7 @@ const rows=[
   'Sinatuko duzu orria behean, mesedez?','Sinatuko dut orria behean, mesedez?','Sinatu duzu orria goian?',
   '«Sinatuko duzu?» eskaera da. «Sinatuko dut?» esanez gero, zeuk sinatzea proposatuko zenuke.',
   'Eskerrik asko, orain badakit nola eskatu.'],
- ['blood',2,'txostena','odol-lagina',
+ ['blood',2,'txostena','odol-lagin',
   'Hiru laginak laborategira bidali ditugu.|Nola idatzi ekintza bukatuta dagoela|egilea aipatu gabe?',
   'Hiru laginak laborategira bidali dira.','Hiru laginak laborategira bidaliko dira.','Hiru laginak laborategira bidaltzen ari gara.',
   '«Bidali dira» amaitutako ekintza da. «Bidaliko dira» etorkizunean gertatuko da.',
@@ -254,7 +254,8 @@ const rows=[
 ];
 export function addPhrases(line,register){
  for(const [room,worker,form,word,q,correct,b,c,explanation,reply] of rows){
-  const e=line(room,worker,22,word,styles[form][3],q,correct,b,c,reply,explanation);
+  const goal=q.includes('senide bati|noiz iritsi den anbulantzia')?'Leirek senide bati galdetu nahi dio noiz iritsi den anbulantzia.':styles[form][3];
+  const e=line(room,worker,22,word,goal,q,correct,b,c,reply,explanation);
   e.style=form;e.advice=-1;e.local=true;
   register(22,e)
  }

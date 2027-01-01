@@ -82,9 +82,9 @@ export function specialtyCase({id,story,visit,say,exchange,note,task,toss,pick})
    simple(side)+' '+part+' da.',simple(other)+' '+part+' da.','Bi aldeak dira.',
    'Aurreko orrian idatzitakoa gogoratu. '+simple(side)+' '+part+'.','Ados. Orrian ere halaxe dago.','gorputz',{reminder:'Hitzordu-orria · '+simple(side)+' '+part});
  const heartTests=()=>say('heart',0,12,'Bi probaren izenek antz handia dute.','Ekokardiograma eta elektrokardiograma|proba bera|al dira?',
-   'Ez. Batek bihotzaren irudiak ematen ditu eta besteak jarduera elektrikoa erregistratzen du.','Bai, izen beraren bi aldaera dira.','Bai, begietako bi azterketa dira.',
+   'Ez. Ekokardiograman bihotzaren irudiak ikusten dira. Elektrokardiograman, berriz, bihotzaren jarduera elektrikoa.','Bai, izen beraren bi aldaera dira.','Bai, begietako bi azterketa dira.',
    'Ez nahasi irudia eta jarduera elektrikoaren erregistroa.','Zein daukat nik gaur?','ekokardiograma');
- const ecg=()=>say('ecg',2,0,'Aneren orrian EKG ageri da.','Hemen egingo dugu|elektrokardiograma.|Zalantzarik baduzu?',
+ const ecg=()=>say('ecg',2,0,'Aneren orrian EKG ageri da.','Hemen egingo dugu|elektrokardiograma.|Baduzu zalantzarik?',
    'Bai. Zer erregistratzen du proba honek?','Zer egun da gaur?','Nora joan behar dut txertoa hartzera?',
    'Galdetu zer jasotzen duen erregistroak.','Bihotzaren jarduera elektrikoa erregistratzen du.','elektrokardiograma');
  const curtain=()=>say('ecg',0,2,'Anek intimitatea nahi du proba hasi aurretik.','Gortina itxiko duzu,|mesedez,|hasi aurretik?',
@@ -104,10 +104,10 @@ export function specialtyCase({id,story,visit,say,exchange,note,task,toss,pick})
  switch(id){
  case 'izena':
   note('child','web');
-  say('desk',7,4,'Eiderrek semearentzat zita hartu nahi du.','Noren OTIa|erabili behar dut|pediatrarako zita hartzeko?',
+  say('desk',7,4,'Eiderrek semearentzat zita hartu nahi du.','Noren OTIa|erabili behar dut|pediatriako hitzordua eskatzeko?',
    'Oihanena. Haurrak bere osasun-txartela du.','Beti helduarena.','Edozein seniderena erabil dezakezu.',
-   'Zita haurrarentzat da.','Ados, haurraren datuak erabiliko ditut.','agiri',
-   {document:'Pediatriako web-zita',paper:[task('Aukeratu profila','Eiderrek Oihanentzat eskatu nahi du zita.','Oihan · Haurraren OTIa','Eider · Amaren OTIa','Familiarteko baten OTIa','Hautatu hitzordua izango duen pertsona.')]});
+   'Hitzordua haurrarentzat da.','Ados, haurraren datuak erabiliko ditut.','agiri',
+   {document:'Pediatriako web-zita',paper:[task('Aukeratu profila','Eiderrek Oihanentzat eskatu nahi du zita.','Oihan · Haurraren OTIa','Eider · Amaren OTIa','Beste senide baten OTIa','Hautatu hitzordua izango duen pertsona.')]});
   childHello();family();weigh();break;
  case 'peluxe':case 'kontrola':{
   if(id==='peluxe')childHello();else weigh();
@@ -118,7 +118,7 @@ export function specialtyCase({id,story,visit,say,exchange,note,task,toss,pick})
     'Ados. Hemen egongo naiz zurekin.','Zure amaren abizena behar dut.','Arratsaldean itzuliko naiz.',
     'Aitortu Oihanen erabakia.','Ondo! Hartza nire ondoan utziko dut.','zutik',tag);
   if(id==='peluxe')weigh();
-  story.at(-1).fork=['Nor pisatuko da lehenik?',[
+  story.at(-1).fork=['Nor pisatuko dugu lehenengo?',[
    ['Hartza lehenik','Hartza izan da lehena.',[bear]],['Ni lehenik','Oihan izan da lehena.',[own]]
   ]];
   say('kids',7,2,'Eiderrek hazkundeari buruz galdetu nahi du.','Eta altuera|ere neurtuko|diozue gaur?',
@@ -136,7 +136,7 @@ export function specialtyCase({id,story,visit,say,exchange,note,task,toss,pick})
     'Gogora ekarri lehen esandakoa. '+sideName+' belarria da.','Eskerrik asko, Oihan.','entzumen',tag);
   say('kids',10,9,'Amaiak haurrari bere iritzia eskatu dio.','Belarria begiratu aurretik,|tresna ikusi|nahi duzu?',
    'Bai, mesedez. Erakutsiko didazu?','Bihar joango naiz eskolara.','Nik ez dut txartelik galdu.',
-   'Oihanek tresna nolakoa den ikusi nahi du.','Hemen duzu. Ikusten argitxoa?','aztertu',tag);
+   'Oihanek tresna nolakoa den ikusi nahi du.','Hemen duzu. Ikusten duzu argitxoa?','aztertu',tag);
   break
  }
  case 'kartilla':read();details();question();break;
@@ -169,16 +169,16 @@ export function specialtyCase({id,story,visit,say,exchange,note,task,toss,pick})
    'Bai. Irudia elkarrekin ikusiko dugu.','Atzo ez zegoen hitzordurik.','Makuluak korridorean daude.',
    'Hitz egin irudiari buruz, emaitzarik aurreratu gabe.','Eskerrik asko, Mikel.','irudi');break;
  case 'sorbalda':
-  say('trauma',0,11,'Ane alde bat zehazten ari da.',simple(side)+' '+part+'|da min ematen|didana.',
+  say('trauma',0,11,'Ane alde bat zehazten ari da.',simple(side)+'|'+part+'k|min egiten dit.',
    'Erakutsiko didazu non zehazki?','Nora joan zara oporretan?','Zenbat denbora eman duzu itxarongelan?',
-   'Galdetu non hartu duen min.','Hementxe. Hauxe da tokia.','min egin');
+   'Galdetu zehazki non duen mina.','Hementxe. Hauxe da tokia.','min egin');
   sideCheck('trauma',11);sideCheck('xray',14);if(toss())explainFilm();break;
  case 'makulu':
   say('passage',0,3,'Ane makuluen bila dabil.','Barkatu,|ikusi dituzu|nire makuluak?',
    'Bai, aulkiaren ondoan daude. Hurbilduko dizkizut?','Bihar duzu hitzordua.','Ez duzu telefonoa galdu.',
    'Hurbildu nahi dizkiozun galdetu.','Bai, mesedez.','makulu');
   say('trauma',3,0,'Jonek laguntza eskaini dio Aneri.','Laguntza behar duzu|kontsultan|sartzeko?',
-   'Neuk egin dezaket. Eutsiko diozu ateari?','Gaur goizean iritsi da medikua.','Bihar egingo dute proba.',
+   'Neu sar naiteke. Eutsiko diozu ateari?','Gaur goizean iritsi da medikua.','Bihar egingo dute proba.',
    'Anek autonomiaz ibili nahi du.','Bai, irekita edukiko dut atea.','ibili');
   say('trauma',11,0,'Mikel traumatologoak Aneri entzun nahi dio.','Zer moduz zabiltza|makuluekin|azkenaldian?',
    'Etxean ondo, baina eskaileretan zalantzak ditut.','Bihar etorriko da zeladorea.','Nik ez dut errezetarik ekarri.',
@@ -199,14 +199,14 @@ export function specialtyCase({id,story,visit,say,exchange,note,task,toss,pick})
   const tired=id==='nekea';
   const when=pick(['eskailerak igotzean','etxera oinez itzultzean','paseoan ibiltzean']);
   say('heart',12,0,tired?'Anek nekea aipatu nahi du.':'Anek taupadak ohi baino gehiago nabaritzen ditu.','Irati naiz,|kardiologoa.|Zerk kezkatzen zaitu?',
-   tired?'Azkenaldian lehen baino gehiago nekatzen naiz.':'Batzuetan bihotzaren taupadak asko nabaritzen ditut.','Zein solairutan dago traumatologia?','Nire hitzordua ezeztatu nahi nuke.',
+   tired?'Azkenaldian lehen baino gehiago nekatzen naiz.':'Batzuetan bihotz-taupadak ohi baino gehiago nabaritzen ditut.','Zein solairutan dago traumatologia?','Nire hitzordua ezeztatu nahi nuke.',
    'Zure kezka zeure hitzekin azaldu.','Ados. Noiz gertatzen zaizu? ',tired?'neke':'bihotz');
   say('heart',0,12,'Azaldu noiz gertatzen den.',simple(when)+'|nabaritzen dut|gehienbat.',
    'Eta atseden hartzean, zer nabaritzen duzu?','Noren izenean dago gutuna?','Zein da zure posta-kodea?',
    'Alderatu jarduera eta atsedena.','Atseden hartzean gutxiago nabaritzen dut.','atseden');
   say('heart',12,0,'Irati entzundakoa egiaztatzen ari da.','Beraz, '+when+'|nabaritzen duzu,|ezta?',
    'Bai, hori da. Atsedenean gutxiago.','Ez, beti lo nagoenean bakarrik.','Ez, gaur lehenengo aldiz.',
-   'Gogoratu Anek esan duena.','Ados, ondo ulertu dizut.','kardiologo');
+   'Gogoratu Anek esan duena.','Ados, ondo ulertu dut esan didazuna.','kardiologo');
   if(toss())ecg();
   break
  }
@@ -219,11 +219,11 @@ export function specialtyCase({id,story,visit,say,exchange,note,task,toss,pick})
  case 'intimitate':
   ecg();curtain();
   say('ecg',0,2,'Anek azalpen labur bat eskatu nahi du.','Esango didazu|zer egingo duzun|ukitu aurretik?',
-   'Jakina. Pauso bakoitza azalduko dizut.','Nork eman dizu hitzordua?','Non dago zure jaka?',
+   'Jakina. Pausoz pauso azalduko dizut zer egingo dudan. Hasi aurretik, baimena eskatuko dizut.','Nork eman dizu hitzordua?','Non dago zure jaka?',
    'Erantzun errespetuz eta egiaztatu eroso dagoela.','Eskerrik asko lehenengo galdetzeagatik.','azaldu');break;
  case 'baimena':
   say('consult',0,13,'Anek dokumentua ulertu nahi du.','Zer esan nahi du|baimen informatua|esamoldeak?',
-   'Azalpena ulertu ondoren, zuk zeuk libreki erabakitzea.','Hitzordu baten eguna aukeratzea.','Ospitalean igarotako egun kopurua.',
+   'Zer egin nahi dizuten eta zer aukera eta arrisku dauden ulertu ondoren, zuk zeuk askatasunez baimena ematea.','Hitzordu baten eguna aukeratzea.','Ospitalean igarotako egun kopurua.',
    'Garrantzitsua da ulertzea eta norberak erabakitzea.','Hortaz, nire zalantzak argitu nahi ditut.','baimen informatu');
   askAgain();
   say('surgery',13,0,'Anek badu oraindik galdetu beharreko zerbait.','Zein azalpen|errepikatzea|nahi duzu?',
@@ -244,7 +244,7 @@ export function specialtyCase({id,story,visit,say,exchange,note,task,toss,pick})
     'Errepikatu lekua eta nor zaren.','Eskerrik asko, Leire.','erizaintza');break;
  case 'irteera':
   awake();
-  say('recovery',2,0,'Anek Eiderri bakarrik eman nahi dio abisua.','Nori emango diogu|zure berri|nahi baduzu?',
+  say('recovery',2,0,'Anek Eiderri bakarrik eman nahi dio abisua.','Zure berri|norbaiti ematea nahi duzu?|Nori?',
     'Eiderri bakarrik, mesedez.','Itxarongelan dauden guztiei.','Ez dakit zer ordu den.',
     'Egiaztatu nori baimentzen dion Anek.','Ados. Eiderri soilik.','baimena eman');
   say('ward',0,7,'Geroago, gelan, Anek laguntza eskatu dio Eiderri.','Nirekin geratuko zara|azalpenak entzuten|ditudan bitartean?',

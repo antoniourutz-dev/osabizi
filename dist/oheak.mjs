@@ -26,7 +26,7 @@ const scripts={
    'Ulertu dut, suspertzeko gelan nago.'],
   ['alergia','Pazienteari entzun',
    ['Alergia bat dudala esan nahi dizut.','Entzuten dizut. Zeri diozu alergia?','Nor etorri da zurekin?','Zein da zure helbidea?','Alergiari buruz galdetu nahi diozu.'],
-   ['Latexari. Ulertu didazu?','Bai, latexari diozula alergia esan didazu.','Bai, alaba etorriko dela esan didazu.','Ez duzu hitzordurik eskatu behar.','Errepikatu entzun duzun informazioa.'],
+   ['Latexari. Ulertu didazu?','Bai, latexari alergia diozula esan didazu.','Bai, alaba etorriko dela esan didazu.','Ez duzu hitzordurik eskatu behar.','Errepikatu entzun duzun informazioa.'],
    'Hori da, latexari. Eskerrik asko entzuteagatik.']
  ],
  2:[

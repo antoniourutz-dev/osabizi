@@ -1,3 +1,4 @@
+import {pathToFileURL} from 'node:url';
 // Collects every Basque text of the game for language review.
 // node source/testuak.mjs out.json   (needs the `typescript` package to read interface strings)
 import {writeFileSync,readFileSync} from 'node:fs';
@@ -70,7 +71,7 @@ out.stories=routes.flatMap((r,i)=>r.map(s=>({name:name(i)+' · '+s.name,list:s.s
  const lines=[['q',x.line],['a',right],...(Array.isArray(x.replies)?x.replies.slice(1).map(y=>['x',y]):[]),['r',x.answer],['h',x.hint],['g',x.goal]].filter(l=>l[1]);lines.forEach(l=>learn(l[1]));learn(s.name);return {who:name(x.to)+' → '+name(i),word:x.word,lines}})})));
 out.words=Object.entries({...dictionary,...extraWords}).sort(([a],[b])=>a.localeCompare(b,'eu')).map(([w,x])=>{const row=[w,x.d,x.sample||samples[w]||'',itzulpenak[w]||''];row.forEach(learn);return row});
 out.scenes=scenes.map(x=>{const lines=[['q',x.line],['a',x.good],['x',x.hizk[0]],['c',x.hizk[1]],['h',x.hizk[2]],['x',x.tratu[0]],['c',x.tratu[1]],['h',x.tratu[2]],['r',x.reply],['g',x.goal]].filter(l=>l[1]);lines.forEach(l=>learn(l[1]));return {who:x.who.map(name).join(' / ')+' → '+name(2),word:x.word,lines,es:[x.es,x.goodEs]}});
-out.signs=Object.values(notices).map(n=>{[n.printed,n.answer,...n.options,...n.reasons].forEach(learn);return {type:n.type,room:n.room,printed:n.printed,answer:n.answer,wrong:n.options.filter(o=>o!==n.answer&&o!==n.printed),reasons:n.reasons}});
+out.signs=Object.values(notices).map(n=>{[n.printed,n.answer,...n.options,...n.reasons,n.prompt].filter(Boolean).forEach(learn);return {prompt:n.prompt,type:n.type,room:n.room,printed:n.printed,answer:n.answer,wrong:n.options.filter(o=>o!==n.answer&&o!==n.printed),reasons:n.reasons}});
 const practice=new Map();
 for(const r of jobs.slice(1))for(const c of [false,true])for(let n=0;n<16;n++){const t=taskFor(r,c,n);for(const {item} of t.questions){const g=practice.get(t.title)||practice.set(t.title,new Map()).get(t.title);
  g.set(item[0]+item[1],t.film?[t.film[0],item[0]]:item.filter(x=>typeof x==='string'&&(/ |\./.test(x)||x===item[0])))}learn(t.title)}
@@ -82,11 +83,14 @@ out.rules=Object.values(rules);out.rules.forEach(learn);
 out.themes=jobs.map(r=>{learn(themes[r][4]);learn(jobNames[r]);return [jobNames[r],themes[r][4],strengths(r).map(s=>{learn(s.name);return s.name}).join(' · ')]});
 out.places=[...new Set([...Object.values(sectors).flatMap(s=>[s.label,s.a,s.b]),...Object.values(rooms).map(r=>r[1]),...Object.values(plans).map(p=>p.name),...cast.map(c=>c[1]),...campuses.flatMap(s=>[s.title,...chapterTitles(s)])])].filter(Boolean);out.places.forEach(learn);
 
+// Allow the audit to inspect generated dialogue without the optional TypeScript toolchain.
+export {out as corpus};
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
 // Interface: every string literal with visible words, cleaned of markup.
 const ts=createRequire(execSync('npm root -g').toString().trim()+'/x.js')('typescript');
 const css=new Set('soft wide action go opt chip word round utility marker portal help menu full tried done'.split(' '));
 out.ui=[];
-for(const [file,label] of [['hasiera','Pantallas nuevas: inicio, centros, personajes, cierre y diario'],['game','Menú, ayuda, visitas, diccionario y repaso'],['stroll','Paseo libre'],['norabidea','Indicaciones del camino'],['bidea','Itinerario'],['planoa','Plano'],['praktika','Ejercicios de vocabulario'],['berrikusi','Cuaderno de Eneko'],['oheak','Llamadas de cama'],['esaldiak','Tipos de consulta de Eneko'],['wings','Plantas y puertas'],['aholkularitza','Aprender euskera']]){
+for(const [file,label] of [['hasiera','Pantallas nuevas: inicio, centros, personajes, cierre y diario'],['ebaluazioa','Puntuación y ordenación'],['game','Menú, ayuda, visitas, diccionario y repaso'],['stroll','Paseo libre'],['norabidea','Indicaciones del camino'],['bidea','Itinerario'],['planoa','Plano'],['praktika','Ejercicios de vocabulario'],['berrikusi','Cuaderno de Eneko'],['oheak','Llamadas de cama'],['esaldiak','Tipos de consulta de Eneko'],['wings','Plantas y puertas'],['aholkularitza','Aprender euskera']]){
  const src=ts.createSourceFile(file,readFileSync(new URL('../dist/'+file+'.mjs',import.meta.url),'utf8'),ts.ScriptTarget.Latest,true),found=new Set();
  const visit=n=>{
   // The old agenda menu is never shown: the shift lives on the character card.
@@ -110,3 +114,4 @@ for(const [file,label] of [['hasiera','Pantallas nuevas: inicio, centros, person
 writeFileSync(process.argv[2],JSON.stringify(out,null,1));
 const n=l=>l.reduce((a,x)=>a+x.list.length,0);
 console.log({words:out.words.length,scenes:out.scenes.length,dialogues:n(out.dialogues),visits:n(out.visits),visitTexts:out.visits.reduce((a,v)=>a+v.extra.length,0),stories:n(out.stories),signs:out.signs.length,practice:out.practice.map(p=>p.rows.length),beds:out.beds.length,ui:out.ui.map(u=>u.file+' '+u.rows.length),places:out.places.length});
+}

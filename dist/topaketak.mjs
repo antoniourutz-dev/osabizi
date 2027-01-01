@@ -24,11 +24,11 @@ export function addEncounters(line,register){
 
  // Osasun-zentroko C hegala. Bisitak, laguntza eta auzoko tailerrak.
  call('social',18,0,'gizarte-langile','Argitu zer laguntza nahi duzun.','Kaixo, Ane.|Zer argitu nahi zenuke|gaurko hitzorduan?',
-  'Etxean laguntza eskatzeko norekin hitz egin jakin nahi nuke.','Atzo ekarri nuen giltza.','Lorategia beste aldean dago.','Ikus dezagun elkarrekin zer aukera dauden.','Azaldu zertarako behar duzun laguntza.');
+  'Etxean laguntza eskatzeko norekin hitz egin behar dudan jakin nahi nuke.','Atzo ekarri nuen giltza.','Lorategia beste aldean dago.','Ikus dezagun elkarrekin zer aukera dauden.','Azaldu zertarako behar duzun laguntza.');
  call('families',7,1,'baimen','Egiaztatu Koldoren nahia.','Medikua zara, ezta?|Aitaren txostena irakurriko didazu|berak entzun gabe?',
-  'Lehenik, galdetuko diot aitari zer partekatu nahi duen.','Bai, ozen irakurriko dut korridorean.','Utzi txostena hemen, aulkian.','Ados, galdetuko diogu elkarrekin.','Entzun lehenik pazienteak zer nahi duen.');
+  'Lehenik, zure aitari galdetuko diot zer konta diezazukedan.','Bai, ozen irakurriko dut korridorean.','Utzi txostena hemen, aulkian.','Ados, galdetuko diogu elkarrekin.','Entzun lehenik pazienteak zer nahi duen.');
  call('families',6,2,'laguntzaile','Adostu nork lagunduko dion.','Hemen al dago nire alaba?|Harekin hitz egin nahi nuke|etxera joan aurretik.',
-  'Nahi baduzu, elkarrekin bilatuko dugu.','Ez dakit zer egun den.','Bihar etorri nintzen.','Bai, eskerrik asko. Eider du izena.','Eskaini laguntza senidea aurkitzeko.');
+  'Nahi baduzu, elkarrekin bilatuko dugu.','Ez dakit zer egun den.','Bihar etorriko naiz.','Bai, eskerrik asko. Eider du izena.','Eskaini laguntza senidea aurkitzeko.');
  call('social',18,3,'gurpil-aulki','Bilatu bide erabilgarria.','Jon,|gurpil-aulkiarekin goaz.|Non dago arrapala?',
   'Sarrera nagusiaren ondoan. Bertaraino lagunduko dizuet.','Eraman eskaileretatik gora.','Gaur ez dago hitzordurik.','Bikain, goazen elkarrekin.','Aukeratu eskailerarik gabeko bidea.');
  call('social',6,4,'hitzordu','Bereizi bi hitzorduak.','Bi hitzordu ditut.|Zein da|gizarte-langilearena?',
@@ -50,18 +50,18 @@ export function addEncounters(line,register){
 
  // Ospitalea. Harreran hasitako elkarrizketak dagokien zerbitzuan jarraitzen du.
  shift('Ane makuluekin iritsi da Traumatologiara.',
-  ask('passage',3,0,'makulu','Galdetu Aneri nora doan.','Kaixo, Ane.|Makuluak daramatzazu.|Nora zoaz?',
+  ask('passage',3,0,'makulu','Jonek Ane ikusi du makuluekin. Anek ez daki Traumatologiara nola iritsi.','Kaixo, Ane.|Makuluak daramatzazu.|Nora zoaz?',
    'Traumatologiara. Erakutsiko didazu bidea?','Hona hemen nire makuluak.','Oinez etorri naiz, eskerrik asko.','Bai, erakutsiko dizut nondik joan.','Zehaztu helmuga eta eskatu laguntza.'),
   ask('trauma',11,0,'belaun','Jakin nahi duzu zein belaunek egiten dion min.','Egun on, Ane.|Zein belaunetan|duzu mina?',
    'Ezkerrekoan, batez ere ibiltzean.','Atzo hasi nintzen makuluekin.','Bai, hemen daukat hitzordu-orria.','Ados, ezkerrekoa aztertuko dugu.','Esan zein aldetan duzun mina.'));
- shift('Anek bere txostena bakarka aztertu nahi du.',
+ shift('Anek «berrikuspena» hitza ikusi du txostenean eta zer esan nahi duen jakin nahi du.',
   ask('passage',0,1,'konfidentzialtasun','Txostenaz bakarka hitz egin nahi duzu.','Iker,|txostenaz hitz egin nahi nuke.|Hemen jende asko dago…',
    'Goazen kontsultara, han lasai hitz egingo dugu.','Irakurri ozen zalantza sortu dizun zatia.','Erakutsi orria ilaran dagoenari.','Eskertuko nizuke. Berehala joango naiz.','Bilatu toki lasai eta pribatua.'),
   ask('consult',0,1,'txosten','Argitu «berrikuspena» hitzaren esanahia.','Hemen «berrikuspena» dio.|Berriro etorri behar dudala|esan nahi du?',
-   'Bai. Ikus dezagun elkarrekin zer jartzen duen.','Bai, horixe idatzi dut.','Kontsultaren izena da.','Ondo. Data non dagoen ere erakutsiko didazu?','Argitu hitzaren esanahia eta eskaini laguntza.'),
+   'Berriro aztertzea esan nahi du. Begira dezagun ea txostenean beste hitzordurik ageri den.','Kontsultaren ordutegia da.','Kontsultaren izena da.','Ados. Hitzordurik badago, erakutsiko didazu non ageri den data?','Argitu hitzaren esanahia eta eskaini laguntza.'),
   'together');
  shift('Koldo urduri dago. Lehen aldia du Kardiologian.',
-  ask('wait',6,2,'urduri','Lehen bisitak kezkatzen zaitu. Esan Leireri.','Leire,|urduri nago.|Lehen aldia dut Kardiologian.',
+  ask('wait',6,2,'urduri','Koldo urduri dago, lehen aldia baitu Kardiologian.','Leire,|urduri nago.|Lehen aldia dut Kardiologian.',
    'Nahi baduzu, Norari esango diot zurekin hitz egiteko.','Ez galdetu ezer proba amaitu arte.','Gaur etxean gelditu naiz.','Bai, mesedez. Goazen elkarrekin.','Eskaini hango erizainarekin hitz egiteko aukera.'),
   ask('ecg',21,2,'arretaz entzun','Galdetu Leireri nola lagundu Koldori.','Leire,|Koldo etorri da.|Zertan lagun diezaioket?',
    'Kezkatuta dago. Azalduko diozu nola egingo duzun proba?','Badaki dena, ez du ezer galdetu.','Nire hitzordua aldatu nahi dut.','Bai, berarekin hitz egingo dut orain.','Helarazi pazientearen kezka lankideari.'),
@@ -73,7 +73,7 @@ export function addEncounters(line,register){
    'Bai, oraintxe ekarri dizut. Non utziko dut?','Ikerrekin telefonoz hitz egingo dut bihar.','Ez dakit zer eskatu duen.','Hemen, hormaren ondoan. Utzi pasabidea libre, mesedez.','Baieztatu eskaera eta galdetu non utzi.'));
  shift('Koldok gaurko bisita egiaztatu behar du lanean.',
   ask('desk',6,4,'ziurtagiri','Lanean erakusteko ziurtagiria behar duzu.','Barkatu,|lanerako agiri bat behar dut.|Nola egiaztatu dezaket gaur hemen egon naizela?',
-   'Etorrera-ziurtagiria behar duzu. Nereari galdetuko diot.','Hona hemen beste paziente baten orria.','Nahikoa izango da biharko ordutegia.','Eskerrik asko. Zure zain geldituko naiz.','Identifikatu zer agiri behar duen.'),
+   'Bertaratze-ziurtagiria behar duzu. Nereari galdetuko diot.','Hona hemen beste paziente baten orria.','Nahikoa izango da biharko ordutegia.','Eskerrik asko. Zure zain geldituko naiz.','Identifikatu zer agiri behar duen.'),
   ask('forms',8,4,'agiri','Argitu zein agiri eskatu duen pazienteak.','Maialen,|zer agiri eskatu dizu|harreran dagoen pazienteak?',
    'Gaurko etorrera-ziurtagiria, lanean aurkezteko.','Hurrengo bisitaren hitzordu-orria.','Alta-txostenaren kopia.','Ados, ikus dezagun nola lagundu.','Bereizi etorrera egiaztatzea eta hitzordua eskatzea.'));
  shift('Beheko itxarongelako aulki bat koloka dabil.',
@@ -85,13 +85,13 @@ export function addEncounters(line,register){
  // Osasun-zentroa. Zeregin desberdinak, pertsona berberekin ere.
  shift('Anerekin hitz egin du Lurrek. Familia-medikuarengana dator.',
   ask('localPassage',18,0,'gizarte-langile','Aurkeztu zeure burua eta galdetu Aneri norekin duen hitzordua.','Kaixo, Ane.|Lur naiz, gizarte-langilea.|Norekin duzu gaur hitzordua?',
-   'Familia-medikuarekin. Kontsulta aurkitu nahian nabil.','Bai, orain dela bi aste.','Gaurko hitzordua dut.','Pasabidearen bukaeran duzu Familia Medikuntzako kontsulta.','Adierazi norekin elkartu nahi duzun.'),
+   'Familia-medikuarekin. Kontsulta aurkitu nahian nabil.','Bai, orain dela bi aste.','Gaurko hitzordua dut.','Pasabidearen bukaeran duzu familia-medikuntzako kontsulta.','Adierazi norekin elkartu nahi duzun.'),
   ask('family',1,0,'analisi-emaitza','Galdetu Aneri zertara etorri den.','Kaixo, Ane.|Zeri buruzko zalantza|argitu nahi zenuke gaur?',
    'Azken analisien emaitzak ulertu nahi nituzke.','Zurekin daukat ordua.','Zuzenean etorri naiz harreratik.','Ederki, begiratuko ditugu elkarrekin.','Azaldu kontsultaren arrazoia.'));
  shift('Koldori kosta egiten zaio deiak entzutea.',
   ask('localWait',6,1,'entzumen','Zaila egiten zaizu deiak entzutea. Eskatu laguntza.','Iker,|ez dut ondo entzuten.|Nola jakingo dut noiz sartu?',
-   'Zure txanda denean, bila aterako naiz.','Adi egon bozgorailuari.','Harreran entzuten da zarata gehien.','Eskerrik asko, kontsultaren ondoan eseriko naiz.','Proposatu ahozko deiaren ordezko aukera bat.'),
-  ask('family',6,1,'ulertu','Eskatu medikuari zuri begira hitz egiteko.','Elkarri begira|hitz egin dezakegu?|Horrela hobeto ulertzen dizut.',
+   'Zure txanda denean, zure bila aterako naiz.','Adi egon bozgorailuari.','Harreran entzuten da zarata gehien.','Eskerrik asko, kontsultaren ondoan eseriko naiz.','Proposatu ahozko deiaren ordezko aukera bat.'),
+  ask('family',6,1,'ulertu','Eskatu medikuari zuri begira hitz egiteko.','Elkarri begira|hitz egin dezakegu?|Horrela hobeto ulertzen dut|esaten didazuna.',
    'Bai, noski. Aurrez aurre jarriko naiz.','Pantailari begira jarraituko dut.','Kanpotik deituko dizut.','Horrela askoz hobeto.','Egokitu elkarrizketa Koldoren beharretara.'),
   'ahead');
  shift('Koldo odola ateratzera etorri da.',
@@ -108,7 +108,7 @@ export function addEncounters(line,register){
  shift('Koldok astelehen goizean etorri nahi du.',
   ask('localDesk',6,4,'hitzordua aldatu','Eskatu hitzordua goizera aldatzeko.','Arratsaldez lan egiten dut.|Erizainarekin dudan hitzordua|goizera alda dezaket?',
    'Begiratuko dugu. Zein egun datorkizu ondo?','Arratsalde berean utziko dugu.','Ezabatu egingo dut, besterik gabe.','Astelehena. Goizeko edozein ordutan etor naiteke.','Galdetu noiz etor daitekeen ezer aldatu aurretik.'),
-  ask('localNurse',2,4,'egutegi','Argitu noizko behar duten hitzordua.','Maialen,|zer tarte begiratu behar dugu|agendan?',
+  ask('localNurse',2,4,'egutegi','Argitu noizko behar duten hitzordua.','Maialen,|Koldok hitzordua aldatu nahi du.|Zer tarte begiratuko dugu|agendan?',
    'Astelehen goizekoa, hitzordu bat aldatzeko.','Astelehen arratsaldekoa, hitzordu berri baterako.','Ostiral goizekoa, hitzordua ezeztatzeko.','Begira dezagun elkarrekin.','Gogoratu pazienteak eskatu duen eguna eta ordua.'));
  shift('Pediatriako komun irisgarriko atea gogor dago.',
   ask('localWait',6,5,'komun irisgarri','Jakinarazi komuneko atearekin arazoa duzula.','Barkatu,|Pediatriako komun irisgarriko atea|gogor dago.',
@@ -127,7 +127,7 @@ export function addEncounters(line,register){
   ask('passage',3,4,'inprimaki','Eskatu Maialeni inprimaki gehiago ekartzeko.','Maialen,|harreran inprimakiak bukatu dira.|Nereari eskatuko dizkiozu gehiago?',
    'Bai, zein inprimaki falta dira?','Gaur ez dut ezer bete.','Ez dut inprimagailua piztu.','Iradokizunak egitekoak. Eskerrik asko.','Argitu zer inprimaki eskatu behar diren.'),
   ask('forms',8,4,'iradokizun','Galdetu zer inprimaki behar dituzten harreran.','Maialen,|zer inprimaki eraman behar dituzu|harrerara?',
-   'Iradokizunak egitekoak, mesedez.','Baimen informatuaren orriak.','Analisiak eskatzeko orriak.','Hartu sorta hau, bada.','Gogoratu Jonek egindako eskaera.'));
+   'Iradokizunak aurkezteko inprimakiak, mesedez.','Baimen informatuaren orriak.','Analisiak eskatzeko orriak.','Hartu sorta hau, bada.','Gogoratu Jonek egindako eskaera.'));
  shift('Norak laguntza eskatu dio Leireri txertaketa-gelan.',
   ask('localPassage',4,2,'txertaketa','Esan Leireri Norak laguntza behar duela.','Leire,|Norak txertaketa-gelan behar zaitu.|Joan zaitezke?',
    'Bai, oraintxe joango naiz.','Hemen daukat nire txartela.','Atzo ez nuen txandarik.','Ondo, joango zarela esango diot.','Erantzun gelara joaterik baduzun.'),
@@ -140,13 +140,13 @@ export function addEncounters(line,register){
    'Biak, mesedez. Noiz izango da hurrengo saioa?','Ez, ez dute izena eman.','Gelaren zenbakia bakarrik.','Ostegunean, goizeko hamarretan, gela honetan.','Zehaztu zer informazio falta den.'));
 
  // Pazienteek ere elkarri laguntzen diote.
- shift('Koldok hitzordu-orri bat aurkitu du aulki batean.',
-  ask('wait',6,0,'hitzordu-orri','Orri bat aurkitu duzu. Galdetu ea Anerena den.','Barkatu,|aulki honetan hitzordu-orri bat zegoen.|Zurea al da?',
+ shift('Koldok hitzordu-orri bat aurkitu du beheko itxarongelan, aulki baten gainean.',
+  ask('wait',6,0,'hitzordu-orri','Koldok hitzordu-orri bat aurkitu du eta Anerena ote den jakin nahi du.','Barkatu,|aulki honetan hitzordu-orri bat zegoen.|Zurea al da?',
    'Ez, nirea hemen daukat. Nereari emango diot, Pazientearen Arretan.','Ez, irakurri izena denon aurrean.','Bai, bihar etorriko naiz.','Hobe horrela. Eskerrik asko.','Babestu galdutako orriko datuak.'),
-  ask('rights',8,0,'datuen babes','Galdetu Aneri orria non aurkitu duten.','Eskerrik asko ekartzeagatik.|Non aurkitu duzue|orri hau?',
+  ask('rights',8,0,'datuen babes','Koldok aurkitutako orria ekarri du Anek. Nereak jakin nahi du non zegoen.','Eskerrik asko|orria ekartzeagatik.|Non aurkitu du Koldok?',
    'Beheko itxarongelan, aulki baten gainean.','Ez dakit zer ordu den.','Nire hitzordua bihar da.','Jaso dut. Gu arduratuko gara.','Esan non zegoen orria, izenik aipatu gabe.'));
  shift('Koldo eta Ane odola ateratzera etorri dira.',
-  ask('localWait',6,0,'itxarongela','Beste paziente batek zure helmuga bera duen jakin nahi duzu.','Barkatu,|zu ere odola ateratzeko|gelara zoaz?',
+  ask('localWait',6,0,'itxarongela','Koldo eta Ane odola ateratzera doaz. Koldok ez daki gela non dagoen.','Barkatu,|zu ere odola ateratzeko|gelara zoaz?',
    'Bai, goazen elkarrekin. Erizainari galdetuko diogu non itxaron.','Bihar beste hitzordu bat dut.','Ez dakit zenbat balio duen.','Eskerrik asko! Ez dut gela hori ezagutzen.','Eskaini bidea elkarrekin egitea.'),
   ask('queue',2,0,'lagun','Galdetu biak odola ateratzera datozen.','Egun on.|Biak zatozte odola ateratzera|ala laguna ekarri duzu?',
    'Biok dugu hitzordua. Non itxarongo dugu?','Biok gara auzo honetakoak.','Ez naiz lehenago etorri.','Hemen bertan. Banan-banan deituko dizuet.','Argitu biok duzuela hitzordua.'),
@@ -173,7 +173,7 @@ export function addEncounters(line,register){
   'Erakutsiko didazu zenbakia? Galdetuko diot erizainari.','Joan zuzenean beste pertsona baten aurretik.','Nik ere zenbaki bera dut.','Bai, hemen daukat.','Egiaztatu zenbakia eta eskaini laguntza.');
  call('queue',2,4,'itxarongela','Eskatu Maialeni gela aldatu dela jakinarazteko.','Maialen,|gaur beste gela batean aterako dugu odola.|Abisatuko diezu zain daudenei?',
   'Bai. Zein gelatara joan behar dute?','Bai, bihar amaituko dugu.','Eseri hemen, oraintxe hasiko gara.','Ondoko gelara, ate urdina duenera.','Zehaztu gelaren kokapena abisua eman aurretik.');
- call('family',19,1,'arreta koordinatua','Adostu hirurak elkartzeko une bat.','Iker,|emakume batek biekin hitz egin nahi du.|Noiz elkartuko gara hirurok?',
+ call('family',19,1,'arreta koordinatua','Adostu hirurak elkartzeko une bat.','Iker,|emakume batek zurekin eta nirekin|hitz egin nahi du.|Noiz elkartuko gara hirurok?',
   'Kontsulta hau amaitzean tarte bat daukat.','Bion artean hitz egingo dugu, bera gabe.','Gaur goiz etorri naiz.','Ederki, galdetuko diot ondo datorkion.','Proposatu hirurak elkartzeko une bat.');
  call('localNurse',1,2,'etxeko zainketak','Etxeko bisita lankidearekin komentatu nahi duzu.','Leire,|etxera egindako bisitaz hitz egin behar dugu.|Baduzu tarterik?',
   'Bai, goazen gelara. Han lasai hitz egingo dugu.','Korridorean azaldu xehetasun guztiak.','Ez dakit nongoa den etxe hori.','Ongi, kontsultan elkartuko gara.','Aukeratu toki egokia informazioa partekatzeko.');
@@ -200,13 +200,13 @@ export function addEncounters(line,register){
   'Galdetuko diogu elkarrekin. Itxaron une bat, mesedez.','Erabakita dago, ez diogu galdetuko.','Nik ez dut ordutegia aldatu.','Oso ondo. Hemen geratuko naiz.','Kontuan hartu pazientearen nahia.');
  call('ecg',0,1,'elektrokardiograma','Bi proba dituzu eta izenak nahastu dituzu.','Barkatu,|bi proba ditut gaur.|Irakurriko dugu elkarrekin zer jartzen duen orrian?',
   'Bai. Hemen «elektrokardiograma» dio. Ikus dezagun bestea ere.','Ez, bihar begiratuko dugu.','Badakit zure bigarren abizena.','Eskerrik asko. Nahastu egin ditut bi izenak.','Irakurri probaren izena eta argitu zalantza.');
- call('recovery',13,2,'laguntzaile','Galdetu non dagoen Aneren ahizpa.','Leire,|Anek bere ahizpa ikusi nahi du.|Badakizu non dagoen?',
-  'Itxarongelan zegoen. Begiratzera joango naiz.','Ez, nik ere badut ahizpa.','Ane atzo etorri zen.','Ederki, gero esango didazu.','Bereizi non zegoen eta non dagoen orain.');
+ call('recovery',13,2,'laguntzaile','Anek senide bat ikusi nahi du, eta Beñatek Leireri galdetu dio non dagoen.','Leire,|Anek senide bat ikusi nahi du.|Badakizu non dagoen?',
+  'Itxarongelan zegoen. Begiratzera joango naiz.','Ez, nik ere badut senide bat.','Ane atzo etorri zen.','Ederki, gero esango didazu.','Bereizi non zegoen eta non dagoen orain.');
  call('linen',16,3,'izara','Eskatu laguntza orga eramateko.','Jon,|izara-orga eramateko|laguntza behar dut.',
   'Lagunduko dizut. Nora eraman behar dugu?','Izara hauek zuriak dira.','Ez dakit ohea nork egin duen.','Solairuko biltegira, mesedez.','Galdetu orgaren helmuga.');
  call('pharmacy',0,5,'txanda','Eman pantailaren eta soinuaren arteko aldearen berri.','Barkatu,|pantailan nire zenbakia ageri da,|baina ez da deia entzun.',
   'Soinua egiaztatuko dut. Abisatuko diot farmazialariari ere.','Ozenago esan zure izena.','Hau ez da nire txanda.','Eskerrik asko. Beste batek ere hori esan du.','Bereizi pantailako irudia eta deiaren soinua.');
- call('physio',25,0,'ibilaldi','Galdetu Aneri zer moduz ibili den aste honetan.','Ane,|nola joan zaizu|aste honetako ibilaldia?',
+ call('physio',25,0,'ibilaldi','Aritzek jakin nahi du nola joan zaion Aneri aste honetako ibilaldia.','Ane,|nola joan zaizu|aste honetako ibilaldia?',
   'Lasai ibili naiz. Bi aldiz gelditu naiz atseden hartzeko.','Hurrengo astean hasiko da ikastaroa.','Bai, igogailua ezkerrean dago.','Eskerrik asko. Kontatuko didazu pixka bat gehiago?','Azaldu nola joan den ibilaldia.');
  call('therapy',7,3,'gurpil-aulki','Irteeraraino joateko laguntza eskatu nahi duzu.','Badator gure ibilgailua.|Lagunduko diguzu irteeraraino|gurpil-aulkiarekin?',
   'Bai, goazen elkarrekin. Zein irteeratan dago?','Ibilgailu urdin bat ikusi nuen atzo.','Bihar eramango dut aulkia.','Sarrera nagusiaren ondoan.','Adostu irteera egokia.');
@@ -216,7 +216,7 @@ export function addEncounters(line,register){
   'Bai, zein leihotan gertatu da?','Ez, gaur ez da euririk ari.','Argia piztu dut korridorean.','Liburuen ondokoan, eskerrik asko.','Argitu konpondu beharreko leihoa zein den.');
  call('midwifeRoom',0,2,'laguntzaile','Eskatu erizainari zure bikotekideari deitzeko.','Nire bikotekidea kanpoan dago.|Deituko diozu,|mesedez?',
   'Bai, noski. Nola du izena?','Ez, beste norbaiti deituko diot.','Ez dut nire txanda aldatu.','Eider du izena. Ate ondoan dago.','Galdetu noren bila joan behar duzun.');
- call('dentalRoom',28,0,'azterketa','Eman galderak egiteko aukera Aneri.','Egun on, Ane.|Azterketa hasi aurretik|ezer galdetu nahi didazu?',
+ call('dentalRoom',28,0,'azterketa','Azterketa hasi aurretik, Julenek galderak egiteko aukera eman dio Aneri.','Egun on, Ane.|Azterketa hasi aurretik|ezer galdetu nahi didazu?',
   'Bai. Azalduko didazu lehenengo zer egingo duzun?','Bai, eskailerak igo ditut.','Hemen eseri nintzen atzo.','Bai, noski. Pausoz pauso azalduko dizut.','Eskatu azalpena hasi baino lehen.');
  call('schoolRoom',29,4,'izen-abizen','Izen bereko bi pertsona bereizi nahi dituzu.','Maialen,|tailerreko zerrendan bi lagunek izen bera dute.|Nola bereiziko ditugu?',
   'Abizenak banan-banan egiaztatuko ditugu.','Zerrenda osoa atean zintzilikatuko dugu.','Bigarren izena ezabatuko dut.','Ados, banaka hartuko ditugu.','Bereizi izena eta abizena.');

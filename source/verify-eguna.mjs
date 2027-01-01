@@ -126,7 +126,9 @@ for(const s of [site('tx'),site('oz6')])for(const role of roles)for(const b of E
  const last=t(true);if(last.beat==='build'){
   built++;assert(last.parts.length>=last.own.length);
   last.placed=last.own.map((_,i)=>i);assert.equal(E.check(last),'ok');
-  last.placed.reverse();assert(['order','ok'].includes(E.check(last)));
+  last.placed.reverse();
+  if(last.own.join('|')===[...last.own].reverse().join('|'))assert.equal(E.check(last),'ok');
+  else assert(['compare','broken','variant'].includes(E.check(last)));
   if(last.parts.length>last.own.length){last.placed=[...last.own.keys()].slice(1).concat(last.own.length);assert.equal(E.check(last),'wrong')}
  }
 }

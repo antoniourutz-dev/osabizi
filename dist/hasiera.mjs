@@ -3,11 +3,12 @@ import {centre} from './centres.mjs';
 import {cast} from './actors.mjs';
 import {leadName,roleIds} from './izenak.mjs';
 import {readRoute} from './bidea.mjs';
+import {compareText,reorderText} from './ebaluazioa.mjs';
 import {strengths,strengthOf,todayPlan,isDone,open,estimate,streak,dateOf,rowOf,combo} from './eguna.mjs';
 
 // Pantaila nagusiak: hasiera, zentroa, rola, fitxa eta itxiera.
 // Izen guztiak taldeak.mjs taulatik datoz (izenak.mjs bidez).
-export const jobNames={22:'Euskara-teknikaria',0:'Pazientea',1:'Medikua',2:'Erizaina',3:'Zeladorea',4:'Harrera',5:'Mantentzea'};
+export const jobNames={22:'Euskara-teknikaria',0:'Pazientea',1:'Medikua',2:'Erizaina',3:'Zeladorea',4:'Harrerako langilea',5:'Mantentze-lanetako langilea'};
 const jobIcons={22:'GraduationCap',0:'HandHeart',1:'Stethoscope',2:'Heart',3:'PersonStanding',4:'Users',5:'Wrench'};
 const minutes=s=>Math.max(1,Math.round(s/60));
 export const clockText=s=>s<60?Math.round(s)+' s':Math.floor(s/60)+' min'+(Math.round(s%60)?' '+Math.round(s%60)+' s':'');
@@ -27,7 +28,7 @@ export function startHtml({act,ico},{last,state,memory,day}){
    act('zentroak',ico('Repeat',18)+'Aldatu zentroa edo rola','soft')
  }else main=act('zentroak','<b>'+ico('Play',26)+'Hasi</b>','go stMain');
  return '<div class="stLogo"><img src="art/mark.svg" alt=""><h1>Osa<span>Bizi</span></h1><p>Osasuna euskaraz</p></div>'+
-  '<div class="stCard"><p class="stLine">'+(last&&n?'<span class="streak">'+flame+days(n)+'</span>':'Osasun-arloko euskara, jolasean. Egunean hiru zeregin, bost minutu baino gutxiago.')+'</p>'+main+'</div>'
+  '<div class="stCard"><p class="stLine">'+(last&&n?'<span class="streak">'+flame+days(n)+'</span>':'Landu osasun-arloko euskara jolasean. Egin hiru zeregin egunean, bost minutu baino gutxiagoan.')+'</p>'+main+'</div>'
 }
 export function centresHtml({act,ico},{memory,current}){
  const card=s=>{
@@ -36,7 +37,7 @@ export function centresHtml({act,ico},{memory,current}){
    (played.length?'<small class="played">'+played.map(([r,x])=>'<em>'+leadName(s,r)+' '+x.n+'/9'+(x.round?' ★':'')+'</em>').join('')+'</small>':'<small>'+centre(s.key).address+'</small>')+'</span>'+(s===current?ico('Check',19):''),'ctCard','style="'+colors(s)+'"'+(s===current?' aria-current="true"':''))
  };
  const group=(name,ap)=>'<section><h3>'+name+' <small>'+campuses.filter(s=>s.clinic===ap).length+'</small></h3><div class="ctGrid">'+campuses.filter(s=>s.clinic===ap).map(card).join('')+'</div></section>';
- return head('Aukeratu zentroa','Zentro bakoitzak bere jendea eta bere zereginak ditu.','hasiera')+'<div class="scBody">'+group('Osasun-zentroak',true)+group('Ospitaleak',false)+
+ return head('Aukeratu zentroa','Zentro bakoitzak bere pertsonaiak eta zereginak ditu.','hasiera')+'<div class="scBody">'+group('Osasun-zentroak',true)+group('Ospitaleak',false)+
   '<p class="note">Jokorako asmatutako espazioak eta egoerak dira. Ez erabili benetako zentroetan orientatzeko.</p></div>'
 }
 function taskRows({ico},site,role,memory,state,plan){
@@ -84,20 +85,20 @@ export function cardHtml(kit,{site,role,memory,state,day,seen}){
   '<section class="fxDay"><h3>Gaurko txanda <b>'+(done?'osatuta':minutes(planTime(site,role,memory,state,{tasks:left}))+' min inguru')+'</b></h3><ol class="fxTasks">'+taskRows(kit,site,role,memory,state,plan)+'</ol></section>'+
   '<section><h3>Zentro honetako aurrerapena'+laps(round)+' <b>'+n+' / 9</b></h3>'+nine(n)+'</section>'+
   '<section><h3>Indarguneak</h3><ul class="fxStrong">'+strong+'</ul></section></div>'+
-  '<div class="fxGo">'+(done?act('extra',ico('Play',24)+'Beste txanda bat','go'):act('txanda',ico('Play',24)+(left.length<3?'Jarraitu txanda':'Hasi txanda'),'go'))+'</div></div>'
+  '<div class="fxGo">'+(done?act('extra',ico('Play',24)+'Beste txanda bat','go'):act('txanda',ico('Play',24)+(left.length<3?'Jarraitu txandarekin':'Hasi txanda'),'go'))+'</div></div>'
 }
 export function endHtml(kit,{site,role,memory,state,day,plan}){
  const {act,ico}=kit,row=rowOf(state,site,role,plan)||{words:[],miss:[],secs:0},n=readRoute(memory,site,role).n,s=streak(state,day);
  // Huts egindako hitza ez da oraindik ikasia: zerrenda batean bakarrik.
  const learned=row.words.filter(w=>!row.miss.includes(w));
  const chips=(list,cls)=>'<div class="collection">'+list.map(w=>act('hitza:'+w,w,'word '+cls)).join('')+'</div>';
- return '<div class="enTop" style="'+colors(site)+'"><img alt="" src="'+kit.picture(role)+'"><div><h2 tabindex="-1">'+(plan.x?'Ordu extra osatuta!':'Gaurko txanda osatuta!')+'</h2><p>'+leadName(site,role)+' · '+jobNames[role]+' · '+site.name+'</p></div></div>'+
+ return '<div class="enTop" style="'+colors(site)+'"><img alt="" src="'+kit.picture(role)+'"><div><h2 tabindex="-1">'+(plan.x?'Txanda gehigarria osatu duzu!':'Gaurko txanda osatuta!')+'</h2><p>'+leadName(site,role)+' · '+jobNames[role]+' · '+site.name+'</p></div></div>'+
  '<div class="scBody enBody"><ul class="enStats"><li><b>'+flame+s+'</b><small>egun jarraian</small></li><li><b>'+n+' / 9</b><small>zentro honetan</small></li><li><b>'+clockText(row.secs)+'</b><small>jokatuta</small></li></ul>'+
  '<section><h3>'+(plan.x?'Landutako hitzak':'Gaur ikasitako hitzak')+' · '+learned.length+'</h3>'+chips(learned,'')+'</section>'+
  (row.miss.length?'<section><h3>Errepasatzeko · '+row.miss.length+'</h3>'+chips(row.miss,'again')+'<p class="fxHint">Beste egoera batean agertuko zaizkizu berriro.</p></section>':'')+
  '<div class="enNext">'+act('extra',ico('Play',22)+'Beste txanda bat','go')+
-  '<div class="enMore">'+act('libre',ico('Footprints',19)+'Libre ibili','soft')+act('zentroak',ico('Repeat',19)+'Aldatu zentroa / rola','soft')+act('landu',ico('BookOpen',19)+'Hitzak landu','soft')+act('hasiera',ico('House',19)+(plan.x?'Hasierara':'Gaurkoz nahikoa'),'soft')+'</div>'+
-  (plan.x?'':'<p class="fxHint">Gaurko eguna osorik zenbatu da. Jarraitu nahi baduzu, ez dago mugarik.</p>')+'</div></div>'
+  '<div class="enMore">'+act('libre',ico('Footprints',19)+'Libre ibili','soft')+act('zentroak',ico('Repeat',19)+'Aldatu zentroa edo rola','soft')+act('landu',ico('BookOpen',19)+'Hitzak landu','soft')+act('hasiera',ico('House',19)+(plan.x?'Hasierara':'Gaurkoz nahikoa'),'soft')+'</div>'+
+  (plan.x?'':'<p class="fxHint">Gaurko txanda osatu duzu. Nahi adina joka dezakezu.</p>')+'</div></div>'
 }
 export function diaryHtml({act,ico},{state,day}){
  const rows=[...state.log].sort((a,b)=>b.day-a.day||b.x-a.x);
@@ -105,7 +106,7 @@ export function diaryHtml({act,ico},{state,day}){
  const groups=new Map();for(const r of rows)groups.set(r.day,[...(groups.get(r.day)||[]),r]);
  const line=r=>{
   const site=campuses.find(s=>s.code===r.code);if(!site)return '';
-  return '<details class="trace"><summary><i class="dyMark'+(r.x?' extra':'')+'">'+ico(r.x?'Repeat':r.n===3?'CircleCheck':'ClipboardCheck',17)+'</i><span>'+(r.x?'Ordu extra':'Gaurko txanda')+(r.n<3?' · '+r.n+' / 3':'')+'<small>'+leadName(site,r.role)+' · '+jobNames[r.role]+' · '+site.name+'</small></span><b>'+clockText(r.secs)+'</b></summary>'+
+  return '<details class="trace"><summary><i class="dyMark'+(r.x?' extra':'')+'">'+ico(r.x?'Repeat':r.n===3?'CircleCheck':'ClipboardCheck',17)+'</i><span>'+(r.x?'Txanda gehigarria':'Gaurko txanda')+(r.n<3?' · '+r.n+' / 3':'')+'<small>'+leadName(site,r.role)+' · '+jobNames[r.role]+' · '+site.name+'</small></span><b>'+clockText(r.secs)+'</b></summary>'+
    (r.titles.length?'<p>'+r.titles.join('<br>')+'</p>':'')+(r.words.length?'<div class="collection">'+r.words.map(w=>act('hitza:'+w,w,'word'+(r.miss.includes(w)?' again':''))).join('')+'</div>':'')+'</details>'
  };
  return '<div data-fixed-team><div class="win">'+flame+'<div><h3>'+days(streak(state,day))+'</h3><span>'+state.days.length+' egun osatuta guztira</span></div></div>'+
@@ -115,14 +116,16 @@ export function diaryHtml({act,ico},{state,day}){
 
 // Solasaldiko panela: erantzun, eta gero esandakoa osatu.
 export function turnHtml({act,ico,portrait,name},turn,a,{who,role,me}){
- const side=turn.e.sides[role],x=turn.e.short?.scene,react=x&&turn.last&&turn.last!=='build'?x[turn.last][1]:'';
+ const side=turn.e.sides[role],x=turn.e.short?.scene,react=x&&['hizk','tratu'].includes(turn.last)?x[turn.last][1]:'';
  const reminder=turn.e.reminder&&turn.e.reminder!==side.line?'<div class="caseReminder">'+turn.e.reminder+'</div>':'';
  const speech=turn.list?'<div class="speech">'+portrait(who)+'<div><strong>'+name(who)+'</strong><p>'+(react||side.line)+'</p></div></div>':
   '<div class="speech intent">'+portrait(role)+'<div><strong>'+me+' · Zure asmoa</strong><p>'+side.line+'</p></div></div>';
  let hint='';
- if(turn.last&&turn.misses>=a.explain)hint=turn.last==='build'?(x?x.hizk[2]:side.hint):x?x[turn.last][2]:side.hint;
- const model=turn.last==='build'&&turn.misses>1?'<br><b>Eredua</b> · '+turn.right:'';
- const why=turn.last?'<div class="explain" role="status">'+ico('Lightbulb',19)+'<div><strong>Saiatu berriro. </strong>'+hint+model+'</div></div>':'';
+ if(!['broken','compare'].includes(turn.last)&&turn.last&&turn.misses>=a.explain)hint=turn.last==='build'?(x?x.hizk[2]:side.hint):x?x[turn.last][2]:side.hint;
+ if(turn.last==='broken')hint=reorderText;
+ if(turn.last==='compare')hint=compareText+'<br>«'+turn.comparison+'»';
+ const model=turn.last==='compare'||(['build','broken'].includes(turn.last)&&turn.misses>1)?'<br><b>Eredua</b> · '+turn.right:'';
+ const why=turn.last?'<div class="explain" role="status">'+ico('Lightbulb',19)+'<div>'+(turn.last==='compare'||turn.last==='broken'?'':'<strong>Saiatu berriro. </strong>')+hint+model+'</div></div>':'';
  let ask,body;
  if(turn.beat==='pick'){
   ask=turn.last?'Nola zuzenduko duzu?':'Zer esango duzu?';

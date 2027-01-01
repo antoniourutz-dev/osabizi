@@ -1,4 +1,4 @@
-import {localLead} from './taldeak.mjs?v=16';
+import {localLead} from './taldeak.mjs?v=17';
 import {units,hospitals} from './centres.mjs';
 
 // The architecture, palette and challenges are fictional. Geographic names
@@ -71,7 +71,7 @@ export const emblem=site=>'<svg width="23" height="23" viewBox="0 0 24 24" aria-
 export function centreMenu(act,ico,site,role,memory){
  const group=ap=>'<h3>'+ (ap?'Osasun-zentroak':'Ospitaleak')+'</h3><div class="centreGrid">'+campuses.filter(s=>s.clinic===ap).map(s=>{
   const n=memory?.routes?.[s.code+'-'+role]?.n||0;
-  const who=role<=5?localLead(s.index,role)+' · '+['Pazientea','Medikua','Erizaina','Zeladorea','Harrera','Mantentzea'][role]:'Eneko · Euskara-teknikaria';
+  const who=role<=5?localLead(s.index,role)+' · '+['Pazientea','Medikua','Erizaina','Zeladorea','Harrerako langilea','Mantentze-lanetako langilea'][role]:'Eneko · Euskara-teknikaria';
   const picture='<img src="art/eraikinak/'+s.code+'.webp" width="100" height="70" alt="" decoding="async">';
   return act('campusPick:'+s.code,picture+'<span>'+s.name+'<small>'+s.feature+'</small><small class="teamHint">'+who+(n?' · '+n+'/9':'')+'</small></span>'+(s===site?ico('Check',18):''),'campusCard','style="'+colors(s)+'" aria-pressed="'+(s===site)+'"')
  }).join('')+'</div>';

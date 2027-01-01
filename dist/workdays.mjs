@@ -12,7 +12,7 @@ export const locations={
 };
 export const props={
  queue:[[-7.65,2.94,-1.31,'txanda'],[-5.7,1.19,-2.61,'eserleku']],
- blood:[[7.05,1.63,-1.52,'aulki'],[1.65,1.7,-1.35,'odol-lagina']],
+ blood:[[7.05,1.63,-1.52,'aulki'],[1.65,1.7,-1.35,'odol-lagin']],
  family:[[-6.58,1.64,-1.97,'mahai'],[-3.51,2.12,-3.65,'familia-medikua']],
  localNurse:[[7.1,1.73,-1.4,'zainketa']],home:[[7.21,1.55,-1.28,'etxe'],[1.5,2.08,-1.39,'etxeko zainketak']],
  door:[[-6.21,2.88,-3.61,'txirrin']],hospitalHome:[[7.21,1.55,-1.28,'etxeko ospitalizazioa']],
@@ -21,7 +21,7 @@ export const props={
  linen:[[7.04,1.71,-1.16,'izara'],[1.71,1.77,-1.46,'eskuoihal']]
 };
 const lists={
- blood:['odol-ateratze','odol-analisi','txanda','baraurik','probaren prestaketa','izen-abizen','identifikazioa egiaztatu','orratz','ziztada','zorabio','beso','odol-lagina','laborategi','analitika','analisi-emaitza'],
+ blood:['odol-ateratze','odol-analisi','txanda','baraurik','probaren prestaketa','izen-abizen','nortasuna egiaztatu','orratz','ziztada','zorabio','beso','odol-lagin','laborategi','analitika','analisi-emaitza'],
  bay:['anbulantzia','anbulantzia-zerbitzu','larrialdi','premiazko arreta','larrialdi-gela','eroriko','garraio sanitario','talde sanitario','arreta koordinatua','lekualdatze','triaje','ohatila','entzumen','arretaz entzun','hizkuntza-lehentasuna','abisatu'],
  family:['familia-medikua','emagin','komunitateko erizain','gizarte-langile','gizarte-laguntza','konfidentzialtasun','datu pertsonal','datuen babes','lehentasunezko hizkuntza','egiaztatu','erabiltzaile','farmazia','komun irisgarri','sarrera nagusi','ordutegiz kanpo'],
  home:['etxe','etxeko zainketak','txirrin','zaintzaile nagusia','atseden hartu','higiene pertsonal','zaindu','baimena eman','harremanetan jarri','ordubete'],
@@ -70,18 +70,18 @@ export function workday({id,story,visit,exchange,note,task,toss,pick}){
  const s=(room,a,b,word,goal,question,correct,second,third,reply,hint=goal,meta={})=>exchange(room,a,b,goal,question,correct,second,third,hint,reply,word,meta);
  const add=(...items)=>story.push(...items);
  const fork=(title,...branches)=>{story.at(-1).fork=[title,branches.map(([label,...steps])=>[label,label,steps])]};
- const bloodId=(r='blood')=>s(r,2,0,'identifikazioa egiaztatu','Leirek Aneren nortasuna egiaztatu nahi du.','Esango dizkidazu|zure izen-abizenak|eta jaiotze-data?',
+ const bloodId=(r='blood')=>s(r,2,0,'nortasuna egiaztatu','Leirek Aneren nortasuna egiaztatu nahi du.','Esango dizkidazu|zure izen-abizenak|eta jaiotze-data?',
   'Ane Arrieta naiz. 1993ko maiatzaren 4an jaio nintzen.','Gaur zortzietan nuen hitzordua.','Bi abizen dauzkat.','Eskerrik asko, Ane.','Pertsonaiaren fikziozko datuak erabili.');
  const warning=()=>s('blood',0,2,'zorabio','Anek aurrekoan zer gertatu zitzaion kontatu nahi du.','Azken aldian,|odola atera zidatenean,|zorabiatu egin nintzen.',
   'Eskerrik asko esateagatik. Nola zaude orain?','Ondo da. Nori eman diozu orria?','Zein egunetan izan zen kontsulta?','Orain ondo nago, baina urduri.','Galdetu oraingo egoeraz.');
  const fear=()=>s('blood',0,2,'orratz','Anek ez du orratza ikusi nahi.','Orratzak beldurra ematen dit.|Beste aldera begiratuko dut.|Abisatuko didazu?',
   'Bai, hasi aurretik esango dizut.','Emaitzak ikusi nahi dituzu?','Begira zer ordu den.','Bai, horrek lagunduko dit.','Adostu noiz emango diozun abisua.');
- const sample=()=>s('blood',0,2,'odol-lagina','Anek odol-laginaren ibilbideaz galdetu du.','Nora eramango duzue|hartu didazuen|odol-lagina?',
+ const sample=()=>s('blood',0,2,'odol-lagin','Anek odol-laginaren ibilbideaz galdetu du.','Nora eramango duzue|hartu didazuen|odol-lagina?',
   'Laborategira bidaliko dugu, azter dezaten.','Harreran hartuko duzu hitzordua.','Hori ez da zure eserlekua.','Orain ulertu dut. Eskerrik asko!','Lagina aztertzen den lekua aipatu.');
  const report=(r,p)=>s(r,0,p,'analisi-emaitza','Anek jakin nahi du non kontsultatu txostena.','Non ikusi ahal izango ditut|odol-analisiaren emaitzak,|prest daudenean?',
   'Osasun Karpetan begiratu dezakezu, txostena eskuragarri dagoenean.','Itxarongelako pantailan ikusiko dituzu.','Zitako paperean daude dagoeneko.','Ongi. Zalantzak baditut, kontsultan galdetuko dut.','Bilatu norberaren osasun-informazioa.',{document:'Osasun Karpeta',paper:[
    task('Aukeratu txostena','Anek odol-analisiaren txostena aurkitu nahi du bere Osasun Karpetan.','Analitika','Alta-txostena','Hitzorduak','Aukeratu laborategiko probari dagokion hitza.'),
-   task('Zein da azkena?','Bi analitika ageri dira, urte berekoak. Ekainean egin zioten azkena.','Ekainak 11 · Analitika','Martxoak 7 · Analitika','Ekainak 12 · Erradiologia','Begiratu proba mota eta hilabetea.')
+   task('Zein da azken analitika?','Bi analitikak urte berekoak dira. Alderatu datak.','Ekainak 11 · Analitika','Martxoak 7 · Analitika','Ekainak 12 · Erradiologia','Begiratu proba mota eta hilabetea.')
   ]});
  const consult=()=>s('family',0,1,'familia-medikua','Ane familia-medikuarengana itzuli da txostena argitzera.','Azken analitikako|hitz hau|azalduko didazu?',
   'Bai. Zein hitzek sortu dizu zalantza?','Noiz joango zara odola ateratzera?','Beste zentro batekoa zara?','Bigarren lerroko honek.','Zehaztu zer ez duen ulertu.');
@@ -141,17 +141,17 @@ export function workday({id,story,visit,exchange,note,task,toss,pick}){
     add(s(id==='arrival'?'transfer':'bay',15,2,'arreta koordinatua','Aitorrek Koldo aurkeztu dio Leireri.','Leire,|hau Koldo da.|Gaur '+event+'.',
      'Kaixo, Koldo. Kontatuko didazu zer gertatu zaizun?','Itxarongelan dagoenari galdetuko diot.','Zeinen izenean dago hitzordua?','Eskerrik asko, Leire. Koldok berak azalduko dizu.','Zuzendu galdera Koldori.',{along:6}),
      s('triage',2,6,fall?'eroriko':'ondoez','Leirek Koldoren bertsioa entzun nahi du.','Koldo,|zer gertatu zaizu|gaur goizean?',
-      fall?'Etxean erori naiz. Eskumuturrean mina dut.':'Etxean nengoela gaizki sentitu naiz. Oraindik zorabiatuta nago.','Nire alaba arratsaldean etorriko da.','Ez dakit zer ordu den.','Ulertu dizut. Zurekin nago.','Kontatu zer gertatu den eta nola zauden.'));
-    fork('Zerk lagunduko dio Koldori?',['Aurrez aurre hitz egin',heard],['Euskaraz egin',language]);
+      fall?'Etxean erori naiz. Eskumuturrean mina dut.':'Etxean nengoela gaizki sentitu naiz. Oraindik zorabiatuta nago.','Nire alaba arratsaldean etorriko da.','Ez dakit zer ordu den.','Ulertu dut esan didazuna. Zurekin nago.','Kontatu zer gertatu den eta nola zauden.'));
+    fork('Zer egingo duzu Koldori laguntzeko?',['Aurrez aurre hitz egin',heard],['Euskaraz egin',language]);
    }else{
     add(s('bay',6,2,'larrialdi','Koldok alabari non dagoen esan nahi dio.','Alaba nire bila dabil.|Esango diogu|Larrialdietan nagoela?',
-     'Bai. Nori eman nahi diozu abisua?','Noiz duzu anbulatorioan hitzordua?','Zein da zure ohe-zenbakia?','Eiderri, nire alabari.','Argitu nor den hartzailea.',{along:15}),toss()?heard:language);
+     'Bai. Nola du izena zure alabak?','Noiz duzu anbulatorioan hitzordua?','Zein da zure ohe-zenbakia?','Eider du izena.','Galdetu alabaren izena.',{along:15}),toss()?heard:language);
    }
    add(s('box',2,6,'baimen','Leirek argitu nahi du Koldok zer kontatu nahi dion alabari.','Eiderri deitzean,|zer esan diezaioket|zure izenean?',
     'Hemen nagoela bakarrik. Gainerakoa neuk kontatuko diot.','Eider ni baino gazteagoa da.','Ez dut gosaririk eskatu.','Ados. Non zauden bakarrik esango diot.','Koldok berak kontatuko ditu xehetasunak.'));
    fork('Nork emango dio abisua Eiderri?',['Leirek',s('ewait',2,7,'konfidentzialtasun','Eider itxarongelan dago. Leirek Koldoren nahia errespetatu du.','Eider,|Koldok hemen dagoela|esateko eskatu dit.',
     'Eskerrik asko. Berarekin hitz egin arte itxarongo dut.','Zein da nire txandaren zenbakia?','Utzi hemen haren arropa, mesedez.','Ongi, Eider.','Errespetatu aitak zer kontatu nahi duen.')],
-    ['Koldok berak',s('box',6,2,'deitu','Koldok alaba berak deitu nahi du.','Pentsatu dut|neuk deituko diodala|Eiderri.',
+    ['Koldok berak',s('box',6,2,'deitu','Koldok berak alabari deitu nahi dio.','Pentsatu dut|neuk deituko diodala|Eiderri.',
      'Ondo da. Telefonoa hurbilduko dizut?','Zein ordutan heldu zen anbulantzia?','Nik hartuko dut zure ordez hitzordua.','Bai, eskerrik asko.','Lagundu Koldori berak deitzen.')]);break
  }
  case 'ride':
@@ -177,9 +177,9 @@ export function workday({id,story,visit,exchange,note,task,toss,pick}){
     'Bai, orain xaboia ateratzen da.','Ura bero dago.','Ez da papera falta.','Ongi, eskerrik asko.','Matxura konponduta dago.'));break;
  case 'midwife':
   add(s('localDesk',0,4,'emagin','Anek emaginarekin hitzordua eskatu du.','Egun on.|Emaginarekin hitz egin|nahi nuke.',
-   'Egun on, Ane. Begiratuko dugu non eta noiz har zaitzakeen?','Non utzi dituzu makuluak?','Zein gelatatik zatoz?','Bai, goizez ahal bada.'),
+   'Egun on, Ane. Begiratuko dugu non eta noiz har zaitzakeen emaginak?','Non utzi dituzu makuluak?','Zein gelatatik zatoz?','Bai, goizez ahal bada.'),
    s('localNurse',19,0,'hitzordu','Izaro emaginak gaurko kontsulta hasi du.','Kaixo, Ane.|Izaro naiz, emagina.|Zerk ekarri zaitu?',
-    'Haurdunaldiari buruzko galdera batzuk ekarri ditut.','Atzo galdu nuen autobusa.','Zein da fakturaren zenbakia?','Nondik hasi nahi duzu?','Esan zeri buruz hitz egin nahi duzun.'),
+    'Haurdunaldiari buruzko galdera batzuk egin nahi dizkizut.','Atzo galdu nuen autobusa.','Zein da fakturaren zenbakia?','Nondik hasi nahi duzu?','Esan zeri buruz hitz egin nahi duzun.'),
    s('localNurse',0,19,'galdetu','Anek ez du galderarik ahaztu nahi.','Galderak idatzita ekarri ditut.|Banan-banan ikusiko ditugu,|mesedez?',
     'Jakina. Zein da lehena?','Gero arte, Ane.','Orri hori harreran utziko dut.','Eskerrik asko, Izaro.'));break;
  case 'support':case 'care':{

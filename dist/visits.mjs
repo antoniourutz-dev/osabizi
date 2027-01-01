@@ -85,18 +85,18 @@ export function exchange(room,asker,responder,intent,question,correct,second,thi
 const task=(title,body,ok,a,b,hint)=>({title,body,answers:[ok,a,b],hint});
 function webSteps(change,slot){
  const results=[
- task('Identifikazioa','Ane bere hitzordua kudeatzen ari da. Zer eskatzen du webguneak?','OTI zenbakia, lehen abizena eta jaiotze-data','NANa eta posta-kodea','Izen-abizenak eta telefonoa','Osasun-txartela, abizen bat eta data bat behar dituzu. Ez sartu benetako daturik.')
+ task('Identifikazioa','Ane bere hitzordua kudeatzen ari da. Zer eskatzen du webguneak?','OTI zenbakia, lehen abizena eta jaiotze-data','NANa eta posta-kodea','Izen-abizenak eta telefonoa','Begiratu osasun-txartelari. Zein zenbaki, abizen eta data behar dituzu? Ez erabili benetako daturik.')
  ];
  if(change) results.push(
  task('Oraingo hitzordua','Bihar duzu zita. Ezingo zara joan. Zein aukera behar duzu?','Nire hitzordua kontsultatu edo ezeztatu','Beste zita bat eskatu zuzenean','Txartela berritu','Begiratu lehenengo zein hitzordu duzun.'),
- task('Hitzordu-kodea','Web bidez eskatu zenuen zita. Zein datu erabiliko duzu orain?','Gordetako zita-kodea','Kontsultaren ateko zenbakia','Osasun-zentroko telefonoa','Zita berrestean eman zizuten kodea.'),
- task('Egiaztatu eguna','Pantailan biharko zita ageri da. Hori da bertan behera utzi nahi duzuna.','Ezeztatu zita eta eskatu beste bat','Idatzi beste data bat lehengoaren gainean','Utzi bi hitzorduak indarrean','Web bidez ezin da data zuzenean aldatu.')
+ task('Hitzordu-kodea','Web bidez eskatu zenuen zita. Zein datu erabiliko duzu orain?','Gordetako hitzordu-kodea','Kontsultaren ateko zenbakia','Osasun-zentroko telefonoa','Hitzordua berrestean eman zizuten kodea.'),
+ task('Egiaztatu eguna','Pantailan biharko zita ageri da. Hori da bertan behera utzi nahi duzuna.','Ezeztatu hitzordua eta eskatu beste bat','Idatzi beste data bat lehengoaren gainean','Utzi bi hitzorduak indarrean','Web bidez ezin da data zuzenean aldatu.')
  );
  results.push(
  task('Arrazoia','Beste zita bat eskatu duzu. Osasunari buruzko zalantza bat argitu nahi duzu profesionalarekin.','Osasun-arrazoia → Zalantzak argitu','Izapideak → Datuak aldatu','Osasun-arrazoia → Zauria zaindu','Zer argitu nahi duzu? Zehaztu osasunari buruzko galdera dela.'),
  task('Eguna eta modalitatea','Anek ostiralean bakarrik har dezake deia. Jokoan telefono bidezko hitzordua eskaini diote.','Ostirala · Telefonoz','Asteazkena · Telefonoz','Ostirala · Aurrez aurre','Aukeratu eguna eta erreparatu eskainitako modalitateari.'),
  task('Ordua','Anek '+(slot==='09:30'?'goizeko hamarretan hasten du lana. Aurretik':'goizeko hamaiketan amaitzen du lana. Gero')+' hitz egin nahi du.','Ostirala · '+slot,'Ostirala · '+(slot==='09:30'?'11:30':'09:30'),'Beste egun bat bilatu','Begiratu noiz duen tartea Anek.'),
- task('Berrespena','Zita baieztatu da jokoan. Ostirala, '+slot+', telefonoz. Zer gordeko duzu?','Hitzorduaren kodea','Zentroaren posta-kodea','Igogailuko zenbakia','Gero zita kontsultatzeko edo ezeztatzeko balioko dizu.')
+ task('Berrespena','Zita baieztatu da jokoan. Ostirala, '+slot+', telefonoz. Zer gordeko duzu?','Hitzorduaren kodea','Zentroaren posta-kodea','Igogailuko zenbakia','Gero hitzordua kontsultatzeko edo ezeztatzeko balioko dizu.')
  );
  return results
 }
@@ -109,7 +109,7 @@ export function makeVisit(id,c,start,random=Math.random){
  const note=(r,...keys)=>{if(r)guide.add(r);keys.forEach(k=>refs.add(k))};
  const say=(...a)=>story.push(exchange(...a));
  const ap=c.kind==='ap',slot=toss()?'09:30':'11:30';
- const pref=()=>say('desk',0,4,'Anek euskaraz egin nahi du.','Euskara|nahiago dudala|jasoko duzue, mesedez?',
+ const pref=()=>say('desk',0,4,'Anek euskaraz egin nahi du.','Euskara nahiago dudala|jasoko duzue nire fitxan,|mesedez?',
  'Bai. Hemen, kontsultan edo Osasun Karpetan adieraz dezakezu.','Medikua aldatu behar duzu lehenik.','Ospitalera joan behar duzu horretarako.',
  'Hizkuntza-lehentasuna erregistratzeko hainbat bide daude.','Eskerrik asko. Hemen egin nahi dut.','eskatu');
  const wait=()=>say('wait',2,0,'Zarata dago eta Anek ez du ondo entzun.','Ane,|zure txanda da.|Etorri nirekin, mesedez.',
@@ -125,7 +125,7 @@ export function makeVisit(id,c,start,random=Math.random){
  'Bai. Azalduko didazu lehenengo zer egingo duzun?','Noiz iritsi da nire laguna?','Non dago harrerako mahaia?',
  'Erantzun baimenari eta eskatu azalpena.','Bai, pausoz pauso azalduko dizut.','baimen');
  const explain=(room='consult')=>say(room,0,1,'Txosteneko hitz bat ez dago argi.','Ez dut|hitz hau|ondo ulertu.',
- 'Seinalatuko didazu? Elkarrekin irakurriko dugu.','Non utzi duzu osasun-txartela?','Datorren hilean deituko dizute agian.',
+ 'Seinalatuko didazu hitza? Elkarrekin irakurriko dugu.','Non utzi duzu osasun-txartela?','Datorren hilean deituko dizute agian.',
  'Galdetu zein hitz den eta eskaini laguntza.','Hau da, bigarren lerrokoa.','txosten');
  const recap=(room='consult',staff=1)=>say(room,staff,0,'Egiaztatu zer ulertu duen Anek.','Zer ulertu duzu?|Zure hitzekin|esango didazu?',
  'Bai. Nire hitzekin kontatuko dizut. Zerbait gaizki ulertu badut, esan.','Aulkia libre al dago?','Hitzordurik ez dut eskatu.',
@@ -134,10 +134,10 @@ export function makeVisit(id,c,start,random=Math.random){
  'Bai. Nondik hastea nahi duzu?','Zeinen izenean dago hitzordua?','Nahi duzu aulkia beste aldera mugitzea?',
  'Eman azalpena poliki entzun ahal izateko aukera.','Hasieratik, mesedez.','azaldu');
  const privateTalk=(room,who)=>say(room,who,0,'Anek aukeratu dezake laguntzailea barruan geratuko den.','Nahi duzu|zure laguna|hemen geratzea?',
- 'Une batez bakarrik hitz egin nahi dut zurekin.','Ez dakit zein egun den.','Bihar lagunduko didazu igogailura?',
- 'Anek intimitatea nahi du orain.','Jakina. Bakarrik hitz egingo dugu.','laguntzaile',{privacy:true});
+ 'Une batez bakarka hitz egin nahi dut zurekin.','Ez dakit zein egun den.','Bihar lagunduko didazu igogailura?',
+ 'Anek intimitatea nahi du orain.','Jakina. Bakarka hitz egingo dugu.','laguntzaile',{privacy:true});
  const under=(room='ward',who=2)=>say(room,0,who,'Anek erosoago egon nahi du.','Beste burko bat|ekarriko didazu,|mesedez?',
- 'Bai. Erosoago zaude orain?','Bihar al duzu hitzordua?','Argia itzaliko dut?',
+ 'Bai, hemen duzu beste burkoa. Erosoago zaude orain?','Bihar al duzu hitzordua?','Argia itzaliko dut?',
  'Burua bermatzeko zerbait eskatu du.','Bai, askoz hobeto. Eskerrik asko!','burko');
  const refer=()=>say('passage',0,3,'Ane lehen aldiz etorri da.','Barkatu,|lagunduko didazu|kontsultara joaten?',
  'Bai, noski. Nahi baduzu, elkarrekin joango gara.','Ondo dago. Ni etxera noa.','Nork eskatu dizu txostena?',
@@ -159,7 +159,7 @@ export function makeVisit(id,c,start,random=Math.random){
   const askPro=exchange('desk',0,4,'Anek euskaraz dakien medikua nahi du.','Mediku euskalduna|aukeratzeko modurik|ba al dut?',
   'Ikus dezagun zer aukera dauden zure zentroan.','Edozein mediku aukera dezakezu beti.','Ezin da horri buruz harreran galdetu.',
   'Harreran galdetu daiteke aldaketa egiteko aukerez.','Eskerrik asko aukerak begiratzeagatik.','mediku');
-  story.at(-1).fork=['Zer galdetuko du Anek?',[
+  story.at(-1).fork=['Zer eskatu nahi du Anek?',[
    ['Mediku euskalduna aukeratu nahi dut.','Profesionala aukeratzeko informazioa',[askPro]],
    ['Gaurko kontsultan euskaraz egin nahi dut.','Euskarazko kontsulta',[]]
   ]];
@@ -178,13 +178,13 @@ export function makeVisit(id,c,start,random=Math.random){
   say('forms',0,4,changing?'Ane ezin da bihar etorri.':'Anek webgunea erabili nahi du.',changing?'Webeko hitzordua|beste egun baterako|nahi nuke.':'Lagunduko didazu|web bidez|hitzordua eskatzen?',
    changing?'Lehendik duzuna ezeztatu eta beste bat eskatu behar duzu.':'Bai. Zuk zeuk sartuko dituzu datuak zure mugikorrean.',
    changing?'Aldatu zuzenean lehengo data.':'Ospitaleko PEAZera joan behar duzu lehenik.','Ez dago web bidez kudeatzerik.',
-   'Lehen mailako arretako zita da. Web bidez ezin da data zuzenean aldatu.','Nire mugikorrean egingo dut, pausoz pauso.',changing?'hitzordua aldatu':'hitzordu',
+   'Lehen mailako arretako hitzordua da. Jokoan, ez erabili benetako daturik.','Nire mugikorrean egingo dut, pausoz pauso.',changing?'hitzordua aldatu':'hitzordu',
    {paper:webSteps(changing,slot),document:'Web-zita · Lehen mailako arreta'});
-  say('forms',4,0,'Egiaztatu ostiraleko hitzordu berria.','Zer egunetan|eta nola|egingo da kontsulta?',
-   'Ostiralean, '+slot+' · telefonoz. Kodea gordeta daukat.','Ostiralean joango naiz ospitalera.','Bihar etorriko naiz, lehengo orduan.',
+  say('forms',4,0,'Egiaztatu ostiraleko hitzordu berria.','Zer egunetan,|zer ordutan eta nola|egingo da kontsulta?',
+   slot==='09:30'?'Ostiralean, bederatzi eta erdietan, telefonoz. Kodea gordeta daukat.':'Ostiralean, hamaika eta erdietan, telefonoz. Kodea gordeta daukat.','Ostiralean joango naiz ospitalera.','Bihar etorriko naiz, lehengo orduan.',
    'Gogoratu pantailako eguna, modalitatea eta ordua.','Ondo. Badakizu noiz espero dezakezun deia.','ordu');
   if(variant===1)say('forms',0,4,'Kodea galduta ere, badago beste bide bat.','Eta kodea|galtzen badut,|zer egin dezaket?',
-   'Lehen mailako zita Osasun Karpetan ere ezezta dezakezu.','Ezin izango duzu inoiz ezeztatu.','Webean asmatutako kode bat erabili.',
+   'Lehen mailako arretako hitzordua Osasun Karpetan ere ezezta dezakezu.','Ezin izango duzu inoiz ezeztatu.','Webean asmatutako kode bat erabili.',
    'Osasun Karpetan koderik gabe kudea daitezke lehen mailako zitak.','Ados. Gogoan hartuko dut.','galdetu');
   break
  }
@@ -202,7 +202,7 @@ export function makeVisit(id,c,start,random=Math.random){
     task('Gaurko hitzordua','Bilatu gaurko orria. Bi egunetarako hitzorduak dituzu.','Gaur · '+c.name,'Bihar · '+similar.name,'Ez dago gaurko orririk','Begiratu egunari. Ez da nahikoa zentroaren izena irakurtzea.'),
     task('Zein helbidetan?','Gaurko hitzordua · '+card+'. Zein helbide aukeratuko duzu?',c.address,similar.address,third.address,'Irakurri kalearen izena eta atariko zenbakia.')
    ]});
-  say('forms',4,0,'Irakurri orrian ageri den zentroaren izena.',twins?'Bietan Aranbizkarra|jartzen du.|Zein zenbaki da?':'Zentroaren izena|irakurriko|didazu?',
+  say('forms',4,0,'Irakurri orrian ageri den zentroaren izena.',twins?'Bi orrietan Aranbizkarra ageri da.|Zein zentrotan duzu|gaur hitzordua?':'Zentroaren izena|irakurriko|didazu?',
     c.name+'.',similar.name+'.',third.name+'.','Bilatu gaurko data daraman orria.','Hauxe da, bai.','izen',{reminder:'Gaur · '+card});
   wait();break
  }
@@ -212,7 +212,7 @@ export function makeVisit(id,c,start,random=Math.random){
    'Bai. Zentroko fitxan ageri da hitzordua eskatzeko telefonoa.','Web bidez bakarrik har dezakezu.','Ospitaleko erreklamazio-orria bete behar duzu.',
    'Hitzordu bat hartzeko modu bat baino gehiago dago.','Esango didazu zein den zenbakia?','deitu',
    {document:'Hitzordua telefonoz',paper:[
-    task('Zein zenbaki?','Zentroaren fitxa · '+c.short+' · Hitzordua telefonoz eskatzeko, 900 20 30 50. Zein aukeratuko du Anek?','900 20 30 50 · Hitzordua','945 007 500 · AUOko kanpo-kontsultak','945 007 517 · Kanpo-kontsultetako PEAZ','Bilatu lehen mailako arretako zita eskatzeko telefonoa. Ez da deirik egingo.')
+    task('Zein zenbaki?','Zentroaren fitxa · '+c.short+' · Hitzordua telefonoz eskatzeko, 900 20 30 50. Zein aukeratuko du Anek?','900 20 30 50 · Hitzordua','945 007 500 · AUOko kanpo-kontsultak','945 007 517 · Kanpo-kontsultetako PEAZ','Bilatu lehen mailako arretako hitzordua eskatzeko telefonoa. Ez da deirik egingo.')
    ]});
   say('desk',4,0,'Maialenek zenbakia zatika esan dio.','Bederatziehun, hogei,|hogeita hamar, berrogeita hamar.|Idatzi duzu?',
    'Bai, 900 20 30 50. Eskerrik asko.','Bai, bederatziehun eta gero berrogei, ezta?','Bai, bihar goizeko hamarretan izango da.',
@@ -230,13 +230,13 @@ export function makeVisit(id,c,start,random=Math.random){
    {document:'OTIa · '+(theft?'Lapurretagatik':'Galtzeagatik'),paper:[
     task('Eskabidea','Ane heldua da eta NANa dauka. Zer egin behar du bere osasun-zentroan?','OTIaren eskabidea bete','Ospitaleko zita ezeztatu','Alta-txostena eskatu','Identifikatu zein txartel eskatu duen.'),
     theft?task('Agiria','Anek lapurreta salatu du. Zer eraman behar du?','Salaketaren kopia','Kontsultako hitzordu-orria','Laneko ordutegia','Lapurreta salatu izanaren agiria da.'):
-     task('Agiriak','Galera izan da. Zein agiri prestatu ditu Anek?','NANaren kopia eta Euskadiko udalerri bateko errolda-ziurtagiria','Lapurreta-salaketaren kopia','NANaren kopia bakarrik','Galera bada, errolda-ziurtagiria aurkeztu behar da beti.')
+     task('Agiriak','Galera izan da. Zein agiri prestatu ditu Anek?','NANaren kopia eta Euskadiko udalerri bateko errolda-ziurtagiria','Lapurreta-salaketaren kopia','NANaren kopia bakarrik','OTIa galduz gero, errolda-ziurtagiria aurkeztu behar da beti.')
    ]});
   say('desk',4,0,'Egiaztatu eskabidearekin batera doazen agiriak.','Zer ekarri duzu|eskabidearekin|batera?',
     theft?'Lapurreta-salaketaren kopia.':'NANaren kopia eta errolda-ziurtagiria.','Hitzorduaren kodea bakarrik.','Probaren emaitzak.',
-    theft?'Lapurreta salatu du Anek.':'Bi agiri behar ditu Anek.','Eskerrik asko, eskaera aztertuko dugu.','ekarri');
+    theft?'Lapurreta salatu du Anek.':'Gogoratu Anek zer agiri ekarri dituen eskabidearekin batera.','Eskerrik asko, eskaera aztertuko dugu.','ekarri');
   if(variant!==0)say('desk',0,4,'Anek iraungitze-datari buruzko zalantza du.','Eta iraungitze-data|pasatzen denean,|berritu behar dut?',
-   'Ez, data pasatzeagatik bakarrik ez duzu berritu behar.','Bai, hilero berritzen da.','Egun horretan ospitalera joan behar duzu.',
+   'Ez. Iraungita egoteagatik bakarrik ez duzu berritu behar.','Bai, hilero berritzen da.','Egun horretan ospitalera joan behar duzu.',
    'Iraungitze-data ez da berez berritzeko arrazoia.','A, ulertu dut. Eskerrik asko!','ulertu');
   break
  }
@@ -244,8 +244,13 @@ export function makeVisit(id,c,start,random=Math.random){
   const atCentre=id==='orria';
   note(atCentre?'primary':'hospital','peaz','araba');
   if(variant===0)note(null,'eus');
-  const label=variant===0?'euskarazko arreta':variant===1?'seinaleak':'tratu ona';
-  const opening=['Euskaraz eskatu dut arreta, baina ez naute ulertu.','Kontsultara iristeko seinaleak nahasgarriak dira.','Oso ondo zaindu naute. Taldeari eskerrak eman nahi dizkiot.'][variant];
+  const question=[
+   'Zer gertatu zaizu|euskarazko arreta|eskatu duzunean?',
+   'Zer aldatuko zenuke|kontsultara errazago|iristeko?',
+   'Zer esan nahi diozu|hain ondo zaindu zaituen|taldeari?'
+  ][variant];
+  const clue=['Gogoratu zein hizkuntzatan eskatu duzun arreta.','Pentsatu nola erraztu daitekeen kontsultarako bidea.','Gogoratu nolako arreta jaso duzun.'][variant];
+  const opening=['Euskaraz eskatu dut arreta, baina ez naute ulertu.','Seinale argiagoak jarriko nituzke kontsultara iristeko.','Oso ondo zaindu naute. Taldeari eskerrak eman nahi dizkiot.'][variant];
   const type=['Kexa bat','Iradokizun bat','Esker ona'][variant];
   const need=variant===0?'Kexa bat|aurkeztu nahi dut.|Non egin dezaket?':variant===1?'Iradokizun bat|egin nahi dut.|Nora jo dezaket?':'Taldea zoriondu|nahi nuke.|Nola egin dezaket?';
   say('desk',0,4,opening,need,atCentre?'Hementxe eska dezakezu orria. Nahi baduzu, emango dizut.':'Hemen eska dezakezu orria. PEAZek ere lagunduko dizu.',
@@ -257,9 +262,9 @@ export function makeVisit(id,c,start,random=Math.random){
       task('Norekin hitz egin?','Aneren bisita hemen izan da. '+c.name+' · '+c.address.replace(/\.$/,'')+'. Zein da egoitza horretako PEAZ? ', c.short+' · '+c.peaz,...hospitals.filter(h=>h!==c).map(h=>h.short+' · '+h.peaz),'Begiratu egoitzaren izenari. PEAZ bakoitzak bere telefonoa du.')
    ]});
   const room=atCentre?'desk':'rights',officer=atCentre?4:8;
-  say(room,officer,0,'Azaldu mezua zeure hitzekin.','Zer jakinarazi|nahi diguzu|zehazki?',
-    opening,...['Euskaraz eskatu dut arreta, baina ez naute ulertu.','Kontsultara iristeko seinaleak nahasgarriak dira.','Oso ondo zaindu naute. Taldeari eskerrak eman nahi dizkiot.'].filter(a=>a!==opening),
-    'Gogoratu gaia. '+label+'.','Ados. Jaso dugu zure mezua.','jakinarazi');
+  say(room,officer,0,'Azaldu mezua zeure hitzekin.',question,
+    opening,...['Euskaraz eskatu dut arreta, baina ez naute ulertu.','Seinale argiagoak jarriko nituzke kontsultara iristeko.','Oso ondo zaindu naute. Taldeari eskerrak eman nahi dizkiot.'].filter(a=>a!==opening),
+    clue,'Ados. Jaso dugu zure mezua.','jakinarazi');
   say(room,0,officer,'Anek jakin nahi du zer gertatuko den orain.','Zer egingo duzue|nire mezuarekin|orain?',
    atCentre?'Hemen aztertuko dugu edo Arabako ESIko PEAZera bideratuko dugu.':'PEAZen jaso eta dagokion zerbitzuari helaraziko diogu.',
    'Medikuarekin zita hartu behar duzu nahitaez.','Berehala emango dizugu behin betiko erantzuna.',
@@ -268,7 +273,7 @@ export function makeVisit(id,c,start,random=Math.random){
  case 'kanpo':{
   note('out','out','araba','web');
   if(start===0&&toss())refer();
-  say('forms',0,4,'Anek ezin du espezialistaren kontsultara etorri.','Hitzordu hau|aldatu nahi nuke.|Nora deituko dut?',
+  say('forms',0,4,'Anek ezin du espezialistaren kontsultara etorri.','Hitzordu hau|aldatu nahi nuke.|Nora deitu behar dut?',
    'Jarri harremanetan AUOko kanpo-kontsultekin.','Lehen mailako web-zitan ezeztatu.','Joan zuzenean triajera.',
    'Ez da osasun-zentroko web-zita bat.','Zein da telefonoa?','hitzordua aldatu',
    {document:'AUO · Kanpo-kontsultak',paper:[
@@ -309,7 +314,7 @@ export function makeVisit(id,c,start,random=Math.random){
    permission('box');recap('box');
   }else{
    const alone=exchange(area,0,2,'Anek bakarka hitz egitea erabaki du.','Nahiago dut|zurekin bakarrik|hitz egin.',
-    'Jakina. Bakarrik hitz egingo dugu.','Zure lagunak erabakiko du hori.','Itxarongelan hitz egingo dugu denon aurrean.',
+    'Jakina. Bakarka hitz egingo dugu.','Zure lagunak erabakiko du hori.','Itxarongelan hitz egingo dugu denon aurrean.',
     'Errespetatu Anek hartutako erabakia.','Eskerrik asko, orain eroso nago.','baimen',{privacy:true});
    const together=exchange(area,0,7,'Anek laguna ondoan nahi du.','Eider,|nirekin geratuko zara|pixka batean?',
     'Bai, hemen geratuko naiz zurekin.','Bihar al da zure hitzordua?','Nik ez dut txartelik galdu.',
@@ -326,7 +331,7 @@ export function makeVisit(id,c,start,random=Math.random){
  case 'dei':{
   const tel=c.kind==='tx'?'945 000 882':'945 000 887';
   const otherTel=c.kind==='tx'?'945 000 887':'945 000 882';
-  const relative=pick(['ahizpak','amak','lagunak']);
+  const relative=pick(['senide batek','amak','lagunak']);
   note('call','araba');
   say('ward',0,2,'Anek dei bat jaso nahi du gaur.','Nire '+relative+'|gelara deitu|nahi dit.',
    'Ados. Gela honetara deitzeko modua azalduko dizut.','Hitzordu bat hartu behar du web bidez.','Eraman eskabidea PEAZera.',
@@ -335,21 +340,21 @@ export function makeVisit(id,c,start,random=Math.random){
     'Bai, harreran galdetuko dut irten aurretik.','Bihar eskatuko dut hitzordua.','Ez dakit non dagoen zure txartela.',
     'Anek gelara deitzeko informazioa behar du.','Bikain, Eider. Gero hitz egingo dugu.','laguntzaile');
   say('desk',7,4,'Eiderrek kanpotik deitzeko argibideak behar ditu.','Nola deitu dezaket|etxetik|Aneren gelara?',
-   'Egoitza honetako gelen zenbakira deitu. Erantzungailuak ohe-zenbakia eskatuko dizu.','Kontsultako kodea eta data beharko dituzu.','Deitu zuzenean PEAZera kexa bat jartzeko.',
+   'Deitu egoitza honetako gelen telefono-zenbakira. Erantzungailuak ohe-zenbakia eskatuko dizu.','Kontsultako kodea eta data beharko dituzu.','Deitu zuzenean PEAZera kexa bat jartzeko.',
    'Gelen telefonoa eta ohe-zenbakia behar dira.','Zein zenbaki da hemen?',
    'ospitale',{document:c.short+' · Gelara deitu',paper:[
     task('Gelen telefonoa',c.name+' egoitzan dago Ane. Nola deituko duzu kanpotik?',c.short+' · Gelak · '+tel,(c.kind==='tx'?'Santiago':'Txagorritxu')+' · Gelak · '+otherTel,c.short+' · PEAZ · '+c.peaz,'Begiratu ospitalearen izena eta aukeratu gelen telefonoa.'),
-    task('Erantzungailua','Zein zenbaki eskatuko dizu erantzungailuak?','Ohe-zenbakia','Hitzordu-kodea','OTI zenbakia','Ez da gelako atean ageri den zenbakia. Galdetu Aneri aldez aurretik.')
+    task('Erantzungailua','Zein zenbaki eskatuko dizu erantzungailuak?','Ohe-zenbakia','Hitzordu-kodea','OTI zenbakia','Erantzungailuak ohe-zenbakia eskatuko du, ez gelako atean ageri den zenbakia. Galdetu Aneri aldez aurretik.')
    ]});
   say('desk',4,7,'Egiaztatu Eiderrek urratsak ulertu dituela.','Badakizu orain|zer egin|behar duzun?',
-   'Bai, '+tel+' zenbakira deitu eta ohe-zenbakia eman.','Bai, hitzordu bat eskatu eta kodea gorde.','Bai, PEAZera deituko dut.',
+   'Bai. '+tel+' zenbakira deitu eta ohe-zenbakia eman behar dut.','Bai, hitzordu bat eskatu eta kodea gorde.','Bai, PEAZera deituko dut.',
    'Gogoratu zein datu eskatuko duen erantzungailuak.','Hori da. Ondo izan!','ulertu');
   break
  }
  case 'gela':case 'alta':{
   if(id==='alta'){
    say('ward',0,1,'Ane etxera joatekoa da.','Alta-txostena|elkarrekin irakurriko dugu|joan aurretik?',
-   'Bai, noski. Zein atal argitu nahi duzu?','Hitzordua atzo zen.','Non dago mantenuko langilea?',
+   'Bai, noski. Zein atal argitu nahi duzu?','Hitzordua atzo zen.','Non dago mantentze-lanetako langilea?',
    'Eman tartea azken galderak egiteko.','Azken zatia ez dut ulertu.','txosten');
    explain('ward')
   }else if(start===1){
@@ -401,7 +406,7 @@ export function makeVisit(id,c,start,random=Math.random){
     'Erakutsiko didazu beste bidea, mesedez?','Non jaso dezaket txostena?','Hemen al dago nire txartela?',
     'Eskatu beste bide bat.','Bai, lagunduko dizut.','korridore',{lift:id==='igog'?'sign':''});
   const item=pick(['kokapena','arazoa']);
-  say('workshop',5,who,'Unaik abisua egiaztatu nahi du.','Berretsiko didazu|matxuraren|'+item+'?',
+  say('workshop',5,who,'Unaik abisua egiaztatu nahi du.',item==='arazoa'?'Zehaztuko didazu|zer matxura|den?':'Berretsiko didazu|matxuraren|kokapena?',
     item==='arazoa'?problem.replaceAll('|',' '):light?'Pazientearen gelan dago.':door?'Solairuko korridorean dago.':'Igogailuaren ondoan gaude.',
     'Ez dakit zer ordu den.','Gaur etorriko da bisitaria.',
     item==='arazoa'?'Gogoratu zer ez dabilen ondo.':'Adierazi lekua.','Ongi, horrela jasoko dut abisua.','erantzun');
@@ -409,7 +414,7 @@ export function makeVisit(id,c,start,random=Math.random){
    'Bai, egiaztatutakoan abisatuko dizuet.','Eraman karroa kontsultara.','Aulki hau libre dago.',
    'Adostu noiz emango duzun abisua.','Ados, zure abisuaren zain egongo gara.','jakinarazi');
   say(room,5,who,'Konponketaren ostean, egiaztapena amaitu da.',thing+'|berriz ere|ondo dabil.',
-   'Eskerrik asko. Taldeari jakinaraziko diot.','Zeinen izenean dago zita?','Nork hartu du txartela?',
+   'Eskerrik asko. Taldeari jakinaraziko diot.','Zeinen izenean dago hitzordua?','Nork hartu du txartela?',
    'Berretsi mezua eta zabaldu taldean.','Ondo, lana amaituta dago.','jakinarazi',{lift:id==='igog'?'fixed':''});
   break
  }

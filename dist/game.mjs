@@ -1,3 +1,5 @@
+import {readProgress} from './aurrerapena.mjs';
+import {aliases,matchesWord,rivals,assessOrder,compareText} from './ebaluazioa.mjs';
 import {campuses,campusFor,colors,visitSite} from './zentroak.mjs';
 import {courseStep} from './bidea.mjs';
 import {menuButton,guidedResult,lobbyFrame} from './gidatu.mjs';
@@ -7,7 +9,7 @@ import {apFloor} from './wings.mjs';
 import {stroll} from './stroll.mjs';
 import {areas,collections as baseCollections,practice,firstActor,objects} from './areas.mjs';
 import {cast,original,teamIndex,localNames} from './actors.mjs';
-import {buildPose,rw,rh,dress} from './voxels.mjs?v=16';
+import {buildPose,rw,rh,dress} from './voxels.mjs?v=17';
 import {Stage,project,clamp} from './stage.mjs';
 import {rooms,draw,catalogue} from './visits.mjs';
 import {units,hospitals,centre,sources,rules,compatible} from './centres.mjs';
@@ -45,7 +47,7 @@ const reduced=()=>quiet||still;
 let still=false,ready=false,actors=newCast(),role=0,mode='menu',episode=0,index=0,walking=false,cameraJump=true,time=0,following=null,payload='',liftState='',held=new Set(),attempts=0,assists=0,usedHelp=false,score=0;
 let prefs={done:{},seen:[],last:2,episodes:{}},pinInfo=[],selection=[],answerOrder=[],tried=[],showTip=false,invalid=false,lookup='',zFactor=1,pan={x:0,y:0};
 const KEY='osabizi.1';
-try{const read=JSON.parse(localStorage.getItem(KEY));if(read?.done&&Array.isArray(read.seen))prefs={...prefs,...read}}catch{}
+try{const read=readProgress(localStorage.getItem(KEY));if(read?.done&&Array.isArray(read.seen))prefs={...prefs,...read}}catch{}
 for(const k of ['walkBag','bag','episodes','done'])if(!prefs[k]||typeof prefs[k]!=='object'||Array.isArray(prefs[k]))prefs[k]={};
 prefs.egun=readState(prefs.egun,prefs.short);
 const seen=new Set(prefs.seen.filter(w=>Object.hasOwn(words,w)));
@@ -55,7 +57,7 @@ const target=k=>typeof k==='number'?actors[k]:places[k];
 // Keep Eneko's original studio portrait in every centre.
 const faces=new Map();
 function portraitUrl(id,card=false){
- if(!teamIndex||id===22)return 'art/p'+id+'.webp'+(id===22?'?v=16':'');
+ if(!teamIndex||id===22)return 'art/p'+id+'.webp'+(id===22?'?v=17':'');
  const key=teamIndex+':'+id+':'+Number(card);
  if(faces.has(key))return faces.get(key);
  const pose=buildPose(id,-4,-1,0,false,false,0);
@@ -71,9 +73,9 @@ function portraitUrl(id,card=false){
 // Process new text nodes only. Never change command identifiers, URLs,
 // answer indices, saved progress or the word being used as a dictionary key.
 const adapt=localizer(s=>{
- if(!stage.site?.clinic||!s.includes('Pasabidearen bukaeran duzu Familia Medikuntzako kontsulta.'))return s;
+ if(!stage.site?.clinic||!s.includes('Pasabidearen bukaeran duzu familia-medikuntzako kontsulta.'))return s;
  const order=stage.site.order;
- return s.replace('Pasabidearen bukaeran duzu Familia Medikuntzako kontsulta.',
+ return s.replace('Pasabidearen bukaeran duzu familia-medikuntzako kontsulta.',
   'Harreratik '+(order.indexOf('3')<order.indexOf('1')?'ezkerrera':'eskuinera')+' jo. Bilatu «Familia-medikuntza» kartela.')
 });
 new MutationObserver(changes=>{
@@ -140,7 +142,7 @@ function journal(ending=false){
  const recap=learned.length?'<h3 class="refHead">Bisitan landutako hitzak</h3><div class="collection">'+learned.map(w=>act('fromLog:'+w,w,'word')).join('')+'</div>':'';
  const html=intro+infoBox(c)+details+recap+(how?'<h3 class="refHead">Izapideak eta zerbitzuak</h3>'+how:'')+
  '<h3 class="refHead">Iturri ofizialak</h3>'+[...links].map(([url,name])=>link(name,url)).join('')+
- '<p class="note">2026-12-30ean kontsultatuta. Hizkuntza lantzeko simulazioa. Eszenak, pertsonaiak, planoak eta elkarrizketak asmatuak dira. Ez da osasun-aholkularitza. Ez da daturik edo eskaerarik bidaltzen. Egiaztatu uneko argibideak zure zentroan.</p>'+
+ '<p class="note">2026ko abenduaren 30ean kontsultatuta. Hizkuntza lantzeko simulazioa. Eszenak, pertsonaiak, planoak eta elkarrizketak asmatuak dira. Ez da osasun-aholkularitza. Ez da daturik edo eskaerarik bidaltzen. Egiaztatu uneko argibideak zure zentroan.</p>'+
  (ending?act('roles',ico('House',18)+'Hasierara','soft wide'):act('close',ico('Play',17)+'Jokatzen jarraitu','action wide'));
  show(ending?'Bisita osatuta!':v.name,html,ending?'completed':'journal')
 }
@@ -177,7 +179,7 @@ function areaVisits(id){
  '<p class="note">Euskara lantzeko simulazioa. Gelak eta ibilbideak asmatuak dira.</p>','specialty')
 }
 function changeUnit(id){
- show('Osasun-zentroa',(['kids','vaccine'].includes(id)?'<p class="hintrow">Haurren bisitetarako, pediatria-taldea fitxan duten zentroak ageri dira.</p>':'')+units.filter(c=>compatible(practice.find(v=>v.area===id),c)).map(c=>act('unit:'+c.key,ico(c.key===chosenSite?'CircleCheck':'MapPin',19)+c.name,'episode clinical')).join('')+act('area:'+id,'Itzuli','soft wide'),'change');
+ show('Osasun-zentroa',(['kids','vaccine'].includes(id)?'<p class="hintrow">Haurren bisitetarako, fitxan pediatriako taldea duten zentroak ageri dira.</p>':'')+units.filter(c=>compatible(practice.find(v=>v.area===id),c)).map(c=>act('unit:'+c.key,ico(c.key===chosenSite?'CircleCheck':'MapPin',19)+c.name,'episode clinical')).join('')+act('area:'+id,'Itzuli','soft wide'),'change');
  sheet.querySelectorAll('[data-cmd^="unit:"]').forEach(el=>el.dataset.area=id)
 }
 function fastForward(){
@@ -185,7 +187,7 @@ function fastForward(){
  for(const id of node().people)move(actors[id],1,100)
 }
 function speedButton(){
- const b=panel.querySelector('[data-cmd=go]');b.dataset.cmd='skip';b.innerHTML=ico('Footprints',19)+'Aurreratu';
+ const b=panel.querySelector('[data-cmd=go]');b.dataset.cmd='skip';b.innerHTML=ico('Footprints',19)+'Bizkortu';
 }
 
 
@@ -208,7 +210,7 @@ function browse(site=chosenSite,kind=selectedKind){
  '<div class="tabs">'+tab('all','Denak')+tab('admin','Pazientearen arreta')+tab('people','Egunerokoa')+'</div>'+
  act('eneko:'+(c.kind==='ap'?'ap':'h'),portrait(22)+'<span><strong>Eneko · Euskara-teknikaria</strong><small>Libre ibili eta kartelak berrikusi</small></span>'+ico('Play',19),'episode techEntry')+
  '<p class="hintrow">Hasierako pertsonaia ageri da. Bisitan zehar alda dezakezu.</p>'+items+
- '<p class="note">Simulazioa · Ez da izapiderik egiten. '+(c.kind==='ap'?'Arabako ESIko osasun-zentroetarako urrats orokorrak.':'Guneak irudikapenak dira.')+'</p>'+
+ '<p class="note">Simulazioa · Ez da izapiderik egiten. '+(c.kind==='ap'?'Arabako ESIko osasun-zentroetarako urrats orokorrak.':'Jokorako asmatu ditugu guneak.')+'</p>'+
  act('fresh',ico('Shuffle',18)+'Ausazko bisita','action wide')+act('practice',ico('Gamepad2',19)+'Beste ariketak','soft wide'),'catalogue');
  $('site').onchange=e=>browse(e.target.value,selectedKind)
 }
@@ -402,15 +404,21 @@ function failTurn(kind){
  turn.placed=[];renderTurn()
 }
 function sayTurn(n){
- if(turn.beat!=='pick'||turn.tried.includes(n))return;
+ if(mode!=='talk'||turn.beat!=='pick'||!turn.options.includes(n)||turn.tried.includes(n))return;
  if(n){turn.tried.push(n);failTurn(n===1?'hizk':'tratu');return}
  acceptTurn()
 }
 function placeTurn(){
+ if(mode!=='talk'||turn.beat!=='build')return;
  if(turn.placed.length<turn.own.length){renderTurn();return}
  const result=check(turn);
  if(result==='wrong'){failTurn('build');return}
- turn.note=result==='order'?'Ulertzen da. Ohikoagoa da ordena hau.':'';acceptTurn()
+ if(result==='broken'){failTurn('broken');return}
+ if(result==='compare'){
+  turn.last='compare';turn.comparison=turn.placed.map(i=>turn.parts.find(p=>p.i===i).text).join(' ');
+  turn.placed=[];renderTurn();return
+ }
+ turn.note=result==='variant'?'Aukeratutako hurrenkera ere zuzena da. Beste eredu bat · ':'';acceptTurn()
 }
 function acceptTurn(){
  const e=node(),w=e.word;mode='success';learn(w);run.words.add(w);
@@ -430,7 +438,7 @@ function taskDone(){
  const place=task.title||cast[task.who][0]+' · '+task.place;
  finishTask(prefs.egun,walkMemory(),site,run.role,plan,entry,{missed:[...run.missed],words:[...run.words],secs:clock.take(),titles:place});
  save();loadTask();
- if(run.task)notify('✓  '+(run.plan.x?'Ordu extra':'Gaurko txanda')+' · '+plan.tasks.filter(t=>t.done).length+' / 3')
+ if(run.task)notify('✓  '+(run.plan.x?'Txanda gehigarria':'Gaurko txanda')+' · '+plan.tasks.filter(t=>t.done).length+' / 3')
 }
 function openPlan(){
  const site=activeSite(),target=run?.stops[run.at]?.zone,lobbyKey=site.clinic?'auzoa':'ospitalea';
@@ -500,7 +508,7 @@ function liveMeet(){
 }
 function runHeader(){
  const n=run.index+1;
- player.innerHTML='<div class="player-id">'+portrait(role)+'<div><strong>'+cast[role][0]+'</strong><small>'+cast[role][1]+'</small></div></div><span class="runSteps" role="img" aria-label="'+(run.plan.x?'Ordu extra':'Gaurko txanda')+' · '+n+' / 3">'+run.plan.tasks.map((t,i)=>'<i class="'+(t.done?'past':i===run.index?'now':'')+'"></i>').join('')+'</span>';
+ player.innerHTML='<div class="player-id">'+portrait(role)+'<div><strong>'+cast[role][0]+'</strong><small>'+cast[role][1]+'</small></div></div><span class="runSteps" role="img" aria-label="'+(run.plan.x?'Txanda gehigarria':'Gaurko txanda')+' · '+n+' / 3">'+run.plan.tasks.map((t,i)=>'<i class="'+(t.done?'past':i===run.index?'now':'')+'"></i>').join('')+'</span>';
  utilities.innerHTML=menuButton(act)
 }
 function liveHeader(){
@@ -846,7 +854,9 @@ function travel(){
   beginTalk()
  })
 }
+let comparison='';
 function beginTalk(){
+ comparison='';
  mode='talk';held.clear();pins.replaceChildren();pinInfo=[];header();
  if(live?.egun){startTurn();return}
  const prompt=step().replies;
@@ -872,7 +882,7 @@ function renderTalk(){
  }
  const ask='<div class="question"><span>'+(multi?(prompt||'Zer esango duzu?'):'Ordenatu hitzak')+'</span>'+act('hint',ico('Lightbulb',18)+'Pista','help-btn','aria-expanded="'+showTip+'"')+'</div>';
  const modelHint=attempts>=2&&!multi?'<br><b>Eredua</b> · '+replies.split('|').join(' '):'';
- const explain=showTip?'<div class="explain">'+ico('Lightbulb',19)+'<div>'+(invalid?'<strong>Saiatu berriro. </strong>':'')+hint+modelHint+'</div></div>':'';
+ const explain=comparison?'<div class="explain" role="status"><div>'+compareText+'<br>«'+comparison+'»<br><b>Eredua</b> · '+replies.split('|').join(' ')+'</div></div>':showTip?'<div class="explain">'+ico('Lightbulb',19)+'<div>'+(invalid?'<strong>Saiatu berriro. </strong>':'')+hint+modelHint+'</div></div>':'';
  let inside='';
  if(multi){
     inside='<div class="answers">'+answerOrder.map((idx,j)=>act('say:'+idx,'<span>'+(j+1)+'</span>'+replies[idx],'opt'+(tried.includes(idx)?' tried':''))).join('')+'</div>'
@@ -932,7 +942,7 @@ function finish(){
  const key=topic();prefs.done[key]=max(prefs.done[key]||0,1+score);prefs.episodes[role]=1-episode;save();
  mode='end';panel.innerHTML='';pinInfo=[];pins.replaceChildren();zFactor=1;
  const buttons=story().map(s=>act('recap:'+s.word,ico('Check',16)+s.word,'word')).join('');
- show('Primeran, '+cast[role][0]+'!','<div class="result"><div class="podium">'+portrait(role)+ico('Trophy',60)+'</div><h3>'+visit().name+'</h3><p>'+story().length+' egoera osatu dituzu. '+(assists?'Horietatik '+score+' laguntzarik gabe.':'Denak laguntzarik gabe!')+'</p></div><div class="collection">'+buttons+'</div><div class="overline">'+Object.keys(prefs.done).filter(k=>!k.startsWith('v:')).length+' / '+games+' istorio osatuta</div>'+act('another',ico('Play',19)+routes[role][1-episode].name,'action wide')+act('roles',ico('Users',19)+'Pertsonaia aldatu','soft wide')+act('retry',ico('RotateCcw',17)+'Berriro jokatu','soft wide'),'end')
+ show('Primeran, '+cast[role][0]+'!','<div class="result"><div class="podium">'+portrait(role)+ico('Trophy',60)+'</div><h3>'+visit().name+'</h3><p>Osatutako egoerak · '+story().length+'. '+(assists?'Horietatik '+score+' laguntzarik gabe.':'Denak laguntzarik gabe!')+'</p></div><div class="collection">'+buttons+'</div><div class="overline">'+Object.keys(prefs.done).filter(k=>!k.startsWith('v:')).length+' / '+games+' istorio osatuta</div>'+act('another',ico('Play',19)+routes[role][1-episode].name,'action wide')+act('roles',ico('Users',19)+'Pertsonaia aldatu','soft wide')+act('retry',ico('RotateCcw',17)+'Berriro jokatu','soft wide'),'end')
 }
 
 let modalKind='';
@@ -949,10 +959,10 @@ function dismiss(){
 }
 function home(){
  if(live){
-  show('Bisitatik irten?','<p>Bisita hau amaitu gabe geratuko da. Ikasitako hitzak gordeko dituzu.</p>'+act('close',ico('Play',17)+'Jokatzen jarraitu','action wide')+act('roles',ico('House',18)+'Hasierara','soft wide'));return
+  show('Bisitatik irten?','<p>Bisita hau amaitu gabe geratuko da. Ikasitako hitzak gordeta geratuko dira.</p>'+act('close',ico('Play',17)+'Jokatzen jarraitu','action wide')+act('roles',ico('House',18)+'Hasierara','soft wide'));return
  }
  if(mode==='free'||mode==='find'){choose(role);return}
- show('Istoriotik irten?','<p>Hiztegian bildutako hitzak gordeko dituzu. Istorio hau hasieratik hasi beharko duzu berriro.</p>'+act('close',ico('Play',17)+'Jokatzen jarraitu','action wide')+act('roles',ico('House',18)+'Pertsonaietara itzuli','soft wide'))
+ show('Istoriotik irten?','<p>Hiztegian bildutako hitzak gordeta geratuko dira. Istorio hau hasieratik hasi beharko duzu berriro.</p>'+act('close',ico('Play',17)+'Jokatzen jarraitu','action wide')+act('roles',ico('House',18)+'Pertsonaietara itzuli','soft wide'))
 }
 function available(){
  if(role===22){sheet.close();startWalk();return}
@@ -963,20 +973,20 @@ function help(){
   show('Nola jokatu?', '<div class="onboardHelp">'+
    '<p><b>1</b><span>Aukeratu zentroa eta pertsonaia, eta sakatu <strong>Hasi txanda</strong>.</span></p>'+
    '<p><b>2</b><span>Ukitu lurra edo erabili geziak ibiltzeko. Jarraitu puntu horiei banderaraino, eta han hitz egin. Bidean, bildu izarrak: hitz bana dute.</span></p>'+
-   '<p><b>3</b><span>Huts egindako hitzak beste egun batean itzuliko dira. Amaitutakoan, jarraitu nahi beste: beste txanda bat, libre ibili edo hitzak landu.</span></p></div>'+
+   '<p><b>3</b><span>Gaur asmatu ez dituzun hitzak beste egun batean landuko dituzu berriro. Amaitutakoan, beste txanda bat egin, libre ibili edo hitzak landu ditzakezu.</span></p></div>'+
    act('close','Ulertu dut','action wide'),'introHelp');return
  }
  const tip=(icon,title,body)=>'<div class="guide">'+ico(icon)+'<div><h3>'+title+'</h3><p>'+body+'</p></div></div>';
- show('Nola jokatu?',tip('Users','Aukeratu nor izan','Aukeratu ospitalea edo osasun-zentroa eta hasierako rola. Libre ibili aukerarekin, bidean sortuko dira egoerak. Ukitu lurra ibiltzeko. Norbait hurbiltzen zaizunean, aukeratu Hitz egin edo Geroago. Espezialitateak atalean gela bakoitzeko bisitak eta hitzak dituzu. Bisita aukeratu botoiarekin zentroa eta gaia hauta ditzakezu.')+tip('ClipboardCheck','Eneko · Euskara-teknikaria','Aukeratu Eneko eta sakatu Libre ibili. Aztertu gune bakoitzeko kartela eta posterra. Hautatu testu zuzena eta arrazoitu erabakia. Kontagailuak Enekoren koadernoa irekiko du.')+tip('Repeat','Aldatu rola','Bisitan, ukitu beste pertsonaiaren argazkia edo sakatu R. Esaldia, aurrerapena eta erabakiak gordeko dira. Solaskideak aldatzean, une horretako pertsonaia bat hartuko duzu.')+tip('NotebookPen','Bisitaren egunkaria','Ukitu Bisita botoia elkarrizketak, izapideak eta iturri ofizialak ikusteko. Ospitalearen planoa asmatua da. Sarrerako eskuaren ikurrak pazientearen arretara eramango zaitu.')+
+ show('Nola jokatu?',tip('Users','Aukeratu nor izan','Aukeratu zentroa eta hasierako rola. «Libre ibili» aukeratuz gero, bidean aurkituko dituzu zereginak. Ukitu lurra ibiltzeko. Norbait hurbiltzen zaizunean, aukeratu «Hitz egin» edo «Geroago». «Espezialitateak» atalean aurkituko dituzu gela bakoitzeko bisitak eta hitzak. Sakatu «Bisita aukeratu» zentroa eta gaia hautatzeko.')+tip('ClipboardCheck','Eneko · Euskara-teknikaria','Aukeratu Eneko eta sakatu Libre ibili. Aztertu gune bakoitzeko kartela eta posterra. Hautatu testu zuzena eta arrazoitu erabakia. Sakatu kontagailua Enekoren koadernoa irekitzeko.')+tip('Repeat','Aldatu rola','Bisitan, ukitu beste pertsonaiaren argazkia edo sakatu R. Esaldia, aurrerapena eta erabakiak gordeko dira. Solaskideak aldatzean, une horretako pertsonaietako baten rola hartuko duzu.')+tip('NotebookPen','Bisitaren egunkaria','Ukitu Bisita botoia elkarrizketak, izapideak eta iturri ofizialak ikusteko. Ospitalearen planoa asmatua da. Sarrerako eskuaren ikurrak pazientearen arretara eramango zaitu.')+
  tip('Footprints','Mugitu mapan','Ukitu lurra ibiltzeko, edo erabili teklatuko geziak. Arrastatu mapa ingurua ikusteko. Sakatu «Joan» edo seinale horia hurrengo solaskidearengana joateko.')+
  tip('MessageCircle','Hitz egin euskaraz','Aukeratu egoerari ondoen dagokion erantzuna edo ordenatu hitzak. Ukitu hitz bat kentzeko. Zalantzarik baduzu, eskatu pista.')+
  tip('BookOpen','Landu hitzak','Ukitu objektuak eta pertsonak. Gela berezietan, ukitu liburuaren ikurra bertako hitzak biltzeko. Hiztegian, Osahitzeko eta OsaBiziko hitzak eta adibideak aurkituko dituzu.')+
- '<p class="note">OsaBizi · Euskara lantzeko fikziozko egoerak. Ez da osasun-aholkularitza. Aurrerapena arakatzaile honetan gordetzen da, izenik edo datu medikorik gabe.</p>'+
- (menu()?act('catalog',ico('MapPin',19)+'Bisita aukeratu','action wide')+act('wander',ico('Compass',20)+'Libre ibili','soft wide'):'')+act('motion',ico(still||quiet?'Play':'Eye',18)+(still||quiet?'Mugimendu gutxi':'Mugimendua murriztu'),'soft wide',quiet?'disabled':''),'help')
+ '<p class="note">OsaBizi · Euskara lantzeko fikziozko egoerak dira. Ez da osasun-aholkularitza. Aurrerapena arakatzaile honetan gordetzen da. Ez sartu benetako datu pertsonalik edo osasun-daturik.</p>'+
+ (menu()?act('catalog',ico('MapPin',19)+'Bisita aukeratu','action wide')+act('wander',ico('Compass',20)+'Libre ibili','soft wide'):'')+act('motion',ico(still||quiet?'Play':'Eye',18)+(still||quiet?'Mugimendu murriztua':'Mugimendua murriztu'),'soft wide',quiet?'disabled':''),'help')
 }
 let bookTopic='',bookArea='';
 const vocabulary=()=>collections[bookTopic]?.[1]||allWords;
-const spanish=w=>itzulpenak[w]?'<p class="esLine" lang="es">'+itzulpenak[w]+'</p>':'';
+const spanish=w=>(aliases[w]&&!['odol-lagin','nortasuna egiaztatu'].includes(w)?'<p class="use">Beste forma bat · '+aliases[w].join(', ')+'</p>':'')+(itzulpenak[w]?'<p class="esLine" lang="es">'+itzulpenak[w]+'</p>':'');
 function glossary(){
  const count=seen.size;
  const options=Object.entries(collections).map(([k,[name,items]])=>'<option value="'+k+'" '+(bookTopic===k?'selected':'')+'>'+name+' · '+items.length+'</option>').join('');
@@ -989,7 +999,7 @@ function glossary(){
  const input=$('searchBox');input.value=lookup;input.oninput=()=>{lookup=input.value;showList()};showList()
 }
 function showList(){
- const matches=[...vocabulary()].sort((a,b)=>a.localeCompare(b,'eu')).filter(w=>w.toLocaleLowerCase('eu').includes(lookup.trim().toLocaleLowerCase('eu')));
+ const matches=[...vocabulary()].sort((a,b)=>a.localeCompare(b,'eu')).filter(w=>matchesWord(w,lookup));
  $('wordList').innerHTML=matches.map(w=>'<li class="'+(seen.has(w)?'seen':'')+'"><details><summary>'+ico(seen.has(w)?'CircleCheck':'BookOpen',20)+w+'</summary><p>'+words[w].d+'</p>'+spanish(w)+(samples[w]?'<p class="use">«'+samples[w]+'»</p>':'')+'</details></li>').join('')||'<p>Ez da hitzik aurkitu.</p>';
  $('wordList').querySelectorAll('details').forEach(el=>el.ontoggle=()=>{
    if(el.open&&el.isConnected&&modalKind==='book'){const key=el.querySelector('summary').textContent.trim();learn(key);el.parentNode.classList.add('seen');el.querySelector('summary').innerHTML=ico('CircleCheck',20)+key;
@@ -1006,25 +1016,27 @@ function discover(k){
  wordView(obj.word);
  if(mode==='free')buildPins()
 }
-let quiz=[],qIdx=0,qOk=0,qOpts=[],qMiss=false;
+let quiz=[],qIdx=0,qOk=0,qOpts=[],qMiss=false,qAnswered=false;
 function review(){
  const pool=vocabulary();
- quiz=bookTopic?shuffle(pool).slice(0,5):shuffle([...seen]).slice(0,5);
- if(quiz.length<5)quiz.push(...shuffle(pool.filter(w=>!seen.has(w))).slice(0,5-quiz.length));
+ const primary=bookTopic?[...new Set(pool)]:[...seen];
+ quiz=shuffle(primary).slice(0,5);
+ if(!bookTopic&&quiz.length<5)quiz.push(...shuffle(pool.filter(w=>!seen.has(w))).slice(0,5-quiz.length));
  qIdx=qOk=0;quizCard()
 }
 function quizCard(){
  if(qIdx>=quiz.length){
   show('Errepasoa osatuta','<div class="result"><div class="podium">'+ico('Medal',56)+'</div><h3>'+qOk+' / '+quiz.length+' lehen saiakeran</h3></div><div class="collection">'+quiz.map(w=>act('quizword:'+w,w,'word')).join('')+'</div>'+act('review',ico('Repeat',19)+'Beste bost hitz','action wide')+act('returnBook',ico('BookOpen',18)+'Hiztegira itzuli','soft wide'));return
  }
- const w=quiz[qIdx];qMiss=false;
- qOpts=shuffle([w,...shuffle(vocabulary().filter(a=>a!==w)).slice(0,2)]);
+ const w=quiz[qIdx];qMiss=qAnswered=false;
+ qOpts=shuffle([w,...rivals(w,shuffle([...vocabulary()]),words,allWords)]);
  show('Zein hitz da?','<div class="overline">Errepasoa · '+(qIdx+1)+' / '+quiz.length+'</div><p>'+words[w].d+'</p><div class="answers" style="margin-top:16px">'+qOpts.map((v,i)=>act('quiz:'+i,v,'opt')).join('')+'</div><div id="quizFeed" role="status"></div>','quiz')
 }
 function answerQuiz(n,el){
+ if(qAnswered||!qOpts[n]||el.disabled||!el.isConnected)return;
  const w=quiz[qIdx];
  if(qOpts[n]===w){
-   learn(w);if(!qMiss)qOk++;
+   qAnswered=true;learn(w);if(!qMiss)qOk++;
    for(let b of sheet.querySelectorAll('.opt'))b.disabled=true;
    el.style.background='#94f3d9';el.style.opacity=1;
    $('quizFeed').innerHTML='<p class="use">Oso ondo! '+(samples[w]?'«'+samples[w]+'»':'')+'</p>'+act('qnext','Jarraitu','action wide')
@@ -1101,7 +1113,7 @@ function doCmd(cmd,el){
  case 'returnBook':glossary();break;
  case 'review':review();break;
  case 'quiz':answerQuiz(n,el);break;
- case 'qnext':qIdx++;quizCard();break;
+ case 'qnext':if(qAnswered){qAnswered=false;qIdx++;quizCard()}break;
  case 'quizword':wordView(key,'quizend');break;
  case 'quizend':quizCard();break;
  case 'ep':sheet.close();episode=n;begin();break;
@@ -1122,7 +1134,7 @@ function doCmd(cmd,el){
  case 'say':if(live?.egun){sayTurn(n);break}
    if(!n)accept();else{tried.push(n);wrong()}break;
  case 'hint':showTip=!showTip;usedHelp=true;renderTalk();break;
- case 'push':if(live?.egun){if(!turn.placed.includes(n)&&turn.placed.length<turn.own.length){turn.placed.push(n);placeTurn()}break}
+ case 'push':if(mode!=='talk')break;if(live?.egun){if(!turn.placed.includes(n)&&turn.placed.length<turn.own.length){turn.placed.push(n);placeTurn()}break}
    if(!selection.includes(n))selection.push(n);invalid=false;renderTalk();break;
  case 'pop':if(live?.egun){turn.placed.splice(n,1);renderTurn();break}
    selection.splice(n,1);invalid=false;renderTalk();break;
@@ -1130,9 +1142,13 @@ function doCmd(cmd,el){
  case 'undo':if(live?.egun){turn.placed.pop();renderTurn();break}
    selection.pop();invalid=false;renderTalk();break;
  case 'check':{
+   if(mode!=='talk'||live?.egun||Array.isArray(step().replies))break;
    const a=step().replies.split('|');
-   if(selection.length===a.length&&selection.every((v,i)=>a[v]===a[i]))accept();
-   else wrong();
+   if(selection.length!==a.length)break;
+   const built=selection.map(i=>a[i]),result=assessOrder(a,built);
+   if(result==='ok'||result==='variant')accept();
+   else if(result==='compare'){comparison=built.join(' ');selection=[];renderTalk()}
+   else{comparison='';wrong()}
    break
  }
  case 'next':next();break;

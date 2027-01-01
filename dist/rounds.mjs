@@ -62,7 +62,7 @@ run(5,
  line('lift',3,5,'igogailu','Jonek matxura baten berri eman du.','Unai,|igogailuko botoi baten argia|ez da pizten.',
  'Zein botoi da? Non sumatu duzu arazoa?','Ez dago inor itxarongelan.','Kamioia kanpoan dago.','Igotzekoa, beheko solairuan. Tailerrean dute ordezko pieza.','Zehaztu non dagoen matxura.'),
  line('workshop',5,20,'egiaztatu','Unaik pieza egokia dela ziurtatu nahi du.','Hau al da|igogailurako gorde duzuen|ordezko pieza?',
- 'Bai, etiketan «igogailua» jartzen du.','Zure izenean dago hitzordua.','Bihar garbituko dugu gela.','Ados, erreferentzia egiaztatuko dut.'));
+ 'Bai, etiketan «igogailua» ageri da.','Zure izenean dago hitzordua.','Bihar garbituko dugu gela.','Ados, erreferentzia egiaztatuko dut.'));
 // Health centre. The starting roles follow different paths in the same building.
 run(0,
  line('localDesk',4,0,'analitika','Maialenek zer hitzordu duen galdetu dio Aneri.','Egun on.|Zertara etorri zara|gaur?',
@@ -77,13 +77,13 @@ run(1,
 run(2,
  line('localWait',7,2,'guraso','Eider Oihanekin etorri da.','Semeak lehen aldiz|ikusiko du txertaketa-gela.|Erakutsiko diozu?',
  'Bai, goazen bertara. Oihani ere galdetuko diot.','Bihar jasoko du txostena.','Goiko solairuan dago sukaldea.','Oihan han dago zain, aitarekin.','Haurrari ere hitza eman.'),
- line('vaccine',9,2,'ziztada','Oihanek galdera bat egin du.','Ahal dut|aitaren eskua hartu|bitartean?',
- 'Bai, nahi baduzu. Zerk lagunduko dizu?','Nork idatzi du txostena?','Etorri bakarrik bihar.','Eskua heltzeak eta zer egingo duzun jakiteak.','Oihanek konfiantza behar du.'));
+ line('vaccine',9,2,'ziztada','Oihanek galdera bat egin du.','Aitaren eskua|har dezaket|bitartean?',
+ 'Bai, nahi baduzu. Zerk lagunduko dizu?','Nork idatzi du txostena?','Etorri bakarrik bihar.','Aitaren eskua hartzeak eta zer egingo duzun jakiteak.','Oihanek konfiantza behar du.'));
 run(3,
  line('localWait',6,3,'lagundu','Koldok bidea aurkitu nahi du.','Zatoz nirekin,|mesedez.|Ez dut kontsulta aurkitzen.',
  'Bai, noski. Nora joan behar duzu?','Zein egunetan jaio zinen?','Ez dut ordutegia aldatu.','Erizaintzara joan behar dut.','Eskaini laguntza eta entzun erantzuna.'),
  line('localNurse',3,2,'laguntzaile','Jonek Koldo aurkeztu du.','Leire,|Koldo nirekin etorri da.|Sar gaitezke?',
- 'Bai, Koldo. Nahi duzu Jon ere sartzea?','Bihar argituko da abisua.','Utzi inprimakia harreran.','Berari galdetuko diogu, bai.'));
+ 'Galdetu diezaiogun lehenik Koldori ea zu ere sartzea nahi duen.','Bihar argituko da abisua.','Utzi inprimakia harreran.','Ados. Koldok esango digu zer nahi duen.'));
 run(4,
  line('localDesk',0,4,'hitzordua aldatu','Anek ezingo du bihar etorri.','Biharko hitzordua|beste egun batera aldatzeko|zer egin dezaket?',
  'Begira ditzagun aukerak hitzorduen mahaian.','Emaitzak ordenagailuan dituzu.','Joan txertaketa-gelara.','Ongi, han elkartuko gara.','Eskaini eguna elkarrekin berrikustea.'),
@@ -91,7 +91,7 @@ run(4,
  'Begiratuko dut. Zer ordutatik aurrera?','Goizeko zortzietan etorriko zara?','Ez, txostena bihar.','Hiruretatik aurrera, mesedez.','Argitu zer ordutan etor daitekeen.'));
 run(5,
  line('localPassage',4,5,'abisatu','Harrerara deitu dute itxarongelatik.','Unai,|zenbakiak ez dira aldatzen|pantailan.',
- 'Zein itxarongelatan dago pantaila?','Gela horretan ez dago oherik.','Gaur goiz bazkaldu dut.','Odol-ateratzeetakoan. Leire han dago.','Eskatu matxuraren kokapena.'),
+ 'Zein itxarongelatan dago pantaila?','Gela horretan ez dago oherik.','Gaur goiz bazkaldu dut.','Odol-ateratzeetako itxarongelan. Leire han dago.','Eskatu matxuraren kokapena.'),
  line('queue',2,5,'txanda','Leirek matxura zehaztu du.','A hamalau ageri da|aspalditik.|Begiratuko duzu?',
  'Bai. Bitartean, zenbakiak ozen esango dituzu?','A hamalau da zure helbidea?','Harreran utzi dut berokia.','Ados, zenbakiak nik esango ditut.','Adostu nola jakinarazi txandak.'));
 
@@ -113,7 +113,7 @@ run(1,
  line('box',1,6,'entzumen','Ikerrek Koldori eroso dagoen galdetu dio.','Koldo,|hemendik ondo|entzuten didazu?',
  'Bai, eskerrik asko niri begira hitz egiteagatik.','Zein da nire txandaren zenbakia?','Atea ez da itxi.','Ongi, jarraituko dugu.'));
 run(5,
- line('nurse',2,5,'ate','Erizaintzako atea ez da ondo ixten.','Unai,|ate hau ixtean|zarata handia ateratzen du.',
+ line('nurse',2,5,'ate','Erizaintzako atea ez da ondo ixten.','Unai,|ate honek zarata handia|egiten du ixtean.',
  'Zein atetan gertatzen da? Jasoko dut abisua.','Nor da zure familia-medikua?','Bihar hartuko dut hitzordua.','Erizaintzakoan. Tailerrean dute giltza.','Erregistratu kokapena.'),
  line('workshop',5,3,'ate','Unaik giltza behar du.','Jon,|non utzi duzue|erizaintzako giltza?',
  'Tailerreko armairuan dago.','Ontzia hutsik dago.','Zortziak dira.','Hemen dago, eskerrik asko.'));
@@ -192,7 +192,7 @@ pair('vaccine',7,4,'txertaketa','Eiderrek bi orri ditu.','Zein da|txertaketa-gel
  'Hemen «Txertaketa» jartzen du. Begiratu data ere.','Hau da nire laneko egutegia.','Bihar al duzu ordubete libre?','Hauxe da, bai.','Bilatu gelaren izena.');
 pair('heart',12,1,'kardiologia','Iratik medikuari galdetu dio.','Koldok azalpen labur bat eskatu du.|Baduzu tarterik|berarekin egoteko?',
  'Bai, esango diot orain hurbilduko naizela.','Nire ordutegia ez da aldatu.','Hori ez da nire karpeta.','Primeran, Koldori esango diot.','Eskaini tarte bat.');
-pair('trauma',0,2,'min egin','Anek non duen mina erakutsi nahi du.','Orkatilan min dut.|Erakutsiko dizut|non?',
+pair('trauma',0,2,'min egin','Anek non duen mina erakutsi nahi du.','Orkatilak min egiten dit.|Erakutsiko dizut|non?',
  'Bai, seinalatu hatzarekin, mesedez.','Aulkia hemen geratuko da.','Atzo izan zen zure hitzordua.','Hementxe, orkatilaren kanpoaldean.','Eskatu mina non duen seinalatzeko.');
 pair('surgery',13,1,'baimen','Beñatek pazientearen zalantzaren berri eman du.','Anek sinatu aurretik|beste galdera bat egin|nahi digu.',
  'Noski, entzun dezagun zer argitu nahi duen.','Orriak mahai gainean daude.','Gaur goiz amaitu dut lana.','Berari esango diot.','Eman hitza Aneri.');
@@ -216,7 +216,7 @@ pair('pharmacy',0,23,'botika','Anek zalantza bat argitu nahi du.','Barkatu,|heme
  'Ikus dezagun zer dioen hitzordu-orriak.','Hau ez da nire txostena.','Atzo afaldu nuen.','Bai, hemen daukat orria.');
 pair('lab',24,3,'laborategi','Xabik kutxaren norakoa zehaztu nahi du.','Jon,|nora eraman behar duzu|kutxa hau?',
  'Laborategiko harrerara. Hori dio etiketak.','Atzo jaso nuen.','Zain egongo naiz.','Horrela da. Eskerrik asko.');
-pair('physio',25,0,'errehabilitazio','Aritzek harrera egin dio Aneri.','Kaixo, Ane.|Lehen aldia al da|Fisioterapiara zatozena?',
+pair('physio',25,0,'errehabilitazio','Aritzek harrera egin dio Aneri.','Kaixo, Ane.|Lehen aldiz zatoz|fisioterapiara?',
  'Bai, erakutsiko didazu non utzi berokia?','Ni ez naiz Aritz.','Iaz hasi nintzen, lehen aldia da.','Bai, hemen duzu esekitokia.','Lehenengo saioa da gaurkoa.');
 pair('therapy',26,2,'esku','Nahiak eguneroko ekintza bati buruz galdetu du.','Leire,|zertarako eskatu du Koldok laguntza|gaur goizean?',
  'Alkandorako botoiak lotzeko.','Goizeko zortzietan.','Txartela erakutsi digu.','Berarekin hitz egingo dut.','Azaldu zein ekintza egin nahi zuen.');
@@ -224,21 +224,21 @@ pair('language',1,22,'hizkuntza-lehentasuna','Ikerrek harrera euskaraz prestatu 
  'Honela galdetu ahal diozu. «Zein hizkuntzatan egin nahi duzu?»','Hitzordua atzeratu egin da.','Harrera itxita dago.','Esaldi hori erabiliko dut, eskerrik asko.');
 pair('classroom',27,2,'galdetu','Begoñak saioa prestatu nahi du.','Leire,|zer landu nahi zenuke|hurrengo saioan?',
  'Pazienteei azalpen laburrak nola eman.','Gela bigarren solairuan dago.','Txanda atzo aldatu nuen.','Adibide batzuk prestatuko ditut.','Esan zer ikasi nahi duzun.');
-pair('midwifeRoom',19,0,'emagin','Izarok hitzorduaren arrazoia galdetu du.','Egun on.|Norekin duzu|hitzordua?',
+pair('midwifeRoom',19,0,'emagin','Izarok norekin duen hitzordua galdetu dio Aneri.','Egun on.|Norekin duzu|hitzordua?',
  'Emaginarekin. Izaro zara zu?','Ostegunean.','Goizeko hamarretan.','Bai, neu naiz. Ongi etorri.','Emaginaren izena Izaro da.');
 pair('feeding',7,3,'lagundu','Eiderrek gela lasai bat behar du.','Barkatu,|erakutsiko didazu|edoskitze-gela non dagoen?',
  'Bai, emaginaren kontsultaren ondoan dago.','Zenbakia aldatu dugu.','Goizeko hamarretan iritsi naiz.','Mila esker laguntzagatik.');
 pair('dentalRoom',28,0,'beldur','Julenek Aneren kezka entzun nahi du.','Ane,|badago kezkatzen zaituen zerbait|hasi aurretik?',
  'Bai, tresnen zaratak urduri jartzen nau.','Goian utzi dut berokia.','Beranduago etorriko dira.','Eskerrik asko esateagatik. Hitz egingo dugu horretaz.','Azaldu zerk eragiten dizun urduritasuna.');
-pair('schoolRoom',29,4,'ordutegi','Alaiak tailerraren ordua argitu nahi du.','Maialen,|zer ordutan iragarri duzue|arratsaldeko tailerra?',
- 'Bostetan. Kartela ere aldatu dugu.','Osasun-gelan egingo dugu.','Bai, euskaraz da.','Ados, bostak baino lehen joango naiz.','Kartel berrian 17:00 ageri da.');
+pair('schoolRoom',29,4,'ordutegi','Alaiak tailerraren ordua argitu nahi du.','Maialen,|zer ordutarako iragarri duzue|arratsaldeko tailerra?',
+ 'Arratsaldeko bostetarako. Kartela ere aldatu dugu.','Osasun-gelan egingo dugu.','Bai, euskaraz da.','Ados, bostak baino lehen joango naiz.','Kartel berrian 17:00 ageri da.');
 
 
 // Farmazia, errehabilitazioa eta odol-ateratzeak. Ibilbideetan galderak ez errepikatzeko.
 pair('pharmacy',23,0,'botika','Farmazialariak botika nola hartu azaldu nahi dio Aneri.','Ane,|badakizu nola hartu behar duzun|botika hau?',
  'Ez oso ondo. Azalduko didazu, mesedez?','Ez oso ondo. Azalduko dizut, mesedez?','Bai, botika hemen jaso behar dut.','Bai, noski. Orrian ere idatziko dizut.','Azalpena zuk behar duzu: «azalduko didazu?».');
 pair('pharmacy',23,1,'alergia','Farmazialariak alergia bat egiaztatu nahi du.','Iker,|pazienteak alergia duela esan dit.|Fitxan jasota dago?',
- 'Oraintxe begiratuko dut eta esango dizut.','Oraintxe begiratuko dut eta esango didazu.','Oraintxe begiratuko duzu eta esango dizut.','Eskerrik asko. Hemen egongo naiz.','Zuk begiratuko duzu, eta zuk esango diozu berari.');
+ 'Oraintxe begiratuko dut eta esango dizut.','Oraintxe begiratuko dut eta esango didazu.','Oraintxe begiratuko duzu eta esango dizut.','Eskerrik asko. Hemen egongo naiz.','Zuk begiratuko duzu fitxa. Gero, lankideari «esango dizut» esango diozu.');
 pair('pharmacy',23,2,'botika','Farmazialariak botikak prest ditu.','Leire,|botikak prest daude.|Nork jasoko ditu?',
  'Nik jasoko ditut, hamar minutu barru.','Nik jasoko dut, hamar minutu barru.','Nik jaso ditut, hamar minutu barru.','Ados, hemen izango dituzu.','Botikak pluralean daude, eta oraindik jaso gabe.');
 pair('physio',25,1,'errehabilitazio','Aritzek Koldoren berri eman dio Ikerri.','Iker,|Koldok hobeto dabilela esan dit.|Eta zuri?',
@@ -256,7 +256,7 @@ pair('classroom',27,0,'errepikatu','Ane pazienteentzako saio irekian dago.','Ane
 pair('language',22,1,'azaldu','Enekok txostena argiago idazten lagundu nahi dio Ikerri.','Iker,|nola adieraziko zenuke «hobekuntza klinikoa»|pazienteak erraz ulertzeko?',
  '«Hobeto zaude» esango nioke.','«Datorren astean» esango nioke.','«Hitzordua aldatu da» esango nioke.','Bai, askoz ere argiagoa da.','Adierazi ideia bera eguneroko hitzekin.');
 pair('classroom',27,1,'galdetu','Iker pazientearen iritzia entzuten ari da tailerrean.','Iker,|nola jakingo duzu|pazienteak zalantzarik duen?',
- 'Galdetuko diot ea zerbait argitu nahi duen.','Txostena niretzat gordeko dut.','Nire izena errepikatuko dut.','Probatu orain zure bikotekidearekin.','Aukeratu elkarrizketa irekiko duen galdera.');
+ 'Galdetuko diot ea zerbait argitu nahi duen.','Txostena niretzat gordeko dut.','Nire izena errepikatuko dut.','Probatu orain zure ariketako kidearekin.','Aukeratu elkarrizketa irekiko duen galdera.');
 pair('language',2,22,'langile','Leirek txandak eta eskolak uztartu nahi ditu.','Eneko,|txandaka lan egiten badut,|non begira ditzaket ikasteko aukerak?',
  'Begiratu intranetean euskara-ikastaroen deialdia.','Hau da gaurko txanda.','Harrera beste aldean dago.','Eskerrik asko. Epeak ere begiratuko ditut.');
 pair('language',22,2,'hitzordu-orri','Leirek hitzordu-orriaren testua berrikusi du.','Leire,|zer falta zaio orriari|«Bihar etorri» bakarrik badio?',
@@ -264,7 +264,7 @@ pair('language',22,2,'hitzordu-orri','Leirek hitzordu-orriaren testua berrikusi 
 pair('language',3,22,'lagundu','Jonek bidea euskaraz azaltzeko baliabideak nahi ditu.','Eneko,|badaukazu gelak eta solairuak|euskaraz azaltzeko adibiderik?',
  'Bai, plano honekin entseatuko dugu.','Jangelan egon naiz.','Hitzordu gabe etorri da.','Goazen lehenengo solairura, orduan.');
 pair('classroom',27,3,'zeladore','Jonek laguntza nola eskaini landuko du.','Jon,|nola eskainiko zenioke laguntza|bidea aurkitzen ez duenari?',
- 'Nahi duzu laguntzea?','Zein da gaurko menua?','Bihar ez naiz etorriko.','Ongi. Utzi berari erabakitzen.','Egin eskaintza bat.');
+ 'Lagunduko dizut?','Zein da gaurko menua?','Bihar ez naiz etorriko.','Ongi. Utzi berari erabakitzen.','Egin eskaintza bat.');
 pair('language',4,22,'inprimaki','Maialenek inprimakia berrikusi nahi du.','Eneko,|berrikusiko duzu inprimaki hau|inprimatu aurretik?',
  'Bai, bidali testua datu pertsonalik gabe.','Ez dut hitzordurik.','Beste solairuan utzi dut berokia.','Eredu hutsa bidaliko dizut.');
 pair('language',22,4,'galdetu','Maialenek harrerako galdera adeitsu bat proposatu behar du.','Maialen,|nola eskatuko zenioke pazienteari|txartela erakusteko?',
@@ -295,7 +295,7 @@ const tasks={
  kirurgia:[13,'mantak','Mantak','manta','armairua','Ate bat askatu zaio.','susperraldiko gelan'],
  haurrak:[10,'jostailuak','Jostailuak','pediatria','baskula','Pantaila itzali egiten da.','Pediatrian'],
  auzoa:[4,'agiriak','Agiriak','agiri','txanda-makina','Ez du txartelik ematen.','osasun-zentroko harreran'],
- odola:[2,'odol-laginak','Odol-laginak','odol-lagina','itxarongelako pantaila','Ez da zenbakirik ikusten.','odola ateratzeko gelaren ondoan'],
+ odola:[2,'odol-laginak','Odol-laginak','odol-lagin','itxarongelako pantaila','Ez da zenbakirik ikusten.','odola ateratzeko gelaren ondoan'],
  familia:[21,'eskuoihalak','Eskuoihalak','eskuoihal','txorrota','Tantaka ari da.','erizaintzako harraskan'],
  atarian:[15,'ohatilak','Ohatilak','ohatila','sarrerako argia','Itzalita dago.','anbulantziak uzteko lekuan']
 };
@@ -305,17 +305,17 @@ for(const [zone,[staff,goods,items,word,fixture,problem,where]] of Object.entrie
  const cap=t=>t[0].toLocaleUpperCase('eu')+t.slice(1);
  const contact=staff===1?2:staff;
  const situation=(id,...args)=>register(id,line(...args));
- situation(5,side,staff,5,'egiaztatu',cap(fixture)+' aztertu behar da.',cap(fixture)+'|ez dabil ondo.|'+problem,
+ situation(5,side,staff,5,'egiaztatu',cap(fixture)+' aztertu behar da.',zone==='errehab'?'Barrako torlojua|askatu|egin da.':zone==='kirurgia'?'Armairuko ate bat|askatu|egin da.':cap(fixture)+'|ez dabil ondo.|'+problem,
   'Non dago zehazki? Abisua jasoko dut.','Zein da zure bigarren abizena?','Atzo ekarri zuten bazkaria.',cap(where)+'. Eskerrik asko, Unai.','Eskatu matxuraren kokapena.');
  situation(5,side,5,staff,'jakinarazi','Unai abisu baten harira etorri da.','Egun on.|'+cap(fixture)+' ikustera nator.|Orain sar naiteke?',
-  'Bai, momentu ona da. Hemendik, mesedez.','Zure ordutegia badakit.','Nik ez dut hitzordurik eskatu.','Abisatuko dizut bukatutakoan.');
+  'Bai, sar zaitez. Hemendik, mesedez.','Zure ordutegia badakit.','Nik ez dut hitzordurik eskatu.','Abisatuko dizut bukatutakoan.');
  situation(5,side,staff,5,'arduradun','Taldeak abisuaren jarraipena egin nahi du.',cap(fixture)+' dela eta,|norekin hitz egin dezaket|gero?',
-  'Nirekin edo mantentze-lanetako arduradunarekin.','Atzo arratsaldean etorri nintzen.','Hemendik doa igogailura.','Ados. Gero galdetuko dizuet.','Eman harremanetarako pertsona baten berri.');
+  'Nirekin edo mantentze-lanetako arduradunarekin.','Atzo arratsaldean etorri nintzen.','Igogailua korridorearen amaieran dago.','Ados. Gero galdetuko dizuet.','Eman harremanetarako pertsona baten berri.');
  situation(3,side,staff,3,word,'Lankide batek kokapena egiaztatu nahi du.','Jon,|ikusi al dituzu|'+goods+'?',
-  'Bai, '+where+' ikusi ditut.','Bai, bihar hartuko dut txanda.','Ordubete barru irtengo naiz.','Hantxe begiratuko dut. Eskerrik asko.','Esan non ikusi dituzun.');
+  'Bai, '+(zone==='odola'?'odola ateratzeko gelan':where)+' ikusi ditut.','Bai, bihar hartuko dut txanda.','Ordubete barru irtengo naiz.','Hantxe begiratuko dut. Eskerrik asko.','Esan non ikusi dituzun.');
  if(zone==='hizkuntza')continue;
  situation(3,right,7,3,'lagundu','Eider lehen aldiz etorri da.','Barkatu,|«'+b+'» bilatzen ari naiz.|Leku egokian nago?',
-  'Bai, hementxe. Nahi baduzu, erakutsiko dizut.','Ez, beste eraikinean dago.','Ez dut zure txostena irakurri.','Bai, erakutsi mesedez.','Eider eskuineko gunera iritsi da.');
+  'Bai, hementxe. Nahi baduzu, erakutsiko dizut.','Ez, beste eraikinean dago.','Ez dut zure txostena irakurri.','Bai, erakutsi, mesedez.','Eider leku egokira iritsi da.');
  situation(3,left,3,6,'atseden hartu','Jonek Koldoren erritmoa errespetatu nahi du.','Koldo,|atseden hartu nahi duzu|aurrera egin aurretik?',
   'Bai, eseriko gara pixka batean?','Gaur aldatu didate ordua.','Hau da nire izena.','Jakina, ez dugu presarik.');
  situation(4,left,7,4,'bideratu','Eiderrek bi kartel nahasi ditu.','«'+a+'» irakurri dut.|«'+b+'» bilatzen ari naiz.|Non dago?',

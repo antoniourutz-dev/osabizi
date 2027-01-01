@@ -1,3 +1,4 @@
+import {rivals,assessOrder} from './ebaluazioa.mjs';
 import {exchange,rooms,catalogue,makeVisit} from './visits.mjs';
 import {sectors} from './wings.mjs';
 import {situations} from './rounds.mjs';
@@ -9,19 +10,19 @@ import {scenes,asEntry} from './laburra.mjs';
 import {cast} from './actors.mjs';
 import {routeId,readRoute,doneSteps,stepAt,complete,advance} from './bidea.mjs';
 
-// Gaurko txanda. Zentroa × rola: hiru zeregin egunean, eta nahi adina ordu extra.
+// Gaurko txanda. Zentroa × rola: hiru zeregin egunean, eta nahi adina txanda gehigarri.
 // Modulu honek ez du pantailarik ukitzen: hautaketa, hutsak, bolada eta egunkaria.
 const w=s=>s.split(',');
 // Indarguneak. Eguneko zereginek hitz hauek lehenesten dituzte.
 const strongWords={
  0:[['Nola nagoen azaldu',w('min,min egin,eskumutur,belaun,orkatila,puztu,urduri,beldur,lasai,zorabio,eroriko,ibili,bihotz,atseden,alergia')],
-  ['Hitzorduak eta orriak',w('hitzordu,hitzordu-orri,hitzordua aldatu,txanda,ordu,ordutegi,txosten,analisi-emaitza,itxarongela,kontsultategi,harrera,probaren prestaketa')],
+  ['Hitzorduak eta agiriak',w('hitzordu,hitzordu-orri,hitzordua aldatu,txanda,ordu,ordutegi,txosten,analisi-emaitza,itxarongela,kontsultategi,harrera,probaren prestaketa')],
   ['Galdetu eta baimena eman',w('galdetu,ulertu,azaldu,errepikatu,baimen,baimena eman,hizkuntza-lehentasuna,laguntzaile,datuen babes,lagun')]],
  1:[['Azalpen argiak',w('ulertu,azaldu,txosten,txosten mediko,alta-txosten,analisi-emaitza,probaren prestaketa,hitzordu')],
   ['Entzun eta baimena eskatu',w('baimen,arretaz entzun,entzumen,galdetu,konfidentzialtasun,beldur,hizkuntza-lehentasuna,eskumutur')],
-  ['Taldea eta probak',w('talde sanitario,arreta koordinatua,kardiologo,kardiologia,erradiografia,elektrokardiograma,aldagela,txertaketa-egutegi,baraurik,alergia')]],
+  ['Talde-lana eta probak',w('talde sanitario,arreta koordinatua,kardiologo,kardiologia,erradiografia,elektrokardiograma,aldagela,txertaketa-egutegi,baraurik,alergia')]],
  2:[['Sintomak',w('min,min egin,ziztada,urduri,beldur,alergia,neurtu,triaje,elektrokardiograma,galdetu,sukar')],
-  ['Zainketak',w('manta,burko,izara,xaboi,lagundu,baimen,baimena eman,odol-ateratze,odol-lagina,txertaketa,txerto,txertaketa-egutegi,etxeko zainketak,esnatu,itxaron')],
+  ['Zainketak',w('manta,burko,izara,xaboi,lagundu,baimen,baimena eman,odol-ateratze,odol-lagin,txertaketa,txerto,txertaketa-egutegi,etxeko zainketak,esnatu,itxaron')],
   ['Entzun eta txanda eman',w('arretaz entzun,entzumen,errepikatu,txanda-aldaketa,azaldu,ulertu,hizkuntza-lehentasuna,abisatu,talde sanitario,laguntzaile')]],
  3:[['Lekualdaketak',w('gurpil-aulki,ohatila,lekualdatze,eraman,ekarri,makulu,ibili,anbulantzia')],
   ['Pazienteari laguntzea',w('lagundu,atseden hartu,laguntzaile,aulki,manta,izara,burko,eskuoihal')],
@@ -137,7 +138,7 @@ export function streak(state,today){
 // Zeregin baten edukia, gordetako gakotik abiatuta.
 function drill(site,role,word){
  const who=role===22?21:22;
- const others=mix(strengths(role).flatMap(s=>s.words).filter(k=>k!==word&&all[k]),random('d'+word+role)).filter((k,i,a)=>a.indexOf(k)===i).slice(0,2);
+ const others=rivals(word,mix(strengths(role).flatMap(s=>s.words),random('d'+word+role)),all,Object.keys(all));
  return exchange(site.clinic?'localPassage':'passage',who,role,'Gogoratu hitza.','Hitz bat ez zait gogoratzen.|«'+all[word].d+'»|Zein da?',word,others[0],others[1],'Irakurri berriro definizioa.','Hori da! Eskerrik asko.',word)
 }
 export function open(site,role,memory,task){
@@ -317,9 +318,10 @@ export function finishTask(state,memory,site,role,p,task,{missed=[],words=[],sec
 }
 export const rowOf=(state,site,role,p)=>state.log.find(r=>r.id===[routeId(site,role),p.day,p.x].join('/'));
 
-// Erantzutea eta esaldia osatzea txandakatzen dira. Ordu extrak zorrotzagoak dira.
+// Erantzutea eta esaldia osatzea txandakatzen dira. Txanda gehigarriak zorrotzagoak dira.
 export const aids=(extra,build=false)=>({build,explain:extra?2:1,decoys:extra?3:2});
-const tidy=s=>s.replace(/[.,;:]+$/,'');
+// Preserve punctuation and sentence boundaries during composition.
+const tidy=s=>s.trim();
 const bare=s=>s.replace(/[.,;:]+(?=\s|$)/g,'');
 export function chunks(sentence){
  const list=sentence.split(/\s+/).filter(Boolean),n=Math.min(6,list.length);
@@ -341,11 +343,10 @@ export function turnFor(e,role,a,rnd=Math.random){
  const own=x&&a.build?x.zati:!list?side.replies.split('|').map(tidy):chunks(right);
  const build=!list||a.build&&!!own;
  const extra=x&&a.build?x.amu:list?decoys(right,wrong,a.decoys):[];
- return {e,role,list,right,answers:list?side.replies:null,beat:build?'build':'pick',options:list?mix([0,1,2],rnd):[],tried:[],misses:0,last:null,note:'',
+ return {e,role,list,right:build?own.join(' '):right,answers:list?side.replies:null,beat:build?'build':'pick',options:list?mix([0,1,2],rnd):[],tried:[],misses:0,last:null,note:'',
   own,parts:own?mix([...own,...(list?extra:[])].map((text,i)=>({i,text})),rnd):[],placed:[]}
 }
 export function check(turn){
- const said=turn.placed.map(i=>turn.parts.find(p=>p.i===i).text),want=turn.own;
- if(said.join(' ')===want.join(' '))return 'ok';
- return [...said].sort().join('|')===[...want].sort().join('|')?'order':'wrong'
+ if(new Set(turn.placed).size!==turn.placed.length)return 'wrong';
+ return assessOrder(turn.own,turn.placed.map(i=>turn.parts.find(p=>p.i===i)?.text))
 }

@@ -5,7 +5,7 @@ export const dictionary={
   "key": "OS-MAN-F04-003-L003"
  },
  "adierazi": {
-  "d": "Emaitza edo datu batek zerbait jakinaraztea edo erakustea.",
+  "d": "Zerbait hitzez, keinuz edo beste baliabide batez jakinarazi edo erakutsi.",
   "key": "OS-V079"
  },
  "administrari": {
@@ -13,11 +13,11 @@ export const dictionary={
   "key": "OS-G14-D98FAD7437402BDF82"
  },
  "agiri": {
-  "d": "Datuak, egitateak edo baimenak jasotzen dituen idatzizko edo bestelako euskarri ofiziala.",
+  "d": "Datuak, gertakariak edo baimenak jasotzen dituen dokumentua.",
   "key": "OS-W5-012-L019"
  },
  "alaba": {
-  "d": "Guraso batekiko duen ahaidetasunaren arabera izendatzen den emakumezko ondorengoa.",
+  "d": "Neska edo emakumea, bere gurasoekiko ahaidetasunari dagokionez.",
   "key": "OS-W5-013-L005"
  },
  "aldagela": {
@@ -33,11 +33,11 @@ export const dictionary={
   "key": "OS-V099"
  },
  "alergia": {
-  "d": "Sistema immunologikoaren erantzun berezi bati lotutako egoera klinikoa.",
+  "d": "Immunitate-sistemak normalean kaltegarriak ez diren substantzien aurrean izaten duen gehiegizko erreakzioa.",
   "key": "OS-C216"
  },
  "alta eman": {
-  "d": "Ospitaleko egonaldia amaitutzat eman eta pertsonari horren berri eman.",
+  "d": "Pazientearen ospitaleko egonaldia edo arreta-aldia amaitutzat eman.",
   "key": "OS-EMAG003-L001"
  },
  "alta-txosten": {
@@ -49,19 +49,19 @@ export const dictionary={
   "key": "OS-AUTO3K-E40A59B3811029C7"
  },
  "anestesia": {
-  "d": "Sentikortasunaren galera adierazteko medikuntzako terminoa.",
+  "d": "Prozedura mediko batean mina edo beste sentsazio batzuk aldi baterako eragozteko erabiltzen diren tekniken multzoa.",
   "key": "OS-MAN-F04-018-L001"
  },
  "arnasa": {
-  "d": "Arnasa hartzean edo botatzean arnas aparatuan sartzen edo handik ateratzen den airea, adiera honetan.",
+  "d": "Arnastean biriketara sartzen eta handik ateratzen den airea.",
   "key": "OS-MO3-L008"
  },
  "arnasa hartu": {
-  "d": "Airea arnas aparatuan barrura sartzea, arnasketa-prozesuan.",
+  "d": "Airea biriketara sartu. Ohiko hizkeran, arnastu.",
   "key": "OS-C065"
  },
  "arnasestu": {
-  "d": "Arnasa hartzeko zailtasun edo aire-faltaren sentsazioa.",
+  "d": "Arnasa hartzeko zailtasuna edo airerik ezaren sentsazioa.",
   "key": "OS-C139"
  },
  "arnastu": {
@@ -85,7 +85,7 @@ export const dictionary={
   "key": "OS-MO3-L039"
  },
  "azaldu": {
-  "d": "Informazioa argi adierazi edo, beste adieran, agertu.",
+  "d": "Informazioa edo zerbaiten esanahia era argian adierazi.",
   "key": "OS-V066"
  },
  "azterketa": {
@@ -93,7 +93,7 @@ export const dictionary={
   "key": "OS-EMG26-3ADE6B4D0675EE76"
  },
  "aztertu": {
-  "d": "Egoera edo emaitza bat xehetasunez ikertu.",
+  "d": "Pertsona bat, gorputz-atal bat edo beste zerbait arretaz behatu, haren egoera ezagutzeko.",
   "key": "OS-V016"
  },
  "babes": {
@@ -105,7 +105,7 @@ export const dictionary={
   "key": "OS-V097"
  },
  "baimen": {
-  "d": "Ekintza bat egiteko ematen den adostasuna edo baimendutako aukera.",
+  "d": "Norbaiti ekintza bat egiteko ematen zaion onespena.",
   "key": "OS-MO3-L030"
  },
  "baimen informatu": {
@@ -125,7 +125,7 @@ export const dictionary={
   "key": "OS-EMG26-8D2BA4F781FB65BA"
  },
  "belarri": {
-  "d": "Entzumenaren kanpoko atala.",
+  "d": "Entzuteko eta orekari eusteko organoa. Kanpoko atal ikusgaiari ere esaten zaio belarri.",
   "key": "OS-EMG26-2BDA01CA7A6CE60B"
  },
  "belaun": {
@@ -145,7 +145,7 @@ export const dictionary={
   "key": "OS-MO4-L032"
  },
  "beso": {
-  "d": "Sorbaldatik eskura doan goiko gorputz-adarra.",
+  "d": "Goiko gorputz-adarra. Anatomian, sorbaldaren eta ukondoaren arteko zatia.",
   "key": "OS-EMG26-0F549BB8396B7D9D"
  },
  "bideratu": {
@@ -161,7 +161,7 @@ export const dictionary={
   "key": "OS-C079"
  },
  "bihurdura": {
-  "d": "Gorputz-atal bat gehiegi edo modu desegokian bihurritzearen ondoriozko lesioa.",
+  "d": "Giltzadura bat bihurritzean lotailu bat gehiegi luzatzeagatik edo urratzeagatik gertatzen den lesioa.",
   "key": "OS-EMG26-A41B6703EE65971A"
  },
  "bisitari": {
@@ -177,7 +177,7 @@ export const dictionary={
   "key": "OS-EMG26-EE77E42B301B817D"
  },
  "botika": {
-  "d": "Sendagai edo medikamentu baten izendapena, erregistroaren arabera aukeratzen dena.",
+  "d": "Gaixotasunak prebenitzeko edo tratatzeko erabiltzen den sendagaia.",
   "key": "OS-C236"
  },
  "bular": {
@@ -197,7 +197,7 @@ export const dictionary={
   "key": "OS-C062"
  },
  "dosi": {
-  "d": "Administrazio bakoitzerako edo epe jakin baterako zehaztutako medikamentu-kantitatea.",
+  "d": "Aldi bakoitzean edo denbora-tarte jakin batean hartzeko edo emateko zehaztutako sendagai-kantitatea.",
   "key": "OS-C238"
  },
  "ebakuntza": {
@@ -245,7 +245,7 @@ export const dictionary={
   "key": "OS-S26DEC03-0031"
  },
  "erantzun": {
-  "d": "Galdera, dei edo estimulu baten aurrean erantzuna ematea.",
+  "d": "Aditz gisa, galdera egin duenari zerbait esan edo idatzi. Izen gisa, galdera baten ondoren esandakoa edo idatzitakoa.",
   "key": "OS-V048"
  },
  "erizain": {
@@ -273,7 +273,7 @@ export const dictionary={
   "key": "OS-MAN-F05-017-L002"
  },
  "erreklamazio": {
-  "d": "Jasotako zerbitzu edo erabaki bati buruzko desadostasuna eta berrikuspen edo erantzun eskaera adierazteko jarduna edo agiria.",
+  "d": "Jasotako arretarekin ados ez dagoenak erantzuna edo berrikuspena eskatzeko aurkezten duen idazkia.",
   "key": "OS-HAR7-L042"
  },
  "errepikatu": {
@@ -301,7 +301,7 @@ export const dictionary={
   "key": "OS-V052"
  },
  "eskertu": {
-  "d": "Jasotako laguntza, zerbait edo egindakoa aintzat hartu eta eskerrak eman.",
+  "d": "Jasotako laguntza edo norbaitek egindakoa aintzat hartu eta eskerrak eman.",
   "key": "OS-MAN-F06-004-L008"
  },
  "esku": {
@@ -317,11 +317,11 @@ export const dictionary={
   "key": "OS-G14-B9874006F5CB4F7446"
  },
  "esnatu": {
-  "d": "Lo-egoeratik esna-egoerara igarotzea, edo pertsona bat esnaraztea.",
+  "d": "Loalditik irten edo norbait lotik atera.",
   "key": "OS-V049"
  },
  "etzan": {
-  "d": "Gorputza etzanda egoteko moduan jarri.",
+  "d": "Gorputza horizontalean jarri, ohean edo beste gainazal batean.",
   "key": "OS-S26DEC03-0030"
  },
  "ezker": {
@@ -353,7 +353,7 @@ export const dictionary={
   "key": "OS-HAR7-L026"
  },
  "hantura": {
-  "d": "Ehunek lesio edo estimulu baten aurrean duten hanturazko erantzuna.",
+  "d": "Ehunek lesio edo infekzio baten aurrean, besteak beste, izaten duten erreakzioa. Mina, beroa, gorritasuna edo handitua ager daitezke.",
   "key": "OS-C145"
  },
  "harrera": {
@@ -369,11 +369,11 @@ export const dictionary={
   "key": "OS-MO2-L034"
  },
  "haustura": {
-  "d": "Hezur baten jarraitutasuna hausten deneko lesioa.",
+  "d": "Hezur bat osorik edo zati batean apurtzea.",
   "key": "OS-C148"
  },
  "helbide": {
-  "d": "Pertsona edo erakunde bat non dagoen adierazten duten datuak, kalea eta zenbakia barne.",
+  "d": "Pertsona edo erakunde baten kokalekua adierazten duten datuak.",
   "key": "OS-G14-D9805119B519EF7DEE"
  },
  "hezur": {
@@ -433,7 +433,7 @@ export const dictionary={
   "key": "OS-S26DEC02-0031"
  },
  "izen": {
-  "d": "Pertsona bat identifikatzeko erabiltzen den izena, abizenaz bestelakoa, adiera honetan.",
+  "d": "Pertsona bat besteengandik bereizteko erabiltzen den hitza, abizena alde batera utzita.",
   "key": "OS-MAN-F03-011-L001"
  },
  "jakinarazi": {
@@ -441,7 +441,7 @@ export const dictionary={
   "key": "OS-V076"
  },
  "jostura": {
-  "d": "Zauri edo ebaki baten ertzak hariaren edo bestelako materialaren bidez elkartzea.",
+  "d": "Zauri edo ebaki baten ertzak hari edo bestelako material batez elkartzeko prozedura edo haren emaitza.",
   "key": "OS-G14-2106A0201D018B6D55"
  },
  "kardiologia": {
@@ -465,11 +465,11 @@ export const dictionary={
   "key": "OS-C207"
  },
  "kontsulta": {
-  "d": "Paziente batek osasun-profesional batekin duen arreta-topaketa.",
+  "d": "Osasun-profesional batek pazientea artatzeko egiten duen saioa. Pazienteak hartzen dituen gelari ere esaten zaio kontsulta.",
   "key": "OS-MAN-F02-010-L001"
  },
  "kontsultategi": {
-  "d": "Osasun-profesionalak pazienteak hartzen dituen tokia edo tokiko establezimendua.",
+  "d": "Osasun-profesionalak pazienteak hartzen dituen gela edo lokala.",
   "key": "OS-AUTO3K-66118BFB4EB5A418"
  },
  "korridore": {
@@ -477,7 +477,7 @@ export const dictionary={
   "key": "OS-G14-FC47C8CF8031EF0DA3"
  },
  "lagun": {
-  "d": "Pazientearekin batera doan edo harekin egoten den pertsona, sostengua edo konpainia emateko.",
+  "d": "Beste pertsona batekin adiskidetasuna duena edo harekin doana, adieraren arabera.",
   "key": "OS-W5-008-L015"
  },
  "lagundu": {
@@ -489,7 +489,7 @@ export const dictionary={
   "key": "OS-EMG26-94C63B76B235D14A"
  },
  "larrialdi": {
-  "d": "Azkar baloratu edo artatu beharra izan dezakeen egoera sanitarioa.",
+  "d": "Lehenbailehen baloratu edo artatu beharreko osasun-egoera.",
   "key": "OS-C166"
  },
  "larruazal": {
@@ -497,7 +497,7 @@ export const dictionary={
   "key": "OS-EMG26-55D35F7B8E4DE141"
  },
  "lasai": {
-  "d": "Kezka edo urduritasun handirik gabe dagoen edo jarduten duen pertsonaren egoera.",
+  "d": "Kezka edo urduritasun handirik gabe dagoena, edo horrela jokatzen duena. Adizlagun gisa, urduritu gabe.",
   "key": "OS-W5-261207-007"
  },
  "lasaitu": {
@@ -505,7 +505,7 @@ export const dictionary={
   "key": "OS-V068"
  },
  "lepauztai": {
-  "d": "Bularrezurra eta sorbalda lotzen dituen hezur luzanga.",
+  "d": "Bularrezurra eta eskapula lotzen dituen hezur luzanga.",
   "key": "OS-G14-04A4CCB41F1DFDA188"
  },
  "lepo": {
@@ -533,7 +533,7 @@ export const dictionary={
   "key": "OS-C002"
  },
  "min egin": {
-  "d": "Sentsazio fisiko edo emozional mingarria eragin edo pairatu.",
+  "d": "Norbaiti min fisikoa edo emozionala eragin.",
   "key": "OS-G14-F86D770486EB102526"
  },
  "mugitu": {
@@ -553,7 +553,7 @@ export const dictionary={
   "key": "OS-C058"
  },
  "neurtu": {
-  "d": "Parametro kliniko baten balioa zehaztu neurketa bidez.",
+  "d": "Magnitude edo parametro baten balioa unitate egoki batean zehaztu.",
   "key": "OS-V026"
  },
  "ohatila": {
@@ -573,7 +573,7 @@ export const dictionary={
   "key": "OS-G14-D99ACA687CEF809E27"
  },
  "ordu": {
-  "d": "Arreta jasotzeko adostutako unea, hitzorduaren adieran erabiltzen denean.",
+  "d": "Hirurogei minutuko denbora-unitatea. Eguneko une jakin bat ere izan daiteke, adibidez, kontsulta hasteko unea.",
   "key": "OS-HAR7-L052"
  },
  "ordutegi": {
@@ -597,11 +597,11 @@ export const dictionary={
   "key": "OS-C229"
  },
  "ospitale": {
-  "d": "Pazienteak artatzeko osasun-zentroa, ospitaleratze-zerbitzuak izan ditzakeena.",
+  "d": "Pazienteak ospitaleratzeko eta arreta espezializatua emateko prestatutako osasun-zentroa.",
   "key": "OS-MO4-L053"
  },
  "ospitaleratze": {
-  "d": "Pazientea ospitale batean artatua izateko bertan onartzeko ekintza edo gertaera.",
+  "d": "Pazientea ospitale batean onartzea, bertan arreta jasotzeko eta behar den bitartean egoteko.",
   "key": "OS-MAN-F03-009-L001"
  },
  "paziente": {
@@ -613,7 +613,7 @@ export const dictionary={
   "key": "OS-MAN-F04-016-L001"
  },
  "pediatria": {
-  "d": "Haurren eta nerabeen osasuna, garapena eta gaixotasunak aztertzen eta artatzen dituen medikuntzaren arloa.",
+  "d": "Haurren eta nerabeen osasunaz eta garapenaz arduratzen den medikuntzaren arloa.",
   "key": "OS-S26-0001"
  },
  "pisatu": {
@@ -669,11 +669,11 @@ export const dictionary={
   "key": "OS-C009"
  },
  "torax": {
-  "d": "Bihotza eta birikak barne hartzen dituen enborraren goiko barrunbea.",
+  "d": "Enborraren goiko atala, lepoaren eta sabelaren artean dagoena. Barruan bihotza eta birikak daude.",
   "key": "OS-EMG26-74C2708293164F5C"
  },
  "traumatologia": {
-  "d": "Muskulu-eskeleto sistemako lesioak eta gaitzak aztertzen eta artatzen dituen medikuntzako espezialitatea.",
+  "d": "Lokomozio-aparatuko lesioak eta gaitzak aztertzen eta tratatzen dituen medikuntzako espezialitatea.",
   "key": "OS-HAR7-L019"
  },
  "traumatologo": {
@@ -685,15 +685,15 @@ export const dictionary={
   "key": "OS-C135"
  },
  "txanda": {
-  "d": "Kontsultan norbait artatzeko aurrez esleitutako unea edo denbora-tartea.",
+  "d": "Zerbait egiteko norbaiti dagokion unea edo denbora-tartea. Lanean, langile bati dagokion lanaldia. Jokoan, hiru zeregin egiteko aldia.",
   "key": "OS-G14-B0BEDA33F9761E5F6F"
  },
  "txertaketa": {
-  "d": "Gaixotasun baten aurkako erantzun immunitarioa prestatzeko prestakin biologiko bat ematea.",
+  "d": "Txertoa ematea, gorputzak gaixotasun jakin baten aurkako babesa gara dezan.",
   "key": "OS-G14-C1947D35B9E30E10BF"
  },
  "txertaketa-egutegi": {
-  "d": "Adinaren eta osasun-irizpideen arabera txertoak noiz ematea aurreikusten duen plangintza.",
+  "d": "Adinaren eta osasun-irizpideen arabera txerto bakoitza noiz eman behar den zehazten duen egutegia.",
   "key": "OS-S26-0004"
  },
  "txerto": {
@@ -709,7 +709,7 @@ export const dictionary={
   "key": "OS-G14-0424C0F1B474138C4B"
  },
  "ubeldura": {
-  "d": "Kolpe edo beste arrazoi baten ondoren azalean ager daitekeen kolore-aldaketa.",
+  "d": "Azalaren azpiko odol-hodi txikiak haustean ager daitekeen orban morea.",
   "key": "OS-C059"
  },
  "ukondo": {
@@ -717,15 +717,15 @@ export const dictionary={
   "key": "OS-G14-5778CB12CD3943A5D2"
  },
  "ulertu": {
-  "d": "Informazio edo azalpen baten zentzua bereganatu.",
+  "d": "Zerbaiten esanahiaz jabetu.",
   "key": "OS-V069"
  },
  "urduri": {
-  "d": "Lasaitasun txikia edo tentsio emozionala erakusten duen egoera.",
+  "d": "Lasai ez dagoena, kezka edo tentsioa sentitzen duelako.",
   "key": "OS-C232"
  },
  "xiringa": {
-  "d": "Likidoak hartu edo administratzeko erabil daitekeen tresna sanitarioa.",
+  "d": "Likidoak hartu edo emateko tresna, zilindro batez eta enbolo batez osatua.",
   "key": "OS-C250"
  },
  "zaindu": {
@@ -749,7 +749,7 @@ export const dictionary={
   "key": "OS-MAN-F02-006-L009"
  },
  "ziurtagiri": {
-  "d": "Gertakari, egoera edo baldintza bat betetzen dela ziurtatzen duen dokumentua.",
+  "d": "Gertakari, egoera edo baldintza bat egiaztatzen duen agiria.",
   "key": "OS-G14-DEF1E74AF8AF097E65"
  },
  "ziztada": {
@@ -757,7 +757,7 @@ export const dictionary={
   "key": "OS-G14-D739EC13F4252C09A9"
  },
  "zorabio": {
-  "d": "Oreka edo egonkortasuna galtzearen antzeko sentsazio zabala.",
+  "d": "Burua arin duzulako, konortea gal dezakezulako edo oreka galtzen ari zarelako sentsazioa.",
   "key": "OS-C006"
  },
  "zutik": {
@@ -776,7 +776,7 @@ Object.assign(dictionary,{
   "key": "OS-S26F-0040"
  },
  "analitika": {
-  "d": "Odolaren, gernuaren edo beste lagin baten laborategiko azterketa multzoa.",
+  "d": "Laborategian odola, gernua edo beste lagin bat aztertzeko egiten diren proben multzoa.",
   "key": "OS-G14-5A510A4FAFA8BEF147"
  },
  "anbulantzia": {
@@ -800,7 +800,7 @@ Object.assign(dictionary,{
   "key": "OS-G14-DC9273FFDB2AC5B0B6"
  },
  "atseden hartu": {
-  "d": "Atseden hartzea edo jarduera eten eta indarrak berritzea.",
+  "d": "Jarduera eten edo arindu, indarrak berritzeko.",
   "key": "OS-C063"
  },
  "baieztatu": {
@@ -808,7 +808,7 @@ Object.assign(dictionary,{
   "key": "OS-G14-9865631922632C1DB0"
  },
  "baraurik": {
-  "d": "Jan gabe dagoela adierazten duen egoera, proba edo jardueraren testuinguruan.",
+  "d": "Ezer jan gabe, urdaila hutsik.",
   "key": "OS-C053"
  },
  "bazkaldu": {
@@ -820,7 +820,7 @@ Object.assign(dictionary,{
   "key": "OS-G14-40B0B9C7198E6D043A"
  },
  "datuen babes": {
-  "d": "Pertsonen informazioaren erabilera egokia eta pribatutasuna zaintzeko neurriak eta eskubideak.",
+  "d": "Pertsonen datuak behar bezala erabiltzeko eta haien pribatutasuna zaintzeko neurriak eta eskubideak.",
   "key": "OS-G14-586C5011FE1670CDDD"
  },
  "dieta": {
@@ -828,7 +828,7 @@ Object.assign(dictionary,{
   "key": "OS-MO1-L006"
  },
  "egiaztatu": {
-  "d": "Datu edo baldintza bat zuzena dela baieztatzeko aztertzea.",
+  "d": "Datu bat zuzena den edo baldintza bat betetzen den aztertu.",
   "key": "OS-V041"
  },
  "elikagai": {
@@ -844,7 +844,7 @@ Object.assign(dictionary,{
   "key": "OS-HAR7-L040"
  },
  "eroriko": {
-  "d": "Pertsona batek oreka edo euskarria galdu eta erortzearekin lotutako gertaera.",
+  "d": "Oreka edo euskarria galdu eta lurrera erortzea.",
   "key": "OS-C205"
  },
  "erretilu": {
@@ -856,11 +856,11 @@ Object.assign(dictionary,{
   "key": "OS-MAN-F02-010-L002"
  },
  "etxeko ospitalizazioa": {
-  "d": "Ospitaleko mailako arreta pazientearen etxean emateko antolatutako zerbitzua.",
+  "d": "Ospitale-mailako arreta pazientearen etxean emateko antolatutako zerbitzua.",
   "key": "OS-S26E-0077"
  },
  "etxeko zainketak": {
-  "d": "Pazienteak edo haren ingurukoek etxean egiten dituzten osasun-zainketak.",
+  "d": "Pazienteak, ingurukoek edo osasun-profesionalek etxean egiten dituzten zainketak.",
   "key": "OS-S26F-0055"
  },
  "familia-medikua": {
@@ -912,11 +912,11 @@ Object.assign(dictionary,{
   "key": "OS-S26F-0066"
  },
  "identifikazio-eskumuturreko": {
-  "d": "Pazientea identifikatzeko datuak daramatzan eskumuturrean jartzeko elementua.",
+  "d": "Pazientearen identifikazio-datuak dituen eskumuturrekoa.",
   "key": "OS-S26DEC01-0044"
  },
- "identifikazioa egiaztatu": {
-  "d": "Pertsona baten nortasun-datuak eta aurkeztutako agiria bat datozela konprobatu.",
+ "nortasuna egiaztatu": {
+  "d": "Pertsona nor den baieztatu, haren identifikazio-datuak egiaztatuz.",
   "key": "OS-G14-99D45FC291EB8A503B"
  },
  "izara": {
@@ -936,7 +936,7 @@ Object.assign(dictionary,{
   "key": "OS-S26DEC01-0032"
  },
  "komun irisgarri": {
-  "d": "Oztopo gutxirekin sartu eta beharrezko laguntzekin erabil daitekeen bainugela.",
+  "d": "Desgaitasuna duten pertsonek ere segurtasunez eta ahalik eta autonomia handienaz erabiltzeko egokitutako komuna.",
   "key": "OS-G14-8D086FB4D09D9CBB32"
  },
  "komunitateko erizain": {
@@ -944,7 +944,7 @@ Object.assign(dictionary,{
   "key": "OS-G14-CBD8C22667E21970A4"
  },
  "konfidentzialtasun": {
-  "d": "Informazio pribatua baimendu gabeko inori ez zabaltzeko printzipioa.",
+  "d": "Informazio pribatua baimenik ez duen inori ez emateko betebeharra edo printzipioa.",
   "key": "OS-AUTO06-615342269AD95772"
  },
  "laborategi": {
@@ -976,10 +976,10 @@ Object.assign(dictionary,{
   "key": "OS-C011"
  },
  "odol-ateratze": {
-  "d": "Odol-lagin bat eskuratzeko egiten den ateratze-prozedura.",
+  "d": "Azterketa bat egiteko odol-lagina hartzea.",
   "key": "OS-C290"
  },
- "odol-lagina": {
+ "odol-lagin": {
   "d": "Odolaren osagaiak aztertzeko hartzen den odol-kopuru mugatua.",
   "key": "OS-S26D-0074"
  },
@@ -988,7 +988,7 @@ Object.assign(dictionary,{
   "key": "OS-S26DEC01-0042"
  },
  "ohea egin": {
-  "d": "Lo egiteko altzariko arropa kendu, jarri edo txukun antolatu.",
+  "d": "Oheko arropa txukun jarri eta ohea erabiltzeko prest utzi.",
   "key": "OS-G14-DBCAA72F362826D41E"
  },
  "oheko baranda": {
@@ -1008,7 +1008,7 @@ Object.assign(dictionary,{
   "key": "OS-G14-3B129E16EA24958EDB"
  },
  "otordu": {
-  "d": "Jateko egiten den eguneroko aldietako bakoitza.",
+  "d": "Egunean zehar jaten dugun aldietako bakoitza, hala nola gosaria, bazkaria edo afaria.",
   "key": "OS-MO1-L010"
  },
  "premiazko arreta": {
@@ -1016,7 +1016,7 @@ Object.assign(dictionary,{
   "key": "OS-G14-2ADF1D90A57CE2D0D4"
  },
  "probaren prestaketa": {
-  "d": "Azterketa egin aurretik bete beharreko baldintza edo jardueren multzoa.",
+  "d": "Proba egin aurretik bete beharreko jarraibideak eta egin beharreko jarduerak.",
   "key": "OS-S26F-0038"
  },
  "sarrera nagusi": {
@@ -1024,7 +1024,7 @@ Object.assign(dictionary,{
   "key": "OS-AUTO06-708E4860698AF7D1"
  },
  "sukaldari": {
-  "d": "Elikagaiak prestatu eta janaria egiten duen profesionala.",
+  "d": "Janaria prestatzen duen profesionala.",
   "key": "OS-G14-3FA3D3F962CD50FD8D"
  },
  "talde sanitario": {
