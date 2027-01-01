@@ -18,7 +18,7 @@ const head=(title,sub,back)=>'<header class="scHead"><button class="round" data-
 const nine=n=>'<span class="nine" role="img" aria-label="'+n+' / 9 zeregin">'+Array.from({length:9},(_,i)=>'<i'+(i<n?' class="on"':'')+'></i>').join('')+'</span>';
 
 const laps=n=>n?'<span class="laps" title="Osatutako itzuliak: '+n+'">★ '+n+'</span>':'';
-export function startHtml({act,ico},{last,state,memory,day}){
+export function startHtml({act,ico},{last,state,memory,day,endings=0}){
  const n=streak(state,day);
  let main;
  if(last){
@@ -28,7 +28,8 @@ export function startHtml({act,ico},{last,state,memory,day}){
    act('zentroak',ico('Repeat',18)+'Aldatu zentroa edo rola','soft')
  }else main=act('zentroak','<b>'+ico('Play',26)+'Hasi</b>','go stMain');
  return '<div class="stLogo"><img src="art/mark.svg" alt=""><h1>Osa<span>Bizi</span></h1><p>Osasuna euskaraz</p></div>'+
-  '<div class="stCard"><p class="stLine">'+(last&&n?'<span class="streak">'+flame+days(n)+'</span>':'Landu osasun-arloko euskara jolasean. Egin hiru zeregin egunean, bost minutu baino gutxiagoan.')+'</p>'+main+'</div>'
+  '<div class="stCard"><p class="stLine">'+(last&&n?'<span class="streak">'+flame+days(n)+'</span>':'Landu osasun-arloko euskara jolasean. Egin hiru zeregin egunean, bost minutu baino gutxiagoan.')+'</p>'+main+
+  act('adventures',ico('Compass',22)+'<b>Abenturak</b><span>'+endings+' / 16 '+ico('Flag',15)+'</span>','stAdventures')+'</div>'
 }
 export function centresHtml({act,ico},{memory,current}){
  const card=s=>{

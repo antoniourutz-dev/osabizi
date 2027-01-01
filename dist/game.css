@@ -1483,3 +1483,48 @@ button.shiftTask:hover{border-color:#098878}
 .studyActions button{font-size:15px;justify-content:center;min-height:44px}
 [data-view="verbs"] .inside>.answers,[data-view="verbs"] .inside>.use{margin:14px 0}
 [data-view="verbs"] .inside>.wide{margin-top:12px}
+
+/* Abenturak */
+.stAdventures{padding:10px 16px;justify-content:flex-start;gap:10px;background:#e1f4ef;border:1px solid #97cfc3;color:#075851;box-shadow:0 3px #a0cec7;font-size:17px}
+.stAdventures span{display:inline-flex;align-items:center;margin-left:auto;gap:6px;font-size:14px}
+#sheet[data-view="abenturak"]{width:min(900px,95vw);max-height:92dvh;background:#f6faf8}
+.advBanner{display:flex;align-items:center;gap:14px;padding:14px 18px;background:#114a5a;color:white;border-radius:17px}
+.advBanner>svg{color:#ffdc5e;flex:none}
+.advBanner b,.advBanner span{display:block}
+.advBanner b{font-size:18px;color:#ffdf77}
+.advBanner span{font-size:15px;line-height:1.35;margin-top:3px}
+.advShelf .chooseLabel{display:block;margin:14px 0 5px}
+#advSite{width:100%;padding:10px 12px;border:1px solid #aecdc6;border-radius:12px;background:white;color:#133f4d;font:inherit;font-weight:800}
+.advShelf .hintrow{margin:8px 0 13px;font-size:14px;color:#41646b}
+.advElse{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:9px 0 13px;font-size:14px}
+.advGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 12px;padding:1px 0 5px}
+.advCard{display:grid;grid-template-columns:40px 1fr;align-items:start;gap:12px;background:#fff;color:#123e52;border:1px solid #c9dedc;box-shadow:0 3px #c9dedc;text-align:left;border-radius:17px;padding:14px;position:relative;white-space:normal;min-width:0}
+.advCard:focus-visible,#advSite:focus-visible,.stAdventures:focus-visible{outline:3px solid #ce670b;outline-offset:1px}
+.advSymbol{display:grid;place-items:center;width:40px;height:40px;background:#d9f3e7;color:#10675d;border-radius:13px}
+.tone1 .advSymbol{background:#ffedc5;color:#84480c}
+.tone2 .advSymbol{background:#dfedf9;color:#1b598a}
+.tone3 .advSymbol{background:#efe8fa;color:#695091}
+.advText{display:flex;flex-direction:column;align-self:stretch;gap:5px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.advText strong{font-size:18px;padding-right:40px}
+.advText span{font-size:15px;font-weight:600;line-height:1.35}
+.advText small{font-size:13px;font-weight:700;color:#49646c;margin:1px 0 6px}
+.advText b{display:flex;align-items:center;gap:5px;font-size:15px;color:#006658;margin-top:auto}
+.advStars{display:flex;position:absolute;top:15px;right:11px;gap:3px;color:#087669}
+.advOutcome{padding:14px;background:#e4f6ed;border-radius:16px;margin:12px 0 0}
+.advOutcome strong{display:flex;gap:8px;align-items:center;color:#0c6158}
+.advOutcome p{margin:6px 0}
+.advOutcome small{font-size:15px;font-weight:800}
+.fork small{grid-column:1/-1;color:#405f70;font-size:14px}
+@media(max-width:720px){
+ .advGrid{grid-template-columns:minmax(0,1fr)}
+ .advCard{padding:12px 10px;gap:9px}
+ .advBanner{padding:12px;gap:10px}
+ .advText strong{font-size:17px}
+}
+@media(max-height:630px){
+ #screen[data-view=hasiera]{overflow-y:auto;gap:12px}
+ .stLogo{font-size:44px;margin-top:2px}
+ .stCard{padding:12px;gap:8px;margin-bottom:6px;flex-shrink:0;max-height:100%;overflow:auto}
+ .stLine{font-size:15px}
+ #screen .stMain,.stAdventures{padding:9px 12px}
+}

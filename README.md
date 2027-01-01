@@ -2,6 +2,15 @@
 
 Osasun-zentroan, ospitalean eta etxean euskaraz aritzeko jokoa. Elkarrizketak fikziozkoak dira. Jokalariek ezin dute izenik, sintomarik edo historia klinikorik bidali. Arakatzaileak osatutako istorioak, aukeratutako istorioa eta landutako hitzen zerrenda gordetzen ditu gailuan.
 
+## 18 · Abenturak
+
+Hasierako pantailan edo menuan, sakatu **Abenturak** eta aukeratu zentroa. Zortzi abenturak 17 zentroetan daude. Abentura bakoitzean bost solasaldi eta irakurgai bat daude. Bigarren solasaldiaren ondoren, zuk erabakiko duzu zer egin. Bi bideak dira zilegi. Erabakiaren arabera aldatuko dira hurrengo solasaldiak, irakurgaia eta amaiera.
+
+- Zentro bakoitzean hasitako abenturak bereizita gordetzen dira arakatzailean. **Jarraitu** sakatuta, uneko solasaldiaren hasierara itzuliko zara. Amaierak zentro guztietan batera zenbatzen dira. Abentura osatu eta berriro hastean, xehetasun batzuk aldatu egingo dira.
+- Eguneko txandetan beste zortzi egoera labur eta abenturen hasierako solasaldiak ere ager daitezke. Huts egindako hitza hurrengo egunean landuz gero, galdera bera errepikatu beharrean, hitza eta definizioa trukatu daitezke.
+- Gidoiak jokorako idatzi ditugu. Oposikeko egoerak eta Lexikoako aditzak hartu ditugu abiapuntu. Erreferentziak [iturri-zerrendan](source/abenturak-iturriak.json) daude. Orduak adierazteko, ikus [Euskaltzaindiaren gramatika, 16.2.8](https://www.euskaltzaindia.eus/index.php?Itemid=&kodea=160208&lang=eu-ES&mark=sec16.2.8b&option=com_liburuak&task=gramatika).
+- `node source/verify-abenturak.mjs` komandoak 1.088 ibilbide egiaztatzen ditu, zentroak, hasierako rolak, bi bideak eta bi bertsioak gurutzatuta. Urrats bakoitzean, gordetako datuetatik berreraikitzen du solasaldia.
+
 ## 17.1 · Hiztegia eta aditzak
 
 Menuan, hautatu **Hiztegia**. Euskaraz nahiz gaztelaniaz bila dezakezu. **Hitzak landu** aukerak hautatutako gaiko bost hitz proposatzen ditu. **Aditzak landu** aukeran, berriz, bost esaldi osatu behar dira. Lehen saiakeran asmatutakoak bakarrik zenbatzen dira. Aditzaren ariketa bereizita dago, jokalariak hitzaren esanahia ez dakiela ondorioztatu gabe.

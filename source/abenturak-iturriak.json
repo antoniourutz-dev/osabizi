@@ -1,0 +1,93 @@
+{
+  "osahitz_kontsulta_scenarios": {
+    "zorroak": [
+      "OSAHITZ-K2-talk-OS-MAN-F01-EMA-020-L001",
+      "OSAHITZ-K3-talk-006",
+      "OSAHITZ-KONT-OS-MAN-F06-003-L001-01"
+    ],
+    "mezuerdia": [
+      "OSAHITZ-K2-time-OS-MAN-F02-001-L001",
+      "OSAHITZ-K3-talk-030",
+      "OSAHITZ-K3-time-001",
+      "OSAHITZ-K3-time-005",
+      "OSAHITZ-K3-time-007"
+    ],
+    "keinua": [
+      "OSAHITZ-K2-talk-OS-MAN-F01-EMA-020-L001",
+      "OSAHITZ-K2-talk-OS-MAN-F04-004-L001",
+      "OSAHITZ-OS-KONT-HAR-D5-012"
+    ],
+    "tantak": [
+      "OSAHITZ-K2-talk-OS-MAN-F05-LAR-003-L002",
+      "OSAHITZ-KONT-OS-MAN-F05-LAR-003-L001-01",
+      "OSAHITZ-KONT-OS-MAN-F06-GIZ-004-L001-01",
+      "OSAHITZ-OS-KONT-HAR-D5-014"
+    ],
+    "gauerdia": [
+      "OSAHITZ-K2-habits-OS-MAN-F02-004-L007",
+      "OSAHITZ-K2-time-OS-MAN-F05-LAR-007-L002",
+      "OSAHITZ-K3-body-013"
+    ],
+    "koma": [
+      "OSAHITZ-K2-place-OS-MAN-F03-SOL-006-L002",
+      "OSAHITZ-KONT-OS-MAN-F06-003-L001-01",
+      "OSAHITZ-OS-KONT-HAR-D5-011"
+    ],
+    "ateaireki": [
+      "OSAHITZ-K2-talk-OS-MAN-F06-004-L019",
+      "OSAHITZ-K3-talk-026",
+      "OSAHITZ-OS-KONT-MO3-E013"
+    ],
+    "irratsaioa": [
+      "OSAHITZ-K2-talk-OS-MAN-F04-004-L001",
+      "OSAHITZ-K2-talk-OS-MAN-F06-002-L001",
+      "OSAHITZ-OS-KONT-HAR-D5-010"
+    ],
+    "M-001": [
+      "OSAHITZ-OS-KONT-HAR-006"
+    ],
+    "M-002": [
+      "OSAHITZ-OS-KONT-MO2-E001"
+    ],
+    "M-003": [
+      "OSAHITZ-K3-body-014"
+    ],
+    "M-004": [
+      "OSAHITZ-K2-talk-OS-MAN-F01-EMA-020-L001"
+    ],
+    "M-005": [
+      "OSAHITZ-KONT-OS-MAN-F06-GIZ-004-L001-01"
+    ],
+    "M-006": [
+      "OSAHITZ-OS-KONT-HAR-D5-011"
+    ],
+    "M-007": [
+      "OSAHITZ-OS-KONT-HAR-002"
+    ],
+    "M-008": [
+      "OSAHITZ-KONT-OS-MAN-F06-GIZ-004-L001-01"
+    ]
+  },
+  "aditz_adierak": [
+    "adierazi",
+    "argitu",
+    "azaldu",
+    "bereizi",
+    "deitu",
+    "egiaztatu",
+    "ekarri",
+    "eman",
+    "entzun",
+    "erabaki",
+    "erakutsi",
+    "eraman",
+    "erantzun",
+    "errepikatu",
+    "esan",
+    "eskatu",
+    "eskertu",
+    "galdetu",
+    "jakinarazi",
+    "lagundu"
+  ]
+}

@@ -1,5 +1,5 @@
 import {rivals,assessOrder} from './ebaluazioa.mjs';
-import {exchange,rooms,catalogue,makeVisit} from './visits.mjs';
+import {exchange,rooms,catalogue,makeVisit,shortEncounters} from './visits.mjs';
 import {sectors} from './wings.mjs';
 import {situations} from './rounds.mjs';
 import {centre,compatible} from './centres.mjs';
@@ -89,6 +89,7 @@ function visitEntries(site){
    list.push({...talk,reminder:talk.reminder||goal})
   }
  }
+ list.push(...shortEncounters(site.clinic));
  visitTalk.set(c.key,list);return list
 }
 const banks=new Map();
@@ -136,9 +137,12 @@ export function streak(state,today){
 }
 
 // Zeregin baten edukia, gordetako gakotik abiatuta.
-function drill(site,role,word){
+function drill(site,role,word,reverse=false){
  const who=role===22?21:22;
  const others=rivals(word,mix(strengths(role).flatMap(s=>s.words),random('d'+word+role)),all,Object.keys(all));
+ if(reverse)return exchange(site.clinic?'localPassage':'passage',who,role,'Aukeratu definizioa.',
+  'Zer esan nahi du|«'+word+'»|hitzak?',all[word].d,all[others[0]].d,all[others[1]].d,
+  'Zein azalpen dagokio hitz horri?','Orain ulertu dut. Eskerrik asko.',word,{definition:true});
  return exchange(site.clinic?'localPassage':'passage',who,role,'Gogoratu hitza.','Hitz bat ez zait gogoratzen.|«'+all[word].d+'»|Zein da?',word,others[0],others[1],'Irakurri berriro definizioa.','Hori da! Eskerrik asko.',word)
 }
 export function open(site,role,memory,task){
@@ -149,7 +153,7 @@ export function open(site,role,memory,task){
   if(step.e)return {type:'talk',step,entries:[step.e,...follow],who:step.who,place:step.where,strength:strong(step.e)};
   return {type:step.kind,step,entries:follow,place:step.where,title:step.label,strength:role===22?0:-1}
  }
- const e=type==='d'?all[id]&&drill(site,role,id):bank(site,role).get(task.k)?.e;
+ const e=(type==='d'||type==='e')?Object.hasOwn(all,id)&&drill(site,role,id,type==='e'):bank(site,role).get(task.k)?.e;
  return e&&{type:'talk',entries:[e,...follow],who:e.sides[role].to,place:rooms[e.room][1],strength:strong(e)}
 }
 const count=s=>s.split(/\s+/).length;
@@ -230,7 +234,9 @@ function plan(state,memory,site,role,day,extra){
   for(const [word,m] of due.slice(0,max)){
    const other=ranked(b=>b.word===word&&!m.from.includes(b.key))[0];
    const again=other&&!avoid.has(other.key);
-   put({k:again?other.key:'d:'+word,again:word},word,again?other.line:'')
+   // Definizioa galdetu bezperan lema galdetu bada.
+   const drillKey=(latest.has('d:'+word)?'e:':'d:')+word;
+   put({k:again?other.key:drillKey,again:word},word,again?other.line:'')
   }
  };
  const route=max=>{
@@ -341,7 +347,7 @@ export function turnFor(e,role,a,rnd=Math.random){
  const side=e.sides[role],list=Array.isArray(side.replies),x=e.short?.scene;
  const right=list?side.replies[0]:side.replies.split('|').join(' '),wrong=list?side.replies.slice(1):[];
  const own=x&&a.build?x.zati:!list?side.replies.split('|').map(tidy):chunks(right);
- const build=!list||a.build&&!!own;
+ const build=!list||a.build&&!!own&&!e.definition;
  const extra=x&&a.build?x.amu:list?decoys(right,wrong,a.decoys):[];
  return {e,role,list,right:build?own.join(' '):right,answers:list?side.replies:null,beat:build?'build':'pick',options:list?mix([0,1,2],rnd):[],tried:[],misses:0,last:null,note:'',
   own,parts:own?mix([...own,...(list?extra:[])].map((text,i)=>({i,text})),rnd):[],placed:[]}

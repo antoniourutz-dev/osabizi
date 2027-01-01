@@ -1,4 +1,4 @@
-import {cast,model,setTeam,teamIndex} from './actors.mjs?v=17.1';
+import {cast,model,setTeam,teamIndex} from './actors.mjs?v=18';
 const {cos,sin,PI,abs,max,min,round,floor,atan2,hypot}=Math;
 export const clamp=(n,lo,hi)=>max(lo,min(hi,n));
 const a=-PI/8,p=31.5*PI/180,ca=cos(a),sa=sin(a),cp=cos(p),sp=sin(p),cot=cp/sp;

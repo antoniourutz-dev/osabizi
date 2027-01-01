@@ -1,6 +1,7 @@
 // node source/archivo-editorial.mjs > osabizi.json
 // Solo material del juego. No se conecta a la base de datos ni lee partidas.
 import {readFileSync} from 'node:fs';
+import {adventures,moments} from '../dist/abenturak.mjs';
 import {corpus} from './testuak.mjs';
 import {dictionary} from '../dist/words.mjs';
 import {terms,topics,verbs} from '../dist/aberastu.mjs';
@@ -23,6 +24,10 @@ for(const [section,list] of Object.entries(corpus)){
   }else add(section,id,row)
  }
 }
+for(const {make,...spec} of adventures){
+ for(const variant of [0,1])add('abenturak',spec.id+'/'+variant,{...spec,...make(variant===1)})
+}
+for(const [i,row] of moments.entries())add('egunerokoak','M-'+String(i+1).padStart(3,'0'),row);
 for(const [name,list] of Object.entries(topics))add('topics',name,list);
 for(const entry of read('./revision-v17.json'))add('revision_v16',entry.código,entry);
 add('feedback','compare',compareText);

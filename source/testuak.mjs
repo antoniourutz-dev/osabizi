@@ -14,7 +14,7 @@ import {scenes} from '../dist/laburra.mjs';
 import {notices} from '../dist/errotuluak.mjs';
 import {sectors,plans} from '../dist/wings.mjs';
 import {situations} from '../dist/rounds.mjs';
-import {catalogue,makeVisit,rooms} from '../dist/visits.mjs';
+import {catalogue,makeVisit,rooms,shortEncounters} from '../dist/visits.mjs';
 import {centres,compatible,rules} from '../dist/centres.mjs';
 import {campuses} from '../dist/zentroak.mjs';
 import {stepAt,chapterTitles} from '../dist/bidea.mjs';
@@ -47,23 +47,25 @@ const byRoom=new Map();
 const put=(e,room=e.room)=>{const t=talk(e);if(!t)return;const [zone,label]=rooms[room],k=(sectors[zone]?.label||zone)+' · '+label;(byRoom.get(k)||byRoom.set(k,[]).get(k)).push(t)};
 for(const z of Object.keys(sectors))for(const r of jobs)for(const s of situations(z,r))s.forEach(e=>put(e));
 for(const s of campuses)for(const r of jobs)for(let round=0;round<6;round++)for(let i=0;i<9;i++){const e=stepAt(s,r,round,i).e;if(e)put(e)}
+for(const e of shortEncounters(false))put(e);
 out.dialogues=[...byRoom].map(([room,list])=>({room,list}));
 
 // Visits have several endings: draw them many times to see every branch.
 out.visits=[];
 for(const v of catalogue){
- const list=[],extra=new Set();
+ const list=[],extra=new Set(v.adventure?[v.focus]:[]);
  // Forms are taken from one centre of each kind: the rest only change addresses.
  const typical=['ap','tx','sa','out'].map(k=>centres.find(c=>c.kind===k&&compatible(v,c)));
  for(const c of centres)if(compatible(v,c))for(const start of v.start)for(let n=0;n<14;n++){
   let k=n;const rnd=()=>{k=(k*7919+104729)%1000003;return k/1000003};
   const walk=story=>{for(const e of story){
    const t=talk(e);if(t)list.push(t);
+   if(e.outcome)extra.add('Amaiera · '+e.outcome);
    if(typical.includes(c)&&e.document)extra.add('Agiria · '+e.document);
-   if(typical.includes(c))for(const p of e.paper||[]){extra.add(p.title);p.answers.forEach((x,i)=>extra.add((i?'✗ ':'✓ ')+x));if(p.hint)extra.add('Pista · '+p.hint);if(p.text)extra.add(p.text)}
+   if(typical.includes(c))for(const p of e.paper||[]){extra.add(p.title);if(v.adventure)extra.add(p.body);p.answers.forEach((x,i)=>extra.add((i?'✗ ':'✓ ')+x));if(p.hint)extra.add('Pista · '+p.hint);if(p.text)extra.add(p.text)}
    if(e.fork){extra.add(e.fork[0]);for(const [l,r,more] of e.fork[1]){extra.add('Aukera · '+l);if(r)extra.add('Erregistroa · '+r);walk(more||[])}}
   }};
-  walk(makeVisit(v.id,c,start,rnd).story)
+  walk(makeVisit(v.id,c,start,rnd,v.adventure?n%2:undefined).story)
  }
  [...extra].forEach(x=>learn(x.replace(/^(✓|✗|Pista ·|Aukera ·|Agiria ·|Erregistroa ·) /,'')));learn(v.name);learn(v.description);
  out.visits.push({name:v.name,description:v.description,list,extra:[...extra]})
@@ -94,7 +96,7 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
 const ts=createRequire(execSync('npm root -g').toString().trim()+'/x.js')('typescript');
 const css=new Set('soft wide action go opt chip word round utility marker portal help menu full tried done'.split(' '));
 out.ui=[];
-for(const [file,label] of [['hasiera','Pantallas nuevas: inicio, centros, personajes, cierre y diario'],['ebaluazioa','Puntuación y ordenación'],['game','Menú, ayuda, visitas, diccionario y repaso'],['stroll','Paseo libre'],['norabidea','Indicaciones del camino'],['bidea','Itinerario'],['planoa','Plano'],['praktika','Ejercicios de vocabulario'],['berrikusi','Cuaderno de Eneko'],['oheak','Llamadas de cama'],['esaldiak','Tipos de consulta de Eneko'],['wings','Plantas y puertas'],['aholkularitza','Aprender euskera']]){
+for(const [file,label] of [['hasiera','Pantallas nuevas: inicio, centros, personajes, cierre y diario'],['ebaluazioa','Puntuación y ordenación'],['ibilbideak','Aventuras y desenlaces'],['game','Menú, ayuda, visitas, diccionario y repaso'],['stroll','Paseo libre'],['norabidea','Indicaciones del camino'],['bidea','Itinerario'],['planoa','Plano'],['praktika','Ejercicios de vocabulario'],['berrikusi','Cuaderno de Eneko'],['oheak','Llamadas de cama'],['esaldiak','Tipos de consulta de Eneko'],['wings','Plantas y puertas'],['aholkularitza','Aprender euskera']]){
  const src=ts.createSourceFile(file,readFileSync(new URL('../dist/'+file+'.mjs',import.meta.url),'utf8'),ts.ScriptTarget.Latest,true),found=new Set();
  const visit=n=>{
   // The old agenda menu is never shown: the shift lives on the character card.

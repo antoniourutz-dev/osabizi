@@ -23,7 +23,8 @@ export const catalogue=[
  ['dei','Gelara deitu nahi dut',['tx','sa'],[0,2],'Senidea, egoitza eta ohe-zenbakia'],
  ['alta','Etxera itzultzean',['tx','sa'],[0,1],'Alta-txostena eta azken zalantzak']
 ].map(([id,name,kinds,start,description])=>({id,name,kinds,start,description}));
-catalogue.push(...practice);
+import {adventures,buildAdventure,moments,buildScene} from './abenturak.mjs';
+catalogue.push(...practice,...adventures);
 import {extensionRooms} from './wings.mjs';
 export const rooms={...extensionRooms,...moreRooms,
  desk:['ospitalea','Harrera',[-4.83,-.18],[-5.753,-2.62],[-2.56,3.54]],
@@ -100,7 +101,14 @@ function webSteps(change,slot){
  );
  return results
 }
-export function makeVisit(id,c,start,random=Math.random){
+export function shortEncounters(clinic){
+ return moments.map(x=>{
+  const e=buildScene(x,exchange);
+  if(clinic)e.room=localRooms[e.room]||e.room;
+  return e
+ })
+}
+export function makeVisit(id,c,start,random=Math.random,edition){
  const spec=catalogue.find(v=>v.id===id);
  if(!compatible(spec,c)||!spec.start.includes(start))throw Error('Zentroa edo rola ez dator bat.');
  const pick=a=>a[Math.floor(random()*a.length)];
@@ -152,7 +160,8 @@ export function makeVisit(id,c,start,random=Math.random){
  const visit={...spec,centre:c,story,start,first,refs,guide,log:[],changes:0,prefer:first,decisions:[]};
  if(ap)note(null,'araba');else note(null,c.kind==='out'?'out':'araba');
  const variant=pick([0,1,2]);
- if(spec.area)specialtyCase({id,story,visit,say,exchange,note,task,toss,pick});
+ if(spec.adventure)buildAdventure(spec,visit,exchange,edition===undefined?toss():edition===1);
+ else if(spec.area)specialtyCase({id,story,visit,say,exchange,note,task,toss,pick});
  else switch(id){
  case 'eus':{
   note('eus','eus');pref();
