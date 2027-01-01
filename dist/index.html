@@ -8,7 +8,7 @@
 <meta name="description" content="Osasun-arloko euskara, jolasean. Aukeratu zentroa eta rola, eta egin eguneko hiru zereginak bost minutu baino gutxiagoan. 3D jokoa, Osahitzen hiztegiarekin.">
 <link rel="preload" href="fonts/nunito-700Bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="art/eraikinak/parkea.webp" as="image">
-<link rel="stylesheet" href="game.css?v=18">
+<link rel="stylesheet" href="game.css?v=19">
 <link rel="icon" href="art/mark.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="art/icon-192.png">
@@ -44,52 +44,56 @@
 <script type="importmap">
 {
   "imports": {
-    "./eraikinak.mjs": "./eraikinak.mjs?v=18",
-    "./bidea.mjs": "./bidea.mjs?v=18",
-    "./norabidea.mjs": "./norabidea.mjs?v=18",
-    "./zentroak.mjs": "./zentroak.mjs?v=18",
-    "./itxura.mjs": "./itxura.mjs?v=18",
-    "./actors.mjs": "./actors.mjs?v=18",
-    "./aholkularitza.mjs": "./aholkularitza.mjs?v=18",
-    "./ebaluazioa.mjs": "./ebaluazioa.mjs?v=18",
-    "./aurrerapena.mjs": "./aurrerapena.mjs?v=18",
-    "./aberastu.mjs": "./aberastu.mjs?v=18",
-    "./abenturak.mjs": "./abenturak.mjs?v=18",
-    "./ibilbideak.mjs": "./ibilbideak.mjs?v=18",
-    "./eguna.mjs": "./eguna.mjs?v=18",
-    "./hasiera.mjs": "./hasiera.mjs?v=18",
-    "./izenak.mjs": "./izenak.mjs?v=18",
-    "./itzulpenak.mjs": "./itzulpenak.mjs?v=18",
-    "./planoa.mjs": "./planoa.mjs?v=18",
-    "./agertokia.mjs": "./agertokia.mjs?v=18",
-    "./laburra.mjs": "./laburra.mjs?v=18",
-    "./areas.mjs": "./areas.mjs?v=18",
-    "./berrikusi.mjs": "./berrikusi.mjs?v=18",
-    "./centres.mjs": "./centres.mjs?v=18",
-    "./esaldiak.mjs": "./esaldiak.mjs?v=18",
-    "./lankideak.mjs": "./lankideak.mjs?v=18",
-    "./errotuluak.mjs": "./errotuluak.mjs?v=18",
-    "./examples.mjs": "./examples.mjs?v=18",
-    "./icons.mjs": "./icons.mjs?v=18",
-    "./life.mjs": "./life.mjs?v=18",
-    "./map.mjs": "./map.mjs?v=18",
-    "./gidatu.mjs": "./gidatu.mjs?v=18",
-    "./oheak.mjs": "./oheak.mjs?v=18",
-    "./txanda.mjs": "./txanda.mjs?v=18",
-    "./tresnak.mjs": "./tresnak.mjs?v=18",
-    "./praktika.mjs": "./praktika.mjs?v=18",
-    "./topaketak.mjs": "./topaketak.mjs?v=18",
-    "./rounds.mjs": "./rounds.mjs?v=18",
-    "./routine.mjs": "./routine.mjs?v=18",
-    "./stage.mjs": "./stage.mjs?v=18",
-    "./stories.mjs": "./stories.mjs?v=18",
-    "./stroll.mjs": "./stroll.mjs?v=18",
-    "./visits.mjs": "./visits.mjs?v=18",
-    "./wings.mjs": "./wings.mjs?v=18",
-    "./words.mjs": "./words.mjs?v=18",
-    "./workdays.mjs": "./workdays.mjs?v=18"
+    "./hariak.mjs": "./hariak.mjs?v=19",
+    "./jarraipena.mjs": "./jarraipena.mjs?v=19",
+    "./segidak.mjs": "./segidak.mjs?v=19",
+
+    "./eraikinak.mjs": "./eraikinak.mjs?v=19",
+    "./bidea.mjs": "./bidea.mjs?v=19",
+    "./norabidea.mjs": "./norabidea.mjs?v=19",
+    "./zentroak.mjs": "./zentroak.mjs?v=19",
+    "./itxura.mjs": "./itxura.mjs?v=19",
+    "./actors.mjs": "./actors.mjs?v=19",
+    "./aholkularitza.mjs": "./aholkularitza.mjs?v=19",
+    "./ebaluazioa.mjs": "./ebaluazioa.mjs?v=19",
+    "./aurrerapena.mjs": "./aurrerapena.mjs?v=19",
+    "./aberastu.mjs": "./aberastu.mjs?v=19",
+    "./abenturak.mjs": "./abenturak.mjs?v=19",
+    "./ibilbideak.mjs": "./ibilbideak.mjs?v=19",
+    "./eguna.mjs": "./eguna.mjs?v=19",
+    "./hasiera.mjs": "./hasiera.mjs?v=19",
+    "./izenak.mjs": "./izenak.mjs?v=19",
+    "./itzulpenak.mjs": "./itzulpenak.mjs?v=19",
+    "./planoa.mjs": "./planoa.mjs?v=19",
+    "./agertokia.mjs": "./agertokia.mjs?v=19",
+    "./laburra.mjs": "./laburra.mjs?v=19",
+    "./areas.mjs": "./areas.mjs?v=19",
+    "./berrikusi.mjs": "./berrikusi.mjs?v=19",
+    "./centres.mjs": "./centres.mjs?v=19",
+    "./esaldiak.mjs": "./esaldiak.mjs?v=19",
+    "./lankideak.mjs": "./lankideak.mjs?v=19",
+    "./errotuluak.mjs": "./errotuluak.mjs?v=19",
+    "./examples.mjs": "./examples.mjs?v=19",
+    "./icons.mjs": "./icons.mjs?v=19",
+    "./life.mjs": "./life.mjs?v=19",
+    "./map.mjs": "./map.mjs?v=19",
+    "./gidatu.mjs": "./gidatu.mjs?v=19",
+    "./oheak.mjs": "./oheak.mjs?v=19",
+    "./txanda.mjs": "./txanda.mjs?v=19",
+    "./tresnak.mjs": "./tresnak.mjs?v=19",
+    "./praktika.mjs": "./praktika.mjs?v=19",
+    "./topaketak.mjs": "./topaketak.mjs?v=19",
+    "./rounds.mjs": "./rounds.mjs?v=19",
+    "./routine.mjs": "./routine.mjs?v=19",
+    "./stage.mjs": "./stage.mjs?v=19",
+    "./stories.mjs": "./stories.mjs?v=19",
+    "./stroll.mjs": "./stroll.mjs?v=19",
+    "./visits.mjs": "./visits.mjs?v=19",
+    "./wings.mjs": "./wings.mjs?v=19",
+    "./words.mjs": "./words.mjs?v=19",
+    "./workdays.mjs": "./workdays.mjs?v=19"
   }
 }
 </script>
-<script type="module" src="game.mjs?v=18"></script>
+<script type="module" src="game.mjs?v=19"></script>
 </body></html>

@@ -24,6 +24,9 @@ import {errands} from '../dist/routine.mjs';
 import {guidance} from '../dist/aholkularitza.mjs';
 import {themes,jobNames} from '../dist/hasiera.mjs';
 import {strengths} from '../dist/eguna.mjs';
+import {series,chapters} from '../dist/hariak.mjs';
+import {buildScene} from '../dist/abenturak.mjs';
+import {exchange} from '../dist/visits.mjs';
 import {glyphs} from '../dist/icons.mjs';
 
 const seen=new Set(),known=new Set(),name=i=>typeof i==='number'?cast[i][0]:{paper:'Orria',wheel:'Gurpil-aulkia',lift:'Igogailua'}[i]||String(i);
@@ -70,6 +73,13 @@ for(const v of catalogue){
  [...extra].forEach(x=>learn(x.replace(/^(✓|✗|Pista ·|Aukera ·|Agiria ·|Erregistroa ·) /,'')));learn(v.name);learn(v.description);
  out.visits.push({name:v.name,description:v.description,list,extra:[...extra]})
 }
+for(const c of [...Object.values(chapters),...series]){
+ const rows=c.options?[...c.before,c.step,...c.options.map(b=>b.scene)]:[...c.first,...c.second,...c.finals.map(b=>b.scene)];
+ const extra=c.options?[c.fork,...c.options.flatMap(b=>[b.label,b.outcome])]:c.finals.map(z=>z.outcome);
+ const list=rows.map(row=>talk(buildScene(row,exchange))).filter(Boolean);
+ extra.forEach(learn);learn(c.name);
+ out.visits.push({name:c.name,description:c.options?'Jarraipena':'Bi istorioen amaiera',list,extra})
+}
 out.stories=routes.flatMap((r,i)=>r.map(s=>({name:name(i)+' · '+s.name,list:s.story.map(x=>{const right=Array.isArray(x.replies)?x.replies[0]:x.replies.split('|').join(' ');
  const lines=[['q',x.line],['a',right],...(Array.isArray(x.replies)?x.replies.slice(1).map(y=>['x',y]):[]),['r',x.answer],['h',x.hint],['g',x.goal]].filter(l=>l[1]);lines.forEach(l=>learn(l[1]));learn(s.name);return {who:name(x.to)+' → '+name(i),word:x.word,lines}})})));
 out.words=Object.entries({...dictionary,...extraWords}).sort(([a],[b])=>a.localeCompare(b,'eu')).map(([w,x])=>{const row=[w,x.d,x.sample||samples[w]||'',itzulpenak[w]||''];row.forEach(learn);return row});
@@ -96,7 +106,7 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
 const ts=createRequire(execSync('npm root -g').toString().trim()+'/x.js')('typescript');
 const css=new Set('soft wide action go opt chip word round utility marker portal help menu full tried done'.split(' '));
 out.ui=[];
-for(const [file,label] of [['hasiera','Pantallas nuevas: inicio, centros, personajes, cierre y diario'],['ebaluazioa','Puntuación y ordenación'],['ibilbideak','Aventuras y desenlaces'],['game','Menú, ayuda, visitas, diccionario y repaso'],['stroll','Paseo libre'],['norabidea','Indicaciones del camino'],['bidea','Itinerario'],['planoa','Plano'],['praktika','Ejercicios de vocabulario'],['berrikusi','Cuaderno de Eneko'],['oheak','Llamadas de cama'],['esaldiak','Tipos de consulta de Eneko'],['wings','Plantas y puertas'],['aholkularitza','Aprender euskera']]){
+for(const [file,label] of [['hasiera','Pantallas nuevas: inicio, centros, personajes, cierre y diario'],['ebaluazioa','Puntuación y ordenación'],['ibilbideak','Aventuras y desenlaces'],['segidak','Historias conectadas'],['game','Menú, ayuda, visitas, diccionario y repaso'],['stroll','Paseo libre'],['norabidea','Indicaciones del camino'],['bidea','Itinerario'],['planoa','Plano'],['praktika','Ejercicios de vocabulario'],['berrikusi','Cuaderno de Eneko'],['oheak','Llamadas de cama'],['esaldiak','Tipos de consulta de Eneko'],['wings','Plantas y puertas'],['aholkularitza','Aprender euskera']]){
  const src=ts.createSourceFile(file,readFileSync(new URL('../dist/'+file+'.mjs',import.meta.url),'utf8'),ts.ScriptTarget.Latest,true),found=new Set();
  const visit=n=>{
   // The old agenda menu is never shown: the shift lives on the character card.

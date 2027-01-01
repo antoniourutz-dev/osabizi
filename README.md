@@ -2,6 +2,25 @@
 
 Osasun-zentroan, ospitalean eta etxean euskaraz aritzeko jokoa. Elkarrizketak fikziozkoak dira. Jokalariek ezin dute izenik, sintomarik edo historia klinikorik bidali. Arakatzaileak osatutako istorioak, aukeratutako istorioa eta landutako hitzen zerrenda gordetzen ditu gailuan.
 
+## 19 · Istorio lotuak
+
+Sakatu **Istorio lotuak** eta aukeratu zentroa. Istorio bakoitzak bi abiapuntu ditu. Bietako edozeinetatik has zaitezke.
+
+| Istorioa | Lehen abentura | Bigarren abentura |
+| --- | --- | --- |
+| Begi bistan | Bi zorro urdin | Koma baten aldea |
+| Denboraren arrastoak | Mezu erdia | Gauerdiko marra |
+| Uhinetatik pantailara | Keinu bat nahikoa da | Minutu bat irratian |
+| Atearen bi aldeak | Tantaz tanta | Atea berriz irekitzean |
+
+Abentura amaitu eta bi egunera, aurreko erabakia gogoratuko du pertsonaia batek. Jarraipenean beste erabaki bat hartuko duzu. Zentro berean bi jarraipenak bukatu eta hiru egunera irekitzen da azken atala. Bi erabakien araberako lau amaiera daude istorio bakoitzean. Adibidez, astelehenean bi abenturak eta asteazkenean bi jarraipenak osatuz gero, larunbatetik aurrera jokatu ahal izango duzu azken atala.
+
+- Egunak Madrilgo egutegiaren arabera zenbatzen dira. Atalak ez dira iraungitzen. Itzultzean, aukeratu lehengo zentroa. Beste zentro batean zerbait zain baduzu, zerrendaren goialdean ikusiko duzu.
+- Lehen abentura berriz jokatzeak ez du hitzordua aldatzen. Azken atala bukatu ondoren, **Berriro hasi** aukerak beste ibilbide bat hasteko aukera ematen du. Lortutako amaierak kontsultatzeko moduan geratzen dira.
+- 18. bertsioan zentroa eta eguna ez ziren amaierarekin batera gordetzen. **Aurreko bertsioko bidea ekarri** aukerarekin, ordurako lortutako bide bat berreskuratu daiteke. Epea berreskuratutako egunean abiatzen da.
+- Aurrerapena arakatzailean gordetzen da. Beste norbaiten partidak ukitu gabe probatzeko, erabili `?gonbidatua=1`. Gonbidatuaren partidak fitxa horretan bakarrik irauten du. Egun batetik bestera jokatzeko, erabili ohiko helbidea.
+- `dist/hariak.mjs` fitxategian daude gidoiak, `dist/jarraipena.mjs` fitxategian egutegia eta gordetako erabakiak, eta `dist/segidak.mjs` fitxategian istorioen zerrenda. `node source/verify-jarraipena.mjs` komandoak 17 zentroetako bi ordenak, lau erabakiak, ordu-aldaketak, mugimenduak eta solasaldi bakoitzaren berreskurapena egiaztatzen ditu.
+
 ## 18 · Abenturak
 
 Hasierako pantailan edo menuan, sakatu **Abenturak** eta aukeratu zentroa. Zortzi abenturak 17 zentroetan daude. Abentura bakoitzean bost solasaldi eta irakurgai bat daude. Bigarren solasaldiaren ondoren, zuk erabakiko duzu zer egin. Bi bideak dira zilegi. Erabakiaren arabera aldatuko dira hurrengo solasaldiak, irakurgaia eta amaiera.

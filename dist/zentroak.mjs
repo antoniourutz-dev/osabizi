@@ -1,4 +1,4 @@
-import {localLead} from './taldeak.mjs?v=18';
+import {localLead} from './taldeak.mjs?v=19';
 import {units,hospitals} from './centres.mjs';
 
 // The architecture, palette and challenges are fictional. Geographic names

@@ -43,7 +43,7 @@ export const rooms={...extensionRooms,...moreRooms,
  box:['larrialdiak','Larrialdietako boxa',[3.248,-.578],[5.227,-.931],[4.721,3.246]],
  ewait:['larrialdiak','Larrialdietako itxarongela',[-4.52,3.461],[-2.539,3.061],[-6.492,3.71]]
 };
-const localRooms={desk:'localDesk',wait:'localWait',passage:'localPassage',forms:'localForms'};
+export const localRooms={desk:'localDesk',wait:'localWait',passage:'localPassage',forms:'localForms'};
 for(const [common,local] of Object.entries(localRooms))rooms[local]=['auzoa',...rooms[common].slice(1)];
 rooms.localForms=['auzoa','Hitzorduak',[3.686,-.223],[5.387,-.598],[4.331,3.718]];
 Object.assign(localRooms,{consult:'family',nurse:'localNurse'});

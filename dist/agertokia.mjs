@@ -1,4 +1,4 @@
-import {buildPose} from './voxels.mjs?v=18';
+import {buildPose} from './voxels.mjs?v=19';
 
 // Pertsonaiaren aurkezpena. Eszenako gorputz bera da, baina agertoki baten gainean:
 // korrika sartu, salto egin, agurtu eta zain geratzen da. Hatzarekin bira daiteke.

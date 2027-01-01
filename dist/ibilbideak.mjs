@@ -69,7 +69,7 @@ export function shelfHtml({act,ico},sites,current,memory){
  return '<div class="advShelf"><div class="advBanner">'+ico('Compass',32)+'<div><b>Amaierak · '+count+' / '+(adventures.length*2)+'</b>'+
  '<span>Bi bide istorio bakoitzean. Aukeratu bat eta ikusi zer gertatzen den.</span></div></div>'+
  '<label class="chooseLabel" for="advSite">Non jokatuko duzu?</label><select id="advSite">'+options+'</select>'+
- '<p class="hintrow">Aurrerapena zentro bakoitzean gordeko da, arakatzaile honetan.</p>'+resume+'<div class="advGrid">'+cards+'</div></div>'
+ '<p class="hintrow">Aurrerapena zentro bakoitzean gordeko da, arakatzaile honetan.</p>'+act('srSite:'+current.key,ico('BookMarked',17)+'Istorio lotuak · Jarraipenak','soft srLink')+resume+'<div class="advGrid">'+cards+'</div></div>'
 }
 export function endingHtml({act,ico},v,memory){
  const bits=endings(memory,v.id);

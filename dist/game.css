@@ -1528,3 +1528,35 @@ button.shiftTask:hover{border-color:#098878}
  .stLine{font-size:15px}
  #screen .stMain,.stAdventures{padding:9px 12px}
 }
+
+/* Istorio lotuak */
+#screen[data-view=hasiera]{overflow-y:auto}
+.stCard{flex-shrink:0}
+.stSerial{background:#fff1d2;color:#684115;border-color:#e4c57f;box-shadow:0 3px #debb71}
+#sheet[data-view=serial]{width:min(915px,96vw);max-height:92dvh;background:#f4faf8}
+.srLink{width:100%;margin-bottom:14px;font-size:16px}
+.srArc{padding:16px;border:1px solid #c9dedc;border-radius:20px;box-shadow:0 3px #c9dedc;background:white;color:#123e52;line-height:1.35;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.srHead{display:flex;align-items:center;gap:12px}
+.srHead h3{margin:0;font-size:20px;line-height:1.2}
+.srHead div>span,.srLeg small{font-size:14px;color:#405e68;font-weight:700}
+.srArc p{font-size:15px;margin:9px 0}
+.srLeg{border-top:1px solid #dfece7;padding:12px 0}
+.srLeg strong,.srLeg small,.srLeg b{display:block}
+.srLeg strong{font-size:17px}
+.srLeg b{font-size:15px;margin-top:8px}
+.srFinal{background:#e8f5f0;padding:13px;border-radius:14px;margin-top:auto}
+.srFinal strong,.srTime,.srDone{display:flex;align-items:center;gap:7px;color:#005f53}
+.srArc .srTime{color:#80501b;font-weight:750}
+.srTime svg,.srDone svg{flex:none}
+.srArc .srGo,.srMemory button{font-size:15px;min-height:44px;width:100%;margin:9px 0 3px;padding:8px 11px;white-space:normal}
+.srMemory summary,.srHistory summary{cursor:pointer;font-size:14px;font-weight:750;color:#06665f;padding:10px 0 6px}
+.srMemory p{font-size:14px;margin:4px 0 10px}
+.srHistory>.srMemory{padding-left:12px}
+.srArc :focus-visible{outline:3px solid #bb580c;outline-offset:1px}
+@media(max-width:420px){
+ .srArc{padding:13px}
+ .stAdventures{padding:10px;gap:7px;font-size:16px}
+ .stAdventures span{font-size:13px;gap:3px}
+ .srHead h3{font-size:18px}
+}
+@media(max-height:760px){.stCard{padding:14px;gap:9px}.stLogo{margin-top:8px;font-size:52px}.stLine{font-size:15px}}
