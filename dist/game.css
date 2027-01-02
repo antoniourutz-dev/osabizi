@@ -1560,3 +1560,17 @@ button.shiftTask:hover{border-color:#098878}
  .srHead h3{font-size:18px}
 }
 @media(max-height:760px){.stCard{padding:14px;gap:9px}.stLogo{margin-top:8px;font-size:52px}.stLine{font-size:15px}}
+
+/* Ospitaleko egoerak */
+#sheet[data-view=ospitalekoak]{width:min(920px,95vw);max-height:92dvh;background:#f5faf9}
+.hpBoard .tabs{display:grid;grid-template-columns:repeat(2,1fr);margin:14px 0}
+.hpBoard .tab{min-height:44px}
+.hpBoard .srHead{margin-bottom:10px}
+.hpBoard h3{font-size:18px}
+.hpCase{display:flex;flex:1;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 3px;text-align:left;background:transparent;color:#133f4d;border:0;border-top:1px solid #dfece7;white-space:normal;border-radius:0;box-shadow:none}
+.hpCase:hover{background:#edf9f7}
+.hpCase svg{flex:none;color:#08705b}
+.hpCase strong,.hpCase small{display:block;line-height:1.28}
+.hpCase strong{font-size:16px}
+.hpCase small{font-size:14px;font-weight:600;color:#3f5b64;margin-top:3px}
+.hpBoard .srGo{min-height:44px}

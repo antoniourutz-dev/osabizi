@@ -9,9 +9,10 @@ import {apFloor} from './wings.mjs';
 import {stroll} from './stroll.mjs';
 import {areas,collections as baseCollections,practice,firstActor,objects} from './areas.mjs';
 import {cast,original,teamIndex,localNames} from './actors.mjs';
-import {buildPose,rw,rh,dress} from './voxels.mjs?v=19';
+import {buildPose,rw,rh,dress} from './voxels.mjs?v=20';
 import {Stage,project,clamp} from './stage.mjs';
 import {rooms,draw,catalogue} from './visits.mjs';
+import {hospitalHtml,units as hospitalUnits} from './ospitalean.mjs';
 import {adventures} from './abenturak.mjs';
 import {arrivals,readSerial,episode as linkedEpisode,schedule,newRound,saveEpisode,finishEpisode,findSeries} from './jarraipena.mjs';
 import {seriesHtml,afterStory,storyLink} from './segidak.mjs';
@@ -66,7 +67,7 @@ const target=k=>typeof k==='number'?actors[k]:places[k];
 // Keep Eneko's original studio portrait in every centre.
 const faces=new Map();
 function portraitUrl(id,card=false){
- if(!teamIndex||id===22)return 'art/p'+id+'.webp'+(id===22?'?v=19':'');
+ if(!teamIndex||id===22)return 'art/p'+id+'.webp'+(id===22?'?v=20':'');
  const key=teamIndex+':'+id+':'+Number(card);
  if(faces.has(key))return faces.get(key);
  const pose=buildPose(id,-4,-1,0,false,false,0);
@@ -146,15 +147,16 @@ function journal(ending=false){
  const played=v.log.map(({entry:e,player,docs,choice},j)=>'<details class="trace"><summary>'+portrait(player)+'<span>'+rooms[e.room][1]+'<small>'+cast[e.people[0]][0]+' · '+cast[e.people[1]][0]+'</small></span>'+ico('CircleCheck',20)+'</summary><p><b>'+cast[e.people[0]][0]+'</b> · '+e.q+'</p><p><b>'+cast[e.people[1]][0]+'</b> · '+e.a+'</p>'+(choice?'<p>'+choice+'</p>':'')+(docs.length?'<ol>'+docs.map(d=>'<li>'+d+'</li>').join('')+'</ol>':'')+'</details>').join('');
  const links=new Map([[c.url,c.name],...[...v.refs].map(k=>sources[k]).map(([a,b])=>[b,a])]);
  const intro=ending?'<div class="win">'+ico('Trophy',34)+'<div><h3>'+v.name+'</h3><span>'+v.log.length+' elkarrizketa · '+new Set(v.log.map(r=>r.entry.room)).size+' gune · '+v.changes+' rol-aldaketa</span></div></div>'+
-  (v.adventure?afterStory(kit,prefs.serial,v,today())+(v.serial?'':endingHtml(kit,v,prefs.adventures)):act('fresh',ico('Shuffle',20)+'Beste bisita bat','action wide')+act('areas',ico('Stethoscope',19)+'Espezialitateak','soft wide')+act('catalog',ico('MapPin',19)+'Zentroa eta bisita aukeratu','soft wide')):'';
+  (v.hospital?act('hospital:'+c.key,ico('Hospital',19)+'Ospitaleko egoerak','action wide')+act('case:'+v.id,ico('Repeat',19)+'Berriro jokatu','soft wide'):v.adventure?afterStory(kit,prefs.serial,v,today())+(v.serial?'':endingHtml(kit,v,prefs.adventures)):act('fresh',ico('Shuffle',20)+'Beste bisita bat','action wide')+act('areas',ico('Stethoscope',19)+'Espezialitateak','soft wide')+act('catalog',ico('MapPin',19)+'Zentroa eta bisita aukeratu','soft wide')):'';
  const details=green('ListChecks','Bisitaren egunkaria · '+v.log.length+' / '+(v.pages||v.story.length))+played+
  (!ending?'<p class="now">'+ico('MapPin',16)+' Orain · '+roomInfo()[1]+'</p>':'');
  const how=[...v.guide].map(k=>'<p class="guideText">'+rules[k]+'</p>').join('');
  const learned=[...new Set(v.log.map(r=>r.entry.word))];
  const recap=learned.length?'<h3 class="refHead">Bisitan landutako hitzak</h3><div class="collection">'+learned.map(w=>act('fromLog:'+w,w,'word')).join('')+'</div>':'';
+ const sourceNote='2026ko abenduaren 30ean kontsultatuta. Hizkuntza lantzeko simulazioa. Eszenak, pertsonaiak, planoak eta elkarrizketak asmatuak dira. Ez da osasun-aholkularitza. Ez da daturik edo eskaerarik bidaltzen. Egiaztatu uneko argibideak zure zentroan.';
  const html=intro+infoBox(c)+details+recap+(how?'<h3 class="refHead">Izapideak eta zerbitzuak</h3>'+how:'')+
  '<h3 class="refHead">Iturri ofizialak</h3>'+[...links].map(([url,name])=>link(name,url)).join('')+
- '<p class="note">2026ko abenduaren 30ean kontsultatuta. Hizkuntza lantzeko simulazioa. Eszenak, pertsonaiak, planoak eta elkarrizketak asmatuak dira. Ez da osasun-aholkularitza. Ez da daturik edo eskaerarik bidaltzen. Egiaztatu uneko argibideak zure zentroan.</p>'+
+ '<p class="note">'+(v.hospital?sourceNote.replace('2026ko abenduaren 30ean','2027ko urtarrilaren 2an'):sourceNote)+'</p>'+
  (ending?act('roles',ico('House',18)+'Hasierara','soft wide'):act('close',ico('Play',17)+'Jokatzen jarraitu','action wide'));
  show(ending?(v.adventure?'Abentura osatuta!':'Bisita osatuta!'):v.name,html,ending?'completed':'journal')
 }
@@ -203,6 +205,11 @@ function speedButton(){
 }
 
 
+function hospitalMenu(key=chosenSite){
+ chosenSite=['sa','tx'].includes(key)?key:activeSite(false).key;
+ show('Ospitaleko egoerak',hospitalHtml(kit,chosenSite,prefs.done),'ospitalekoak')
+}
+const unitKey=word=>Object.keys(collections).find(k=>k.startsWith('unit')&&collections[k][1].includes(word))||'';
 function browse(site=chosenSite,kind=selectedKind){
  chosenSite=site;selectedKind=kind;
  const c=centre(site);
@@ -220,6 +227,7 @@ function browse(site=chosenSite,kind=selectedKind){
  show('Zentroa eta bisita','<label class="chooseLabel" for="site">Jokalekua · Vitoria-Gasteiz</label><select id="site">'+list(hospitals,'Arabako Unibertsitate Ospitalea')+list(units,'Lehen mailako arreta')+'</select>'+
  '<p class="address">'+ico('MapPin',16)+c.address+'</p>'+
  '<div class="tabs">'+tab('all','Denak')+tab('admin','Pazientearen arreta')+tab('people','Egunerokoa')+'</div>'+
+ (['tx','sa'].includes(site)?act('hospital:'+site,ico('Hospital',21)+'Ospitaleko egoerak','soft srLink'):'')+
  act('eneko:'+(c.kind==='ap'?'ap':'h'),portrait(22)+'<span><strong>Eneko · Euskara-teknikaria</strong><small>Libre ibili eta kartelak berrikusi</small></span>'+ico('Play',19),'episode techEntry')+
  '<p class="hintrow">Hasierako pertsonaia ageri da. Bisitan zehar alda dezakezu.</p>'+items+
  '<p class="note">Simulazioa · Ez da izapiderik egiten. '+(c.kind==='ap'?'Arabako ESIko osasun-zentroetarako urrats orokorrak.':'Jokorako asmatu ditugu guneak.')+'</p>'+
@@ -517,9 +525,9 @@ function receipt(){
 function paperView(){
  const task=node().paper[paper.i],done=paper.ok;
  const opts=paper.order.map((n,j)=>act('form:'+n,'<span>'+(j+1)+'</span>'+task.answers[n],'opt'+(paper.tried.includes(n)?' tried':''))).join('');
- const body=done?'<div class="correct">'+ico('CircleCheck',21)+task.answers[0]+'</div>'+(live.adventure?'<p class="languageNote">'+task.hint+'</p>':'')+act('paperNext',paper.i+1===node().paper.length?'Ariketa amaitu':'Hurrengoa','action wide'):
+ const body=done?'<div class="correct">'+ico('CircleCheck',21)+task.answers[0]+'</div>'+(live.adventure||live.hospital?'<p class="languageNote">'+task.hint+'</p>':'')+act('paperNext',paper.i+1===node().paper.length?'Ariketa amaitu':'Hurrengoa','action wide'):
  '<div class="answers">'+opts+'</div>'+(paper.tried.length?'<div class="explain">'+ico('Lightbulb',18)+task.hint+'</div>':'');
- panel.innerHTML='<section class="board talk live">'+introBar()+'<div class="paperTitle">'+ico('ClipboardCheck',23)+'<div><strong>'+node().document+'</strong><small>Simulazioa · '+(paper.i+1)+' / '+node().paper.length+'</small></div></div>'+(live.adventure?'':'<h3>'+task.title+'</h3>')+'<p class="formText">'+task.body+'</p>'+body+'</section>'
+ panel.innerHTML='<section class="board talk live">'+introBar()+'<div class="paperTitle">'+ico('ClipboardCheck',23)+'<div><strong>'+node().document+'</strong><small>Simulazioa · '+(paper.i+1)+' / '+node().paper.length+'</small></div></div>'+(live.adventure||live.hospital?'':'<h3>'+task.title+'</h3>')+'<p class="formText">'+task.body+'</p>'+body+'</section>'
 }
 function paperStep(n=0){
  if(n===node().paper.length){return proceedLive()}
@@ -676,7 +684,7 @@ function options(){
  const walk=guided&&tour.guided.site;
  const items=run?tile('plano','Map','Planoa')+tile('zentroak','MapPin','Aldatu zentroa')+tile('rolak','Users','Aldatu pertsonaia')+tile('libre','Footprints','Libre ibili'):
   guided?tile('centres','MapPin','Aldatu zentroa')+tile('toFree','Footprints','Libre ibili')+(!live&&walk?tile('wroles','Users','Aldatu pertsonaia'):tile('rolak','Users','Aldatu pertsonaia')):
-  tile('adventures','Compass','Abenturak')+tile('serial','BookMarked','Istorio lotuak')+(lastPlayed()?tile('libre','Footprints','Libre ibili'):'')+tile('catalog','MessagesSquare','Bisita aukeratu')+tile('areas','Stethoscope','Espezialitateak')+tile('admin','HandHeart','Pazientearen arreta');
+  tile('hospital','Hospital','Ospitaleko egoerak')+tile('adventures','Compass','Abenturak')+tile('serial','BookMarked','Istorio lotuak')+(lastPlayed()?tile('libre','Footprints','Libre ibili'):'')+tile('catalog','MessagesSquare','Bisita aukeratu')+tile('areas','Stethoscope','Espezialitateak')+tile('admin','HandHeart','Pazientearen arreta');
  show('Menua',(run||guided&&tour.guided.kind!=='end'?act('close',ico('Play',19)+'Jarraitu','action wide'):'')+
   '<div class="optionList">'+items+tile('egunkaria','NotebookPen','Egunkaria')+tile('book','BookOpen','Hiztegia')+(prefs.egun.phrases.length?tile('esaldiak','MessageCircle','Nire esaldiak'):'')+tile('help','CircleHelp','Nola jokatu?')+(menu()?'':tile('hasiera','House','Hasierara'))+'</div>','options')
 }
@@ -1066,6 +1074,7 @@ function glossary(){
  const topics='<select id="topicSelect" aria-label="Hiztegiko gaia"><option value="">Hitz guztiak · '+total()+'</option>'+options+'</select>';
  show('Hiztegia','<div class="lex"><div class="overline">'+ico('BookOpen',18)+' Hiztegia · '+count+' / '+total()+' hitz bilduta</div><div class="progress"><span style="width:'+100*count/total()+'%"></span></div>'+
  topics+'<div class="studyActions">'+act('review',ico('GraduationCap',20)+'Hitzak landu','action')+act('verbs',ico('BookOpen',18)+'Aditzak landu','soft')+'</div>'+
+ ((menu()||mode==='end')&&hospitalUnits.some(g=>g.words===collections[bookTopic]?.[1])?act('hospital:'+chosenSite,ico('Hospital',18)+'Ospitaleko egoerak','soft wide'):'')+
  (bookArea?act('area:'+bookArea,ico('ChevronLeft',18)+areas[bookArea][1],'soft wide'):'')+
  '<label class="study">'+ico('Search',19)+'<input type="search" id="searchBox" aria-label="Bilatu hitza" placeholder="Bilatu euskaraz edo gaztelaniaz…" autocomplete="off"></label><ul id="wordList"></ul></div>','book');
  $('topicSelect').onchange=e=>{bookTopic=e.target.value;lookup='';$('searchBox').value='';showList()};
@@ -1177,6 +1186,11 @@ function doCmd(cmd,el){
  }
  case 'confirmRound':if(newRound(prefs.serial,centre(chosenSite),key,today()))save();serialShelf(chosenSite);break;
  case 'filter':browse(chosenSite,key);break;
+ case 'hospital':hospitalMenu(key);break;
+ case 'hospitalWords':{
+  const group=hospitalUnits[n];if(!group)break;
+  bookArea='';bookTopic=unitKey(group.words[0]);lookup='';glossary();break
+ }
  case 'case':startLive(key);break;
  case 'flip':flip();break;
  case 'log':journal();break;
@@ -1198,7 +1212,7 @@ function doCmd(cmd,el){
  case 'skip':fastForward();break;
  case 'fromLog':wordView(key,'resumeLog');break;
  case 'resumeLog':journal(mode==='end');break;
- case 'book':bookArea='';bookTopic=live?(areas[node().room]?node().room:live.area||(['rights','desk','forms','localForms','localDesk'].includes(node().room)?'admin':'')):'';lookup='';glossary();break;
+ case 'book':bookArea='';bookTopic=live?.hospital?unitKey(node().word):live?(areas[node().room]?node().room:live.area||(['rights','desk','forms','localForms','localDesk'].includes(node().room)?'admin':'')):'';lookup='';glossary();break;
  case 'areaBook':bookArea=bookTopic=key;lookup='';glossary();break;
  case 'returnBook':glossary();break;
  case 'verbs':verbSession=verbRound(shuffle);showVerbs();break;
@@ -1512,6 +1526,7 @@ try{
   camera(1);if(!pausedWorld)stage.render(onFloor(actors),role,0,true,effects);$('loading').hidden=true
  }
  ready=true;requestAnimationFrame(animate);
+ if(menu()&&view==='hasiera'&&params.get('atal')==='ospitalea')hospitalMenu();
  if(!document.hidden)backupTimer=setTimeout(supportWalk,96)
 }catch(e){
  $('loading').innerHTML='<strong>Ezin izan da ospitalea ireki.</strong><button class="action" id="reload">Saiatu berriro</button>';

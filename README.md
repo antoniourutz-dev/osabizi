@@ -2,6 +2,21 @@
 
 Osasun-zentroan, ospitalean eta etxean euskaraz aritzeko jokoa. Elkarrizketak fikziozkoak dira. Jokalariek ezin dute izenik, sintomarik edo historia klinikorik bidali. Arakatzaileak osatutako istorioak, aukeratutako istorioa eta landutako hitzen zerrenda gordetzen ditu gailuan.
 
+## 20 · Ospitaleko egoerak
+
+Sartu [Ospitaleko egoerak](https://osabizi.vercel.app/?atal=ospitalea) atalean eta aukeratu Txagorritxu edo Santiago. Sei gai daude. Gai bakoitzean bi bisita eta zortzi hitzeko hiztegia dituzu. Elkarrizketa bakoitzean bi roletako bat har dezakezu. Bisita amaitzeko, irakurri ohar laburra eta erantzun galderari.
+
+- Ospitaleko egonaldian, nola eskatu jaikitzeko laguntza edo bakarka hitz egiteko tarte bat?
+- Farmazian eta erizaintzako kontsultan, nola argitu bi agiriren arteko aldea edo erakutsi inhalagailua nola erabiltzen duzun?
+- Kirurgian, nola bereizi suspertze-gelara igarotzea eta alta jasotzea? Nola azaldu zaurian zer aldatu den?
+- Erradiologian eta kardiologian, zer datu egiaztatu behar dira eta zer adierazten du erregistro bakoitzak?
+- Fisioterapian, nola azaldu lehen zer egiten zenuen edo ariketa bati buruz zer zalantza duzun?
+- Laginak eta neurketak egiteko garaian, zer egin datuak bat ez badatoz? Nola bereizi arnas-maiztasuna eta oxigeno-saturazioa?
+
+Ospitaleko 48 elkarrizketak dagozkien rolen eguneko txandetan ere ager daitezke. Hiztegi berria eta aditz laguntzaileak lantzeko hamar ariketa berriak zentro guztietan daude eskuragarri. Hitzak eta aditzak lantzeko, Oposik eta Lexikoa erabili ditugu. Elkarrizketak, adibideak eta galderak jokorako sortu ditugu. Zerbitzuak eta gelak simulatuak dira. Ez dute egoitza bakoitzeko benetako banaketa adierazten.
+
+Iturriak bisitaren egunkarian kontsulta daitezke, besteak beste [Arabako ESIko zerbitzu-zorroa](https://www.osakidetza.euskadi.eus/arabako-esia-zerbitzu-zorroa/webosk00-arabacon/eu/) eta [OSATEKeko harrera-gida](https://www.osakidetza.euskadi.eus/contenidos/informacion/osk_ostk_uso_euskera_osatek/eu_def/adjuntos/harrera-gida-Osatek-zentroetan-bertsio-eguneratua.pdf#page=21).
+
 ## 19 · Istorio lotuak
 
 Sakatu **Istorio lotuak** eta aukeratu zentroa. Istorio bakoitzak bi abiapuntu ditu. Bietako edozeinetatik has zaitezke.

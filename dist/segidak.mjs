@@ -2,7 +2,7 @@ import {series,chapters} from './hariak.mjs';
 import {book,findSeries,arc,status,arrivals} from './jarraipena.mjs';
 import {mark} from './ibilbideak.mjs';
 import {original} from './actors.mjs';
-import {roster} from './taldeak.mjs?v=19';
+import {roster} from './taldeak.mjs?v=20';
 
 const months='urtarrilak otsailak martxoak apirilak maiatzak ekainak uztailak abuztuak irailak urriak azaroak abenduak'.split(' ');
 export function when(d){

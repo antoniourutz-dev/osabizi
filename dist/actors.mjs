@@ -1,4 +1,4 @@
-import {roster,nameMap,wardNames} from './taldeak.mjs?v=19';
+import {roster,nameMap,wardNames} from './taldeak.mjs?v=20';
 // Local coordinates are in metres. +Y is up, +Z is the actor's front.
 export const cast=[
  ['Ane','Pazientea','ffc094','863c24','ffb621','4474a3','ffe5a0'],

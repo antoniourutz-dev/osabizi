@@ -1,6 +1,13 @@
 // Definizio bererako erantzun baliagarriak izan daitezke. Bi lemak gorde,
 // baina ez jarri elkarren aurka, ezta bi distraktore gisa ere.
 const pairs=[
+ ['ohe','ohe artikulatu'],['komun','komun irisgarri'],['entzumen','entzumen-galera'],
+ ['eserleku','besaulki'],['besaulki','aulki'],['jaiki','esnatu'],['bastoi','makulu'],
+ ['alta-txosten','tratamendu-orri'],['tratamendu-orri','mediku-errezeta'],['baimen-orri','baimen informatu'],
+ ['arnastu','inhalatu'],['arnasa hartu','inhalatu'],['elektrokardiografo','elektrokardiograma'],
+ ['lagin','gernu-lagin'],['laborategi','laborategi kliniko'],['konprimatu','kapsula'],
+ ['protesi','aldakako protesi'],['ebakuntzako zauri','zauri'],['oxigeno','oxigeno-saturazio'],
+ ['bihotz-maiztasun','bihotz-erritmo'],['errehabilitazio','errehabilitazio-saio'],
  ['azal','larruazal'],['botika','sendagai'],['gihar','muskulu'],
  ['lagun','laguntzaile'],['mediku','sendagile'],['hanka','zango'],
  ['arnastu','arnasa hartu'],['erradiografia','plaka'],['belarri','entzumen'],
@@ -14,6 +21,9 @@ const pairs=[
  ['min','min egin'],['txerto','txertaketa'],['hantura','puztu']
 ];
 export const aliases={
+ 'eskaner':['TAC','TC','tomografia konputarizatu'],'erresonantzia magnetiko':['RM','RMN'],
+ 'bastoi':['makila'],'oxigeno-saturazio':['SpO₂','SpO2'],'konprimatu':['pastilla'],
+ 'printzipio aktibo':['osagai aktibo'],
  'hatz lodi':['erpuru'],'talde sanitario':['osasun-talde'],'tentsio arterial':['odol-presio'],
  'nortasuna egiaztatu':['identifikazioa egiaztatu'],'odol-lagin':['odol-lagina']
 };

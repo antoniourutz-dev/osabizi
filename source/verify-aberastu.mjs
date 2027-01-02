@@ -8,10 +8,10 @@ import {matchesWord,rivals} from '../dist/ebaluazioa.mjs';
 import {open} from '../dist/eguna.mjs';
 import {campuses} from '../dist/zentroak.mjs';
 const all={...dictionary,...extraWords};
-assert.equal(Object.keys(all).length,347);
-assert.equal(Object.keys(topics).length,8);
+assert.equal(Object.keys(all).length,395);
+assert.equal(Object.keys(topics).length,14);
 assert.deepEqual(Object.values(topics).flat().sort(),Object.keys(terms).sort());
-assert.equal(new Set(Object.values(terms).map(v=>v.key)).size,64);
+assert.equal(new Set(Object.values(terms).map(v=>v.key)).size,112);
 for(const list of Object.values(topics)){
  assert.equal(list.length,8);
  for(const k of list){
@@ -32,7 +32,7 @@ for(const s of campuses)for(const r of [22,0,1,2,3,4,5])for(const w of Object.ke
  assert(v.every(k=>all[k]));attempts++
 }
 const blocks=Object.keys(verbs),act=(k,label)=>'<button>'+label+'</button>';
-assert.equal(blocks.length,20);
+assert.equal(blocks.length,30);
 for(let start=0;start<blocks.length;start+=5){
  for(const misses of [0,1,2]){
   const round=verbRound(keys=>[...keys].reverse(),blocks.slice(start,start+5));

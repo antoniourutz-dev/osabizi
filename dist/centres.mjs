@@ -3,6 +3,10 @@ const os='https://www.osakidetza.euskadi.eus/';
 const osi=path=>os+path+'/webosk00-arabacon/eu/';
 const info=path=>os+path+'/webosk00-oskcon/eu/';
 export const sources={
+ osatek:['OSATEK · Harrera-gida',os+'contenidos/informacion/osk_ostk_uso_euskera_osatek/eu_def/adjuntos/harrera-gida-Osatek-zentroetan-bertsio-eguneratua.pdf#page=21'],
+ micro:['Osakidetza · Mikrobiologiako laginak',os+'informacion/publicaciones/webosk00-oskcon/es/adjuntos/Protocolo42MuestrasMicrobiologia.pdf'],
+ ecg:['MedlinePlus · Elektrokardiograma','https://medlineplus.gov/spanish/ency/article/003868.htm'],
+ oximetry:['MedlinePlus · Pultsioximetria','https://medlineplus.gov/spanish/pruebas-de-laboratorio/pulsioximetria/'],
  carpeta:['Osakidetza · Osasun Karpeta',info('informazioa/osasun-karpeta')],
  portfolio:['Arabako ESIa · Zerbitzu-zorroa',osi('arabako-esia-zerbitzu-zorroa')],
  vaccine:['Osakidetza · Haurrak eta txertoak',os+'contenidos/informacion/osk_osaesk_recien_nacio/eu_def/adjuntos/txertoak/01_Hoja-6-Vacunas_EU.pdf'],

@@ -24,7 +24,8 @@ export const catalogue=[
  ['alta','Etxera itzultzean',['tx','sa'],[0,1],'Alta-txostena eta azken zalantzak']
 ].map(([id,name,kinds,start,description])=>({id,name,kinds,start,description}));
 import {adventures,buildAdventure,moments,buildScene} from './abenturak.mjs';
-catalogue.push(...practice,...adventures);
+import {cases as hospitalCases,hospitalVisit} from './ospitalean.mjs';
+catalogue.push(...practice,...adventures,...hospitalCases);
 import {extensionRooms} from './wings.mjs';
 export const rooms={...extensionRooms,...moreRooms,
  desk:['ospitalea','Harrera',[-4.83,-.18],[-5.753,-2.62],[-2.56,3.54]],
@@ -161,6 +162,7 @@ export function makeVisit(id,c,start,random=Math.random,edition){
  if(ap)note(null,'araba');else note(null,c.kind==='out'?'out':'araba');
  const variant=pick([0,1,2]);
  if(spec.adventure)buildAdventure(spec,visit,exchange,edition===undefined?toss():edition===1);
+ else if(spec.hospital){hospitalVisit(visit,exchange);refs.add('portfolio')}
  else if(spec.area)specialtyCase({id,story,visit,say,exchange,note,task,toss,pick});
  else switch(id){
  case 'eus':{

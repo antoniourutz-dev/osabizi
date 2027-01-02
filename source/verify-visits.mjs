@@ -99,7 +99,8 @@ console.log({catalogue:catalogue.length,centres:centres.length,matches:combos.si
 
 assert.equal(catalogue.length,new Set(catalogue.map(v=>v.id)).size);
 assert(existsSync('dist/art/autoa.webp'));
-assert.equal(places.size,38);
+assert.equal(places.size,40);
+assert(places.has('pharmacy')&&places.has('physio'));
 for(const campus of ['ap','hospital'])for(let role=0;role<6;role++){
  const history={[role]:[]},matches=k=>(campus==='ap')===(k==='ap');
  const expected=catalogue.filter(v=>v.start.includes(role)&&v.kinds.some(matches)&&

@@ -65,7 +65,7 @@ for(const v of catalogue){
    const t=talk(e);if(t)list.push(t);
    if(e.outcome)extra.add('Amaiera · '+e.outcome);
    if(typical.includes(c)&&e.document)extra.add('Agiria · '+e.document);
-   if(typical.includes(c))for(const p of e.paper||[]){extra.add(p.title);if(v.adventure)extra.add(p.body);p.answers.forEach((x,i)=>extra.add((i?'✗ ':'✓ ')+x));if(p.hint)extra.add('Pista · '+p.hint);if(p.text)extra.add(p.text)}
+   if(typical.includes(c))for(const p of e.paper||[]){extra.add(p.title);if(v.adventure||v.hospital)extra.add(p.body);p.answers.forEach((x,i)=>extra.add((i?'✗ ':'✓ ')+x));if(p.hint)extra.add('Pista · '+p.hint);if(p.text)extra.add(p.text)}
    if(e.fork){extra.add(e.fork[0]);for(const [l,r,more] of e.fork[1]){extra.add('Aukera · '+l);if(r)extra.add('Erregistroa · '+r);walk(more||[])}}
   }};
   walk(makeVisit(v.id,c,start,rnd,v.adventure?n%2:undefined).story)
@@ -106,7 +106,7 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
 const ts=createRequire(execSync('npm root -g').toString().trim()+'/x.js')('typescript');
 const css=new Set('soft wide action go opt chip word round utility marker portal help menu full tried done'.split(' '));
 out.ui=[];
-for(const [file,label] of [['hasiera','Pantallas nuevas: inicio, centros, personajes, cierre y diario'],['ebaluazioa','Puntuación y ordenación'],['ibilbideak','Aventuras y desenlaces'],['segidak','Historias conectadas'],['game','Menú, ayuda, visitas, diccionario y repaso'],['stroll','Paseo libre'],['norabidea','Indicaciones del camino'],['bidea','Itinerario'],['planoa','Plano'],['praktika','Ejercicios de vocabulario'],['berrikusi','Cuaderno de Eneko'],['oheak','Llamadas de cama'],['esaldiak','Tipos de consulta de Eneko'],['wings','Plantas y puertas'],['aholkularitza','Aprender euskera']]){
+for(const [file,label] of [['hasiera','Pantallas nuevas: inicio, centros, personajes, cierre y diario'],['ebaluazioa','Puntuación y ordenación'],['ibilbideak','Aventuras y desenlaces'],['segidak','Historias conectadas'],['ospitalean','Situaciones hospitalarias'],['game','Menú, ayuda, visitas, diccionario y repaso'],['stroll','Paseo libre'],['norabidea','Indicaciones del camino'],['bidea','Itinerario'],['planoa','Plano'],['praktika','Ejercicios de vocabulario'],['berrikusi','Cuaderno de Eneko'],['oheak','Llamadas de cama'],['esaldiak','Tipos de consulta de Eneko'],['wings','Plantas y puertas'],['aholkularitza','Aprender euskera']]){
  const src=ts.createSourceFile(file,readFileSync(new URL('../dist/'+file+'.mjs',import.meta.url),'utf8'),ts.ScriptTarget.Latest,true),found=new Set();
  const visit=n=>{
   // The old agenda menu is never shown: the shift lives on the character card.

@@ -1,3 +1,4 @@
+import {hospitalTerms,hospitalTopics} from './ospitale-hitzak.mjs';
 // Oposik · osasun_entries. Kodeak jatorrizko sarrerari dagozkio.
 // Adierak, adibideak eta gaztelaniazko ordainak jokoaren testuingurura egokituta.
 export const terms={
@@ -64,7 +65,8 @@ export const terms={
  "gatz": {"key": "OS-G14-AC3CB9FC924D83BF19", "d": "Janariari zapore gazia ematen dion ongailu zuria.", "es": "sal", "sample": "Zopa hau gatzik gabe prestatu dugu."},
  "azukre": {"key": "OS-MO1-L020", "d": "Janaria edo edaria gozatzeko erabiltzen den gai gozoa.", "es": "azúcar", "sample": "Ez dut azukrerik nahi kafean."},
  "mastekatu": {"key": "OS-S26DEC01-0015", "d": "Janaria irentsi aurretik ahoan hortzekin txikitu.", "es": "masticar", "sample": "Alde horretan ezin dut ondo mastekatu."},
- "gosaldu": {"key": "OS-MO1-L013", "d": "Goizeko lehen otordua egin.", "es": "desayunar", "sample": "Zer gosaldu duzu gaur?"}
+ "gosaldu": {"key": "OS-MO1-L013", "d": "Goizeko lehen otordua egin.", "es": "desayunar", "sample": "Zer gosaldu duzu gaur?"},
+ ...hospitalTerms
 };
 export const topics={
  "Sintomak": ["sukar", "eztul", "azkura", "beherako", "goragale", "buruko min", "hotzikara", "logura"],
@@ -74,7 +76,8 @@ export const topics={
  "Tresnak eta materiala": ["termometro", "estetoskopio", "esparatrapu", "apositu", "zunda", "maskara", "protesi", "garabi"],
  "Sendagaiak eta tratamenduak": ["kapsula", "xarabe", "ukendu", "analgesiko", "tratamendu", "albo-ondorio", "iraungitze-data", "tanta"],
  "Zentroko zerbitzuak eta lanbideak": ["osasun-etxe", "osasun-txartel indibidual", "osasun-karpeta", "historia kliniko", "erizaintzako laguntzaile", "psikologo", "fisioterapeuta", "jakinarazpen"],
- "Elikadura eta otorduak": ["barazki", "arrautza", "esne", "laktosa", "gatz", "azukre", "mastekatu", "gosaldu"]
+ "Elikadura eta otorduak": ["barazki", "arrautza", "esne", "laktosa", "gatz", "azukre", "mastekatu", "gosaldu"],
+ ...hospitalTopics
 };
 // Lexikoa · aditz_adierak. Hautatutako adieren arabera sortutako esaldiak.
 // Galdera bakoitzean, idatzita dauden kasu-markak eta komunztadura hartu kontuan.
@@ -98,7 +101,17 @@ export const verbs={
  "sinatu": {"line": "Guk bi agiri sinatu ___.", "answer": "ditugu", "foils": ["dugu", "dituzte"], "hint": "Nork sinatu ditu? Zenbat agiri?", "why": "Guk agiri bat sinatu dugu. Bi agiri sinatu ditugu."},
  "zaindu": {"line": "Erizain batek bi paziente zaindu ___.", "answer": "ditu", "foils": ["du", "dute"], "hint": "Zenbat paziente zaindu ditu erizainak?", "why": "Erizain batek bi paziente zaindu ditu. NOR plurala da."},
  "entzun": {"line": "Medikuak nire bihotzaren hotsak entzun ___.", "answer": "ditu", "foils": ["du", "dira"], "hint": "Hots bakarra entzun du?", "why": "Hotsak bat baino gehiago dira. Medikuak entzun ditu."},
- "erakutsi": {"line": "Nik zuri erradiografiak erakutsi ___.", "answer": "dizkizut", "foils": ["dizut", "dizkidazu"], "hint": "Nik zuri zer erakutsi? Zenbat dira?", "why": "Nik zuri irudi bat erakutsi dizut. Irudi bat baino gehiago erakutsi dizkizut."}
+ "erakutsi": {"line": "Nik zuri erradiografiak erakutsi ___.", "answer": "dizkizut", "foils": ["dizut", "dizkidazu"], "hint": "Nik zuri zer erakutsi? Zenbat dira?", "why": "Nik zuri irudi bat erakutsi dizut. Irudi bat baino gehiago erakutsi dizkizut."},
+ "jaiki": {"line": "Pazientea lehen aldiz jaiki ___ lagunduta.", "answer": "da", "foils": ["du", "dira"], "hint": "Nor jaiki da?", "why": "Pazientea bera jaiki da. Pertsona bakarra da."},
+ "neurtu": {"line": "Erizainek arnas-maiztasuna neurtu ___.", "answer": "dute", "foils": ["du", "dituzte"], "hint": "Zenbat erizain dira? Zer neurtu dute?", "why": "Erizainek neurtu dute. Neurtu duten datua bakarra da, arnas-maiztasuna."},
+ "jarri": {"line": "Nik betaurrekoak mahai gainean jarri ___.", "answer": "ditut", "foils": ["dut", "ditugu"], "hint": "Nork jarri ditu? Zer jarri du?", "why": "«Betaurrekoak» plurala da. Nik jarri ditut."},
+ "egiaztatu": {"line": "Farmazialariak eta medikuak bi agiriak egiaztatu ___.", "answer": "dituzte", "foils": ["ditu", "dute"], "hint": "Bi lagunek zenbat agiri aztertu dituzte?", "why": "Bi lagunek agiri bat egiaztatu dute. Bi agiri egiaztatu dituzte."},
+ "mugitu": {"line": "Zu ohe-ertzeraino mugitu ___ laguntzarekin.", "answer": "zara", "foils": ["naiz", "dira"], "hint": "Nor mugitu da ohe-ertzeraino?", "why": "Zu zeu mugitu zara. Ez duzu beste ezer mugitu."},
+ "jakinarazi": {"line": "Nik zuri bigarren abizeneko akatsa jakinarazi ___.", "answer": "dizut", "foils": ["didazu", "dizkizut"], "hint": "Nork eman du abisua? Nori? Zenbat akats daude?", "why": "Nik zuri akats bat jakinarazi dizut. Zuk niri jakinarazi didazu."},
+ "argitu": {"line": "Zuk niri baimen-orriari buruzko bi zalantza argitu ___.", "answer": "dizkidazu", "foils": ["didazu", "dizkizut"], "hint": "Nork nori argitu dizkio zalantzak?", "why": "Zuk niri zalantza bat argitu didazu. Bi zalantza argitu dizkidazu."},
+ "jantzi": {"line": "Nik kamisoi garbia jantzi ___.", "answer": "dut", "foils": ["ditut", "naiz"], "hint": "Zer jantzi duzu?", "why": "«Kamisoi garbia» da jantzi dudana. Jantzi bakarra da."},
+ "utzi": {"line": "Zuek bastoia besaulkiaren ondoan utzi ___.", "answer": "duzue", "foils": ["dute", "dituzue"], "hint": "Nork utzi du bastoia? Zenbat bastoi dira?", "why": "Zuek utzi duzue. Bastoi bakarra utzi duzue."},
+ "etiketatu": {"line": "Erizainak bi ontziak etiketatu ___.", "answer": "ditu", "foils": ["du", "dituzte"], "hint": "Erizain bakarra da. Zenbat ontzi dira?", "why": "Erizainak ontzi bat etiketatu du. Bi ontzi etiketatu ditu."}
 };
 export function verbRound(shuffle,keys=Object.keys(verbs)){
  const turns=shuffle(keys).slice(0,5).map(key=>{

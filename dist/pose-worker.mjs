@@ -1,4 +1,4 @@
-import {setBadge,buildPose,dress} from './voxels.mjs?v=19';
+import {setBadge,buildPose,dress} from './voxels.mjs?v=20';
 self.onmessage=({data:{key,id,args,texture,team}})=>{
  if(team!==undefined){dress(team);return}
  if(texture){setBadge(texture);return}
